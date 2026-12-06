@@ -1,0 +1,416 @@
+{
+  "coverage": {
+    "files_analyzed": 6,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 6,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 38
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 38
+      }
+    ],
+    "no_post_quantum_detection": [
+      "ts"
+    ],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "package.json and the TypeScript and JavaScript lock files",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 1,
+      "not-source": 1,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/tls.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "TLSv1.3",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/tls.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "rsa",
+      "asset": "algorithm",
+      "context": "test",
+      "family": "rsa",
+      "file": "src/__tests__/rsa.test.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "rsa",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/rsa.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RS256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/token.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "test",
+      "file": "src/__tests__/rsa.test.ts",
+      "key_size": 2048,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/rsa.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/tls.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.",
+      "rule": "legacy-tls-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "md5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/hash.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "sha1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/view.tsx",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/tls.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/tls.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    }
+  ],
+  "groups": [
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/tls.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/tls.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "test",
+          "file": "src/__tests__/rsa.test.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/rsa.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/token.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "test",
+          "file": "src/__tests__/rsa.test.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/rsa.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/tls.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.",
+      "rule": "legacy-tls-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/hash.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/view.tsx",
+          "line": 4
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/tls.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/tls.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 10,
+      "test": 2
+    },
+    "by_language": {
+      "ts": {
+        "critical": 2,
+        "high": 6,
+        "informational": 2,
+        "low": 0,
+        "medium": 2
+      }
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 6,
+      "informational": 2,
+      "low": 0,
+      "medium": 2
+    },
+    "findings": 12,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 9,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 0,
+        "signature": 1,
+        "undetermined": 2
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 0,
+        "rsa": 3,
+        "unknown": 0
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+}

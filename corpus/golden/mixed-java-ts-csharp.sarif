@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "package.json and the TypeScript and JavaScript lock files",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cs/Keys.cs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ts/keys.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "rsa: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "java/Keys.java"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 2048,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cs/Keys.cs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ts/keys.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-key-length-csharp",
+              "shortDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-key-length-java",
+              "shortDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-key-length-ts",
+              "shortDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "id": "key-generator-quantum-vulnerable-csharp",
+              "shortDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-pair-generator-quantum-vulnerable-ts",
+              "shortDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              }
+            }
+          ],
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

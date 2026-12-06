@@ -1,0 +1,102 @@
+schema = 1
+
+# Known crypto libraries of Maven.
+
+[[library]]
+id = "library-maven-bouncycastle"
+package-type = "maven"
+name = "BouncyCastle for Java"
+packages = ["org.bouncycastle:bcprov-jdk18on", "org.bouncycastle:bcprov-jdk15on", "org.bouncycastle:bcprov-jdk15to18", "org.bouncycastle:bcprov-ext-jdk18on", "org.bouncycastle:bcpkix-jdk18on", "org.bouncycastle:bcpkix-jdk15on", "org.bouncycastle:bcpkix-jdk15to18", "org.bouncycastle:bctls-jdk18on", "org.bouncycastle:bctls-jdk15to18", "org.bouncycastle:bcpg-jdk18on", "org.bouncycastle:bcpg-jdk15on", "org.bouncycastle:bcutil-jdk18on", "org.bouncycastle:bcutil-jdk15to18", "org.bouncycastle:bcmail-jdk18on", "org.bouncycastle:bcjmail-jdk18on", "org.bouncycastle:bc-fips", "org.bouncycastle:bcpkix-fips", "org.bouncycastle:bctls-fips"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-bouncycastle/positive-01/pom.xml"]
+negative = ["libraries/library-maven-bouncycastle/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-jjwt"
+package-type = "maven"
+name = "jjwt"
+packages = ["io.jsonwebtoken:jjwt", "io.jsonwebtoken:jjwt-api", "io.jsonwebtoken:jjwt-impl", "io.jsonwebtoken:jjwt-jackson", "io.jsonwebtoken:jjwt-gson", "io.jsonwebtoken:jjwt-orgjson"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-jjwt/positive-01/pom.xml"]
+negative = ["libraries/library-maven-jjwt/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-nimbus-jose-jwt"
+package-type = "maven"
+name = "Nimbus JOSE+JWT"
+packages = ["com.nimbusds:nimbus-jose-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-nimbus-jose-jwt/positive-01/pom.xml"]
+negative = ["libraries/library-maven-nimbus-jose-jwt/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-java-jwt"
+package-type = "maven"
+name = "java-jwt"
+packages = ["com.auth0:java-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-java-jwt/positive-01/pom.xml"]
+negative = ["libraries/library-maven-java-jwt/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-jose4j"
+package-type = "maven"
+name = "jose4j"
+packages = ["org.bitbucket.b_c:jose4j"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-jose4j/positive-01/pom.xml"]
+negative = ["libraries/library-maven-jose4j/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-tink"
+package-type = "maven"
+name = "Tink"
+packages = ["com.google.crypto.tink:tink", "com.google.crypto.tink:tink-android"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-tink/positive-01/pom.xml"]
+negative = ["libraries/library-maven-tink/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-conscrypt"
+package-type = "maven"
+name = "Conscrypt"
+packages = ["org.conscrypt:conscrypt-openjdk-uber", "org.conscrypt:conscrypt-openjdk"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-conscrypt/positive-01/pom.xml"]
+negative = ["libraries/library-maven-conscrypt/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-spring-security-crypto"
+package-type = "maven"
+name = "Spring Security Crypto"
+packages = ["org.springframework.security:spring-security-crypto"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-spring-security-crypto/positive-01/pom.xml"]
+negative = ["libraries/library-maven-spring-security-crypto/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-jasypt"
+package-type = "maven"
+name = "Jasypt"
+packages = ["org.jasypt:jasypt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-jasypt/positive-01/pom.xml"]
+negative = ["libraries/library-maven-jasypt/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-xmlsec"
+package-type = "maven"
+name = "Apache Santuario XML Security"
+packages = ["org.apache.santuario:xmlsec"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-xmlsec/positive-01/pom.xml"]
+negative = ["libraries/library-maven-xmlsec/negative-01/pom.xml"]
+
+[[library]]
+id = "library-maven-commons-crypto"
+package-type = "maven"
+name = "Apache Commons Crypto"
+packages = ["org.apache.commons:commons-crypto"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-maven-commons-crypto/positive-01/pom.xml"]
+negative = ["libraries/library-maven-commons-crypto/negative-01/pom.xml"]

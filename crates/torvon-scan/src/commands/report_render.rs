@@ -1,0 +1,111 @@
+//! Renders every requested format in memory, before any file is touched.
+
+use std::fmt::Display;
+
+use crate::args::choices::Format;
+use crate::cli_error::CliError;
+use torvon_cbom::{to_cbom_json, BuildStamp};
+use torvon_detect::ScanOutcome;
+use torvon_report::{
+    FindingsJsonReporter, HtmlReporter, Report, ReportInput, Reporter, SarifReporter,
+};
+use torvon_rules::RuleSet;
+use torvon_vfs::OutputFile;
+
+/// One output file and its whole content.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RenderedFile {
+    /// The fixed file the text belongs to.
+    pub file: OutputFile,
+    /// The complete document.
+    pub text: String,
+}
+
+/// The file a format is written to; `text` is not delivered, so it has none.
+fn file_of(format: Format) -> Option<OutputFile> {
+    match format {
+        Format::Cbom => Some(OutputFile::CbomJson),
+        Format::Json => Some(OutputFile::FindingsJson),
+        Format::Html => Some(OutputFile::ReportHtml),
+        Format::Sarif => Some(OutputFile::Sarif),
+        Format::Text => None,
+    }
+}
+
+/// The reporter of a file; the CBOM has its own writer in `torvon-cbom`.
+fn reporter_of(file: OutputFile) -> Option<&'static dyn Reporter> {
+    match file {
+        OutputFile::CbomJson => None,
+        OutputFile::FindingsJson => Some(&FindingsJsonReporter),
+        OutputFile::ReportHtml => Some(&HtmlReporter),
+        OutputFile::Sarif => Some(&SarifReporter),
+    }
+}
+
+fn scan_error(error: impl Display) -> CliError {
+    CliError::Scan {
+        reason: error.to_string(),
+    }
+}
+
+fn render_one(
+    file: OutputFile,
+    outcome: &ScanOutcome,
+    stamp: &BuildStamp,
+    report: Option<&Report>,
+) -> Result<RenderedFile, CliError> {
+    let text = match (reporter_of(file), report) {
+        (Some(reporter), Some(report)) => reporter.render(report).map_err(scan_error)?,
+        (Some(_), None) => return Err(scan_error("the report was not built")),
+        (None, _) => to_cbom_json(&outcome.content, stamp).map_err(scan_error)?,
+    };
+    Ok(RenderedFile { file, text })
+}
+
+/// Every distinct requested format as its file content, in the fixed order of the output list.
+/// The report model is built only when a format other than the CBOM asks for it.
+pub fn render_all(
+    formats: &[Format],
+    outcome: &ScanOutcome,
+    stamp: &BuildStamp,
+    rules: &dyn RuleSet,
+    tool: &str,
+) -> Result<Vec<RenderedFile>, CliError> {
+    let wanted: Vec<OutputFile> = OutputFile::ALL
+        .into_iter()
+        .filter(|file| formats.iter().any(|format| file_of(*format) == Some(*file)))
+        .collect();
+    let report = if wanted.iter().any(|file| reporter_of(*file).is_some()) {
+        let input = ReportInput {
+            content: &outcome.content,
+            summary: &outcome.summary,
+            rules,
+            tool,
+        };
+        Some(Report::build(&input).map_err(scan_error)?)
+    } else {
+        None
+    };
+    wanted
+        .into_iter()
+        .map(|file| render_one(file, outcome, stamp, report.as_ref()))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{file_of, reporter_of};
+    use crate::args::choices::Format;
+    use torvon_vfs::OutputFile;
+
+    #[test]
+    fn every_format_but_text_has_a_file_and_every_file_but_the_cbom_has_a_reporter() {
+        assert_eq!(file_of(Format::Text), None);
+        for format in [Format::Cbom, Format::Json, Format::Html, Format::Sarif] {
+            assert!(file_of(format).is_some());
+        }
+        for file in OutputFile::ALL {
+            assert_eq!(reporter_of(file).is_none(), file == OutputFile::CbomJson);
+        }
+    }
+}

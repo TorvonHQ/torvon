@@ -1,0 +1,11 @@
+{
+  "Kestrel": {
+    "Endpoints": {
+      "Https": {
+        "Url": "https://*:5001",
+        // "Certificate": { "Path": "certs/old.pfx" }
+        "Note": "Certificate comes from the store of the host"
+      }
+    }
+  }
+}

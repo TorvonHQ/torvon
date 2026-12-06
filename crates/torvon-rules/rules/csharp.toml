@@ -1,0 +1,757 @@
+schema = 1
+
+# C# rules (language "csharp": .cs). The severity of each anti-pattern is held by the repository test
+# `catalogue_parity`. In a query with branches, each branch names its own predicate captures
+# (`@_type`, `@_created`, `@_member`): the predicates of all branches apply to the whole pattern.
+# Configuration files (appsettings*.json, web.config) are not read here. Falcon is not detected.
+
+[[rule]]
+id = "hardcoded-key-length-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-key-length"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "unspecified"
+recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["csharp/hardcoded-key-length-csharp/positive-01.cs", "csharp/hardcoded-key-length-csharp/positive-02.cs", "csharp/hardcoded-key-length-csharp/positive-03.cs", "csharp/hardcoded-key-length-csharp/positive-04.cs"]
+negative = ["csharp/hardcoded-key-length-csharp/negative-01.cs", "csharp/hardcoded-key-length-csharp/negative-02.cs", "csharp/hardcoded-key-length-csharp/negative-03.cs", "csharp/hardcoded-key-length-csharp/negative-04.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @_type
+      name: (identifier) @_method)
+    arguments: (argument_list . (argument [(integer_literal) (identifier) (parenthesized_expression)] @key_size))
+    (#any-of? @_type "RSA" "DSA")
+    (#eq? @_method "Create")) @finding
+  (object_creation_expression
+    type: (identifier) @_created
+    arguments: (argument_list . (argument [(integer_literal) (identifier) (parenthesized_expression)] @key_size))
+    (#any-of? @_created "RSACryptoServiceProvider" "DSACryptoServiceProvider" "RSACng" "RSAOpenSsl" "DSACng" "DSAOpenSsl" "ECDsaCng" "ECDiffieHellmanCng")) @finding
+  (assignment_expression
+    left: (member_access_expression name: (identifier) @_member)
+    right: [(integer_literal) (identifier) (parenthesized_expression)] @key_size
+    (#eq? @_member "KeySize")) @finding
+  (assignment_expression
+    left: (identifier) @_initialized_member
+    right: [(integer_literal) (identifier) (parenthesized_expression)] @key_size
+    (#eq? @_initialized_member "KeySize")) @finding
+]
+'''
+context_any = ["RSA", "DSA", "KeySize"]
+
+[[rule]]
+id = "digest-weak-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(MD5|SHA1|MD5CryptoServiceProvider|MD5Cng|SHA1CryptoServiceProvider|SHA1Cng|SHA1Managed|RIPEMD160|RIPEMD160Managed)'''
+recommendation = "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+positive = ["csharp/digest-weak-csharp/positive-01.cs", "csharp/digest-weak-csharp/positive-02.cs", "csharp/digest-weak-csharp/positive-03.cs", "csharp/digest-weak-csharp/positive-04.cs"]
+negative = ["csharp/digest-weak-csharp/negative-01.cs", "csharp/digest-weak-csharp/negative-02.cs", "csharp/digest-weak-csharp/negative-03.cs", "csharp/digest-weak-csharp/negative-04.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#any-of? @_method "Create" "HashData")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+  (member_access_expression
+    expression: (identifier) @_type
+    name: (identifier) @algorithm
+    (#eq? @_type "HashAlgorithmName")) @finding
+]
+'''
+context_any = ["MD5", "SHA1", "RIPEMD160"]
+
+[[rule]]
+id = "legacy-tls-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "high"
+asset = "protocol"
+algorithm_match = '''(Ssl2|Ssl3|Tls|Tls11|Default)'''
+recommendation = "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+positive = ["csharp/legacy-tls-csharp/positive-01.cs", "csharp/legacy-tls-csharp/positive-02.cs", "csharp/legacy-tls-csharp/positive-03.cs", "csharp/legacy-tls-csharp/positive-04.cs"]
+negative = ["csharp/legacy-tls-csharp/negative-01.cs", "csharp/legacy-tls-csharp/negative-02.cs", "csharp/legacy-tls-csharp/negative-03.cs", "csharp/legacy-tls-csharp/negative-04.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(member_access_expression
+  expression: (identifier) @_type
+  name: (identifier) @algorithm
+  (#any-of? @_type "SslProtocols" "SecurityProtocolType")) @finding
+'''
+context_any = ["SslProtocols", "SecurityProtocolType"]
+
+[[rule]]
+id = "jwt-asymmetric-algorithm-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = { rsa = 'Rsa.*|(RS|PS)(256|384|512)', elliptic-curve = 'Ecdsa.*|ES(256|384|512)|ES256K|EdDSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(Rsa(Ssa)?(Pss)?Sha(256|384|512)(Signature)?|EcdsaSha(256|384|512)(Signature)?|(RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["csharp/jwt-asymmetric-algorithm-csharp/positive-01.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-02.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-03.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-04.cs"]
+negative = ["csharp/jwt-asymmetric-algorithm-csharp/negative-01.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-02.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-03.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-04.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (member_access_expression
+    expression: (identifier) @_type
+    name: (identifier) @algorithm
+    (#eq? @_type "SecurityAlgorithms")) @finding
+  (object_creation_expression
+    type: (identifier) @_created
+    arguments: (argument_list (argument) . (argument (string_literal) @algorithm))
+    (#eq? @_created "SigningCredentials")) @finding
+]
+'''
+context_any = ["SecurityAlgorithms", "SigningCredentials"]
+
+[[rule]]
+id = "hardcoded-protocol-choice-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-protocol-choice"
+severity = "critical"
+asset = "protocol"
+algorithm = "protocol"
+recommendation = "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+positive = ["csharp/hardcoded-protocol-choice-csharp/positive-01.cs", "csharp/hardcoded-protocol-choice-csharp/positive-02.cs", "csharp/hardcoded-protocol-choice-csharp/positive-03.cs"]
+negative = ["csharp/hardcoded-protocol-choice-csharp/negative-01.cs", "csharp/hardcoded-protocol-choice-csharp/negative-02.cs", "csharp/hardcoded-protocol-choice-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (assignment_expression
+    left: (identifier) @_initialized
+    right: (_) @_initial_value
+    (#any-of? @_initialized "SslProtocols" "EnabledSslProtocols" "SecurityProtocol")
+    (#match? @_initial_value "(SslProtocols|SecurityProtocolType)[.]")
+    (#not-match? @_initial_value "[.](None|SystemDefault)$")) @finding
+  (assignment_expression
+    left: (member_access_expression name: (identifier) @_assigned_member)
+    right: (_) @_assigned_value
+    (#any-of? @_assigned_member "SslProtocols" "EnabledSslProtocols" "SecurityProtocol")
+    (#match? @_assigned_value "(SslProtocols|SecurityProtocolType)[.]")
+    (#not-match? @_assigned_value "[.](None|SystemDefault)$")) @finding
+]
+'''
+context_any = ["SslProtocols", "SecurityProtocol"]
+
+[[rule]]
+id = "hardcoded-ciphersuite-choice-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-ciphersuite-choice"
+severity = "critical"
+asset = "protocol"
+algorithm = "cipher-suites"
+recommendation = "A cipher suite list is fixed in code. Read the suites from configuration so they can change without a new release."
+positive = ["csharp/hardcoded-ciphersuite-choice-csharp/positive-01.cs", "csharp/hardcoded-ciphersuite-choice-csharp/positive-02.cs", "csharp/hardcoded-ciphersuite-choice-csharp/positive-03.cs"]
+negative = ["csharp/hardcoded-ciphersuite-choice-csharp/negative-01.cs", "csharp/hardcoded-ciphersuite-choice-csharp/negative-02.cs", "csharp/hardcoded-ciphersuite-choice-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: (identifier) @_created
+  arguments: (argument_list) @_arguments
+  (#eq? @_created "CipherSuitesPolicy")
+  (#match? @_arguments "TlsCipherSuite[.]")) @finding
+'''
+context_any = ["CipherSuitesPolicy"]
+
+[[rule]]
+id = "protocol-or-ciphersuites-set-on-ssl-object-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
+severity = "high"
+asset = "protocol"
+algorithm = "protocol-or-cipher-suites"
+recommendation = "A protocol is passed to an SSL stream with a literal. Pass SslProtocols.None or a value read from configuration so it can change without a new release."
+positive = ["csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/positive-01.cs", "csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/positive-02.cs", "csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/positive-03.cs"]
+negative = ["csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/negative-01.cs", "csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/negative-02.cs", "csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/negative-03.cs", "csharp/protocol-or-ciphersuites-set-on-ssl-object-csharp/negative-04.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression name: (identifier) @_method)
+  arguments: (argument_list) @_arguments
+  (#any-of? @_method "AuthenticateAsClient" "AuthenticateAsServer" "AuthenticateAsClientAsync" "AuthenticateAsServerAsync")
+  (#match? @_arguments "SslProtocols[.]")
+  (#not-match? @_arguments "SslProtocols[.]None")) @finding
+'''
+context_any = ["AuthenticateAsClient", "AuthenticateAsServer"]
+
+[[rule]]
+id = "security-context-set-as-system-default-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "security-context-set-as-system-default"
+severity = "medium"
+asset = "protocol"
+algorithm = "tls-process-defaults"
+recommendation = "The process-wide default protocol is assigned from code (ServicePointManager.SecurityProtocol), so every connection that does not set its own value changes. This is a partial analogue of replacing the system default security context. Set the protocol per connection, or leave it to the operating system."
+positive = ["csharp/security-context-set-as-system-default-csharp/positive-01.cs", "csharp/security-context-set-as-system-default-csharp/positive-02.cs", "csharp/security-context-set-as-system-default-csharp/positive-03.cs"]
+negative = ["csharp/security-context-set-as-system-default-csharp/negative-01.cs", "csharp/security-context-set-as-system-default-csharp/negative-02.cs", "csharp/security-context-set-as-system-default-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(assignment_expression
+  left: (member_access_expression
+    expression: (identifier) @_object
+    name: (identifier) @_property)
+  (#eq? @_object "ServicePointManager")
+  (#eq? @_property "SecurityProtocol")) @finding
+'''
+context_any = ["ServicePointManager"]
+
+[[rule]]
+id = "hardcoded-certificate-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-certificate"
+severity = "critical"
+asset = "certificate"
+algorithm = "certificate"
+redact = true
+search = "everywhere"
+recommendation = "A certificate is embedded in a source file. Load certificates from a trust store or from configuration at run time."
+positive = ["csharp/hardcoded-certificate-csharp/positive-01.cs", "csharp/hardcoded-certificate-csharp/positive-02.cs", "csharp/hardcoded-certificate-csharp/positive-03.cs", "csharp/hardcoded-certificate-csharp/positive-04.cs"]
+negative = ["csharp/hardcoded-certificate-csharp/negative-01.cs", "csharp/hardcoded-certificate-csharp/negative-02.cs", "csharp/hardcoded-certificate-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ ](?:TRUSTED[ ]|X509[ ])?CERTIFICATE-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["CERTIFICATE"]
+
+[[rule]]
+id = "hardcoded-private-key-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-private-key"
+severity = "critical"
+asset = "key"
+algorithm = "private-key"
+redact = true
+search = "everywhere"
+recommendation = "A private key is embedded in a source file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+positive = ["csharp/hardcoded-private-key-csharp/positive-01.cs", "csharp/hardcoded-private-key-csharp/positive-02.cs", "csharp/hardcoded-private-key-csharp/positive-03.cs", "csharp/hardcoded-private-key-csharp/positive-04.cs"]
+negative = ["csharp/hardcoded-private-key-csharp/negative-01.cs", "csharp/hardcoded-private-key-csharp/negative-02.cs", "csharp/hardcoded-private-key-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ A-Z]*PRIVATE KEY( BLOCK)?-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["PRIVATE KEY"]
+
+[[rule]]
+id = "hardcoded-algorithm-choice-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-choice"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''[A-Za-z0-9/._+-]+'''
+recommendation = "An algorithm name is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["csharp/hardcoded-algorithm-choice-csharp/positive-01.cs", "csharp/hardcoded-algorithm-choice-csharp/positive-02.cs", "csharp/hardcoded-algorithm-choice-csharp/positive-03.cs"]
+negative = ["csharp/hardcoded-algorithm-choice-csharp/negative-01.cs", "csharp/hardcoded-algorithm-choice-csharp/negative-02.cs", "csharp/hardcoded-algorithm-choice-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression
+    expression: (identifier) @_type
+    name: (identifier) @_method)
+  arguments: (argument_list . (argument [(string_literal) (verbatim_string_literal) (identifier)] @algorithm))
+  (#any-of? @_type "HashAlgorithm" "KeyedHashAlgorithm" "SymmetricAlgorithm" "AsymmetricAlgorithm" "CryptoConfig")
+  (#any-of? @_method "Create" "CreateFromName")) @finding
+'''
+context_any = ["HashAlgorithm", "SymmetricAlgorithm", "AsymmetricAlgorithm", "CryptoConfig"]
+
+[[rule]]
+id = "hardcoded-algorithm-parameter-csharp"
+language = "csharp"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-parameter"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "algorithm-parameter"
+recommendation = "An algorithm parameter is fixed in code (the RSA public exponent). Read it from configuration or from the key so it can change without a new release."
+positive = ["csharp/hardcoded-algorithm-parameter-csharp/positive-01.cs", "csharp/hardcoded-algorithm-parameter-csharp/positive-02.cs", "csharp/hardcoded-algorithm-parameter-csharp/positive-03.cs"]
+negative = ["csharp/hardcoded-algorithm-parameter-csharp/negative-01.cs", "csharp/hardcoded-algorithm-parameter-csharp/negative-02.cs", "csharp/hardcoded-algorithm-parameter-csharp/negative-03.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (assignment_expression
+    left: (identifier) @_initialized
+    right: [(array_creation_expression) (implicit_array_creation_expression)]
+    (#eq? @_initialized "Exponent")) @finding
+  (assignment_expression
+    left: (member_access_expression name: (identifier) @_assigned_member)
+    right: [(array_creation_expression) (implicit_array_creation_expression)]
+    (#eq? @_assigned_member "Exponent")) @finding
+]
+'''
+context_any = ["RSAParameters"]
+
+[[rule]]
+id = "key-generator-quantum-vulnerable-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = { rsa = 'RSA.*', elliptic-curve = 'EC.*', dsa = 'DSA.*' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(RSA|DSA|ECDsa|ECDiffieHellman|RSACryptoServiceProvider|RSACng|RSAOpenSsl|DSACryptoServiceProvider|DSACng|DSAOpenSsl|ECDsaCng|ECDsaOpenSsl|ECDiffieHellmanCng|ECDiffieHellmanOpenSsl)'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+positive = ["csharp/key-generator-quantum-vulnerable-csharp/positive-01.cs", "csharp/key-generator-quantum-vulnerable-csharp/positive-02.cs"]
+negative = ["csharp/key-generator-quantum-vulnerable-csharp/negative-01.cs", "csharp/key-generator-quantum-vulnerable-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#eq? @_method "Create")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["RSA", "DSA", "ECDsa", "ECDiffieHellman"]
+
+[[rule]]
+id = "elliptic-curve-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''[A-Za-z0-9._-]+'''
+recommendation = "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["csharp/elliptic-curve-csharp/positive-01.cs", "csharp/elliptic-curve-csharp/positive-02.cs"]
+negative = ["csharp/elliptic-curve-csharp/negative-01.cs", "csharp/elliptic-curve-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (member_access_expression
+    expression: (member_access_expression
+      expression: (identifier) @_curve_type
+      name: (identifier) @_group)
+    name: (identifier) @algorithm
+    (#eq? @_curve_type "ECCurve")
+    (#eq? @_group "NamedCurves")) @finding
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @_factory_type
+      name: (identifier) @_factory)
+    arguments: (argument_list . (argument [(string_literal) (verbatim_string_literal) (identifier)] @algorithm))
+    (#eq? @_factory_type "ECCurve")
+    (#any-of? @_factory "CreateFromFriendlyName" "CreateFromValue")) @finding
+]
+'''
+context_any = ["ECCurve"]
+
+[[rule]]
+id = "signature-quantum-vulnerable-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = "unknown"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "unspecified"
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+positive = ["csharp/signature-quantum-vulnerable-csharp/positive-01.cs", "csharp/signature-quantum-vulnerable-csharp/positive-02.cs"]
+negative = ["csharp/signature-quantum-vulnerable-csharp/negative-01.cs", "csharp/signature-quantum-vulnerable-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression name: (identifier) @_method)
+  arguments: (argument_list) @_arguments
+  (#any-of? @_method "SignData" "SignHash" "VerifyData" "VerifyHash")
+  (#match? @_arguments "HashAlgorithmName[.](SHA256|SHA384|SHA512|SHA3_)")) @finding
+'''
+context_any = ["SignData", "SignHash", "VerifyData", "VerifyHash"]
+
+[[rule]]
+id = "signature-weak-hash-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = "unknown"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(SHA1|MD5)'''
+track = "B"
+recommendation = "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+positive = ["csharp/signature-weak-hash-csharp/positive-01.cs", "csharp/signature-weak-hash-csharp/positive-02.cs"]
+negative = ["csharp/signature-weak-hash-csharp/negative-01.cs", "csharp/signature-weak-hash-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression name: (identifier) @_method)
+  arguments: (argument_list
+    (argument
+      (member_access_expression
+        expression: (identifier) @_hash_type
+        name: (identifier) @algorithm)))
+  (#any-of? @_method "SignData" "SignHash" "VerifyData" "VerifyHash")
+  (#eq? @_hash_type "HashAlgorithmName")) @finding
+'''
+context_any = ["SignData", "SignHash", "VerifyData", "VerifyHash"]
+
+[[rule]]
+id = "cipher-rsa-csharp"
+language = "csharp"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+track = "A"
+recommendation = "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+positive = ["csharp/cipher-rsa-csharp/positive-01.cs", "csharp/cipher-rsa-csharp/positive-02.cs"]
+negative = ["csharp/cipher-rsa-csharp/negative-01.cs", "csharp/cipher-rsa-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression name: (identifier) @_method)
+  arguments: (argument_list) @_arguments
+  (#any-of? @_method "Encrypt" "Decrypt")
+  (#match? @_arguments "RSAEncryptionPadding[.]")) @finding
+'''
+context_any = ["RSAEncryptionPadding"]
+
+[[rule]]
+id = "digest-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|SHA256Managed|SHA384Managed|SHA512Managed|SHA256Cng|SHA384Cng|SHA512Cng|SHA256CryptoServiceProvider|SHA384CryptoServiceProvider|SHA512CryptoServiceProvider)'''
+recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+positive = ["csharp/digest-recognized-csharp/positive-01.cs", "csharp/digest-recognized-csharp/positive-02.cs"]
+negative = ["csharp/digest-recognized-csharp/negative-01.cs", "csharp/digest-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#any-of? @_method "Create" "HashData")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+  (member_access_expression
+    expression: (identifier) @_type
+    name: (identifier) @algorithm
+    (#eq? @_type "HashAlgorithmName")) @finding
+]
+'''
+context_any = ["SHA256", "SHA384", "SHA512", "SHA3_"]
+
+[[rule]]
+id = "mac-weak-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''HMACMD5'''
+recommendation = "A MAC built on MD5 is in use. Use HMAC with a SHA-2 hash."
+positive = ["csharp/mac-weak-csharp/positive-01.cs", "csharp/mac-weak-csharp/positive-02.cs"]
+negative = ["csharp/mac-weak-csharp/negative-01.cs", "csharp/mac-weak-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#any-of? @_method "Create" "HashData")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["HMACMD5"]
+
+[[rule]]
+id = "mac-sha1-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "low"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''HMACSHA1'''
+recommendation = "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+positive = ["csharp/mac-sha1-csharp/positive-01.cs", "csharp/mac-sha1-csharp/positive-02.cs"]
+negative = ["csharp/mac-sha1-csharp/negative-01.cs", "csharp/mac-sha1-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#any-of? @_method "Create" "HashData")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["HMACSHA1"]
+
+[[rule]]
+id = "mac-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HMACSHA256|HMACSHA384|HMACSHA512|HMACSHA3_256|HMACSHA3_384|HMACSHA3_512)'''
+recommendation = "A current MAC is in use. No action is needed; it is listed for the inventory."
+positive = ["csharp/mac-recognized-csharp/positive-01.cs", "csharp/mac-recognized-csharp/positive-02.cs"]
+negative = ["csharp/mac-recognized-csharp/negative-01.cs", "csharp/mac-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#any-of? @_method "Create" "HashData")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["HMACSHA256", "HMACSHA384", "HMACSHA512", "HMACSHA3_"]
+
+[[rule]]
+id = "cipher-legacy-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(DES|TripleDES|RC2|DESCryptoServiceProvider|TripleDESCryptoServiceProvider|RC2CryptoServiceProvider|TripleDESCng)'''
+recommendation = "A legacy cipher is in use (DES, Triple DES or RC2). Replace it with AES in an authenticated mode."
+positive = ["csharp/cipher-legacy-csharp/positive-01.cs", "csharp/cipher-legacy-csharp/positive-02.cs"]
+negative = ["csharp/cipher-legacy-csharp/negative-01.cs", "csharp/cipher-legacy-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#eq? @_method "Create")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["DES", "RC2"]
+
+[[rule]]
+id = "cipher-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(Aes|AesGcm|AesCcm|ChaCha20Poly1305|AesCng|AesManaged|AesCryptoServiceProvider)'''
+recommendation = "A current cipher is in use. No action is needed; it is listed for the inventory."
+positive = ["csharp/cipher-recognized-csharp/positive-01.cs", "csharp/cipher-recognized-csharp/positive-02.cs"]
+negative = ["csharp/cipher-recognized-csharp/negative-01.cs", "csharp/cipher-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (invocation_expression
+    function: (member_access_expression
+      expression: (identifier) @algorithm
+      name: (identifier) @_method)
+    (#eq? @_method "Create")) @finding
+  (object_creation_expression
+    type: (identifier) @algorithm) @finding
+]
+'''
+context_any = ["Aes", "ChaCha20Poly1305"]
+
+[[rule]]
+id = "tls-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "protocol"
+algorithm = "unspecified"
+recommendation = "A TLS stream or endpoint is created here. Its version and suites are rated by the rules that read their settings; it is listed for the inventory."
+positive = ["csharp/tls-recognized-csharp/positive-01.cs", "csharp/tls-recognized-csharp/positive-02.cs"]
+negative = ["csharp/tls-recognized-csharp/negative-01.cs", "csharp/tls-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (object_creation_expression
+    type: (identifier) @_created
+    (#eq? @_created "SslStream")) @finding
+  (invocation_expression
+    function: (member_access_expression name: (identifier) @_method)
+    (#eq? @_method "UseHttps")) @finding
+]
+'''
+context_any = ["SslStream", "UseHttps"]
+
+[[rule]]
+id = "jwt-symmetric-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HmacSha(256|384|512)(Signature)?|HS(256|384|512))'''
+recommendation = "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+positive = ["csharp/jwt-symmetric-recognized-csharp/positive-01.cs", "csharp/jwt-symmetric-recognized-csharp/positive-02.cs"]
+negative = ["csharp/jwt-symmetric-recognized-csharp/negative-01.cs", "csharp/jwt-symmetric-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (member_access_expression
+    expression: (identifier) @_type
+    name: (identifier) @algorithm
+    (#eq? @_type "SecurityAlgorithms")) @finding
+  (object_creation_expression
+    type: (identifier) @_created
+    arguments: (argument_list (argument) . (argument (string_literal) @algorithm))
+    (#eq? @_created "SigningCredentials")) @finding
+]
+'''
+context_any = ["SecurityAlgorithms", "SigningCredentials"]
+
+[[rule]]
+id = "certificate-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "certificate"
+algorithm = "certificate"
+redact = true
+recommendation = "A certificate or certificate store is used here. It is listed for the inventory. This rule does not read the certificate's algorithm or key size; check them."
+positive = ["csharp/certificate-recognized-csharp/positive-01.cs", "csharp/certificate-recognized-csharp/positive-02.cs"]
+negative = ["csharp/certificate-recognized-csharp/negative-01.cs", "csharp/certificate-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (object_creation_expression
+    type: (identifier) @_created
+    (#any-of? @_created "X509Certificate2" "X509Store")) @finding
+  (invocation_expression
+    function: (member_access_expression name: (identifier) @_method)
+    (#eq? @_method "ProtectKeysWithCertificate")) @finding
+]
+'''
+context_any = ["X509Certificate2", "X509Store", "ProtectKeysWithCertificate"]
+
+[[rule]]
+id = "data-protection-algorithm-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "ae"
+algorithm = "data-protection-algorithms"
+recommendation = "The ASP.NET Core Data Protection algorithms are chosen in code. No action is needed; it is listed for the inventory."
+positive = ["csharp/data-protection-algorithm-recognized-csharp/positive-01.cs", "csharp/data-protection-algorithm-recognized-csharp/positive-02.cs"]
+negative = ["csharp/data-protection-algorithm-recognized-csharp/negative-01.cs", "csharp/data-protection-algorithm-recognized-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(invocation_expression
+  function: (member_access_expression name: (identifier) @_method)
+  arguments: (argument_list) @_arguments
+  (#eq? @_method "UseCryptographicAlgorithms")
+  (#match? @_arguments "(EncryptionAlgorithm|ValidationAlgorithm)[.]")) @finding
+'''
+context_any = ["UseCryptographicAlgorithms"]
+
+[[rule]]
+id = "certificate-password-literal-csharp"
+language = "csharp"
+pqc = "not-flagged"
+severity = "high"
+asset = "certificate"
+algorithm = "certificate-password"
+redact = true
+recommendation = "A certificate password is written in code. Anyone who can read the source can open the certificate file. Read the password from a secret store at run time. Rated high because the password is a secret that is not one of the 12 anti-patterns."
+positive = ["csharp/certificate-password-literal-csharp/positive-01.cs", "csharp/certificate-password-literal-csharp/positive-02.cs"]
+negative = ["csharp/certificate-password-literal-csharp/negative-01.cs", "csharp/certificate-password-literal-csharp/negative-02.cs"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: (identifier) @_created
+  arguments: (argument_list . (argument) . (argument [(string_literal) (verbatim_string_literal)] @_password))
+  (#eq? @_created "X509Certificate2")
+  (#not-match? @_password "^@?\"\"$")) @finding
+'''
+context_any = ["X509Certificate2"]

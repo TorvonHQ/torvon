@@ -1,0 +1,5 @@
+corpus/** -text eol=lf
+crates/torvon-cbom/schemas/** -text eol=lf
+crates/torvon-report/src/html/style.css -text eol=lf
+crates/torvon-rules/rules/*.toml -text eol=lf
+*.sh text eol=lf

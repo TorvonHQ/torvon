@@ -1,0 +1,1564 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "package.json and the TypeScript and JavaScript lock files",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TLSv1.2: A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-protocol-choice-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TLSv1: A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-protocol-choice-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/forge.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 2048,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "forge-rsa-key-size-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "rsa: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "P-256: A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-curve-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ec: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "secp384r1: A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-curve-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DH: A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "diffie-hellman",
+            "key_size": 2048,
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "dh-key-size-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "DH: A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "unknown",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-agreement-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA-SHA256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA-SHA1: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "cipher-rsa-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "cipher-rsa-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/token.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RS256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jwt-asymmetric-algorithm-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/token.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ES256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jose-asymmetric-algorithm-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA-PSS: A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 3072,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "webcrypto-key-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "P-384: A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-curve-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDSA: A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "webcrypto-key-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/digest.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "md5: A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "mac",
+            "severity": "high"
+          },
+          "ruleId": "mac-weak-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keys.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 2048,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TLSv1: A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "legacy-tls-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "des-ede3: A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "block-cipher",
+            "severity": "high"
+          },
+          "ruleId": "cipher-legacy-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/digest.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/forge.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "forge-digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/index.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/index.ts"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/index.ts"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "webcrypto-digest-weak-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/digest.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha1: HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "mac",
+            "severity": "low"
+          },
+          "ruleId": "mac-sha1-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/digest.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha256: A current hash is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "informational"
+          },
+          "ruleId": "digest-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/digest.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha512: A current MAC is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "mac",
+            "severity": "informational"
+          },
+          "ruleId": "mac-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/forge.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "sha256: A current hash is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "informational"
+          },
+          "ruleId": "forge-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "tls-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "tls-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "tls-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sign.ts"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "aes-256-gcm: A current cipher is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "block-cipher",
+            "severity": "informational"
+          },
+          "ruleId": "cipher-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/token.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "HS256: A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "mac",
+            "severity": "informational"
+          },
+          "ruleId": "jwt-symmetric-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-256: A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "webcrypto-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-512: A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "webcrypto-recognized-ts"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/webcrypto.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "AES-GCM: A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "webcrypto-recognized-ts"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+              },
+              "help": {
+                "text": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+              },
+              "id": "cipher-legacy-ts",
+              "shortDescription": {
+                "text": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current cipher is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current cipher is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "cipher-recognized-ts",
+              "shortDescription": {
+                "text": "A current cipher is in use. No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+              },
+              "id": "cipher-rsa-ts",
+              "shortDescription": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "dh-key-size-ts",
+              "shortDescription": {
+                "text": "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "digest-recognized-ts",
+              "shortDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "id": "digest-weak-ts",
+              "shortDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "id": "elliptic-curve-ts",
+              "shortDescription": {
+                "text": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              },
+              "id": "forge-digest-weak-ts",
+              "shortDescription": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "forge-recognized-ts",
+              "shortDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+              },
+              "id": "forge-rsa-key-size-ts",
+              "shortDescription": {
+                "text": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-key-length-ts",
+              "shortDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-protocol-choice-ts",
+              "shortDescription": {
+                "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "id": "jose-asymmetric-algorithm-ts",
+              "shortDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "id": "jwt-asymmetric-algorithm-ts",
+              "shortDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+              },
+              "id": "jwt-symmetric-recognized-ts",
+              "shortDescription": {
+                "text": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "id": "key-agreement-ts",
+              "shortDescription": {
+                "text": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-pair-generator-quantum-vulnerable-ts",
+              "shortDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+              },
+              "help": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+              },
+              "id": "legacy-tls-ts",
+              "shortDescription": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current MAC is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current MAC is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "mac-recognized-ts",
+              "shortDescription": {
+                "text": "A current MAC is in use. No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+              },
+              "help": {
+                "text": "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+              },
+              "id": "mac-sha1-ts",
+              "shortDescription": {
+                "text": "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+              },
+              "help": {
+                "text": "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+              },
+              "id": "mac-weak-ts",
+              "shortDescription": {
+                "text": "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "id": "signature-quantum-vulnerable-ts",
+              "shortDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-ts",
+              "shortDescription": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+              },
+              "id": "tls-recognized-ts",
+              "shortDescription": {
+                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              },
+              "help": {
+                "text": "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              },
+              "id": "webcrypto-digest-weak-ts",
+              "shortDescription": {
+                "text": "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "webcrypto-key-quantum-vulnerable-ts",
+              "shortDescription": {
+                "text": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "webcrypto-recognized-ts",
+              "shortDescription": {
+                "text": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+              }
+            }
+          ],
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,55 @@
+# cargo-deny policy. Run: cargo deny check
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# Workspace crates are publish = false; only third-party licenses are checked.
+private = { ignore = true }
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+# Network-capable crates are also blocked by crates/torvon-arch-tests.
+deny = [
+  { crate = "reqwest" },
+  { crate = "hyper" },
+  { crate = "ureq" },
+  { crate = "isahc" },
+  { crate = "surf" },
+  { crate = "attohttpc" },
+  { crate = "curl" },
+  { crate = "openssl-sys" },
+  { crate = "native-tls" },
+  { crate = "rustls" },
+  { crate = "socket2" },
+  { crate = "openssl" },
+  { crate = "h2" },
+  { crate = "hyper-util" },
+  { crate = "hyper-tls" },
+  { crate = "hyper-rustls" },
+  { crate = "tokio-rustls" },
+  { crate = "rustls-pemfile" },
+  { crate = "quinn" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

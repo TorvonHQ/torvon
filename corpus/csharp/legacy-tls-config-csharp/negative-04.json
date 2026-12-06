@@ -1,0 +1,12 @@
+{
+  "Kestrel": {
+    "Endpoints": {
+      "Https": {
+        "Url": "https://*:5001",
+        // "SslProtocols": [ "Tls11" ]
+        "SslProtocols": [ "Tls13" ],
+        "Note": "SslProtocols Tls11 is no longer allowed"
+      }
+    }
+  }
+}

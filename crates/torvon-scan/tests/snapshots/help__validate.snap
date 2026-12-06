@@ -1,0 +1,24 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[...])"
+---
+Validate a CBOM file against the CycloneDX 1.6 schema
+
+Usage: torvon validate [OPTIONS] <FILE>
+
+Arguments:
+  <FILE>  CBOM JSON file to validate ('-' reads stdin)
+
+Options:
+  -h, --help  Print help
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors
+
+Exit codes:
+  0  the document is valid
+  2  the document is not valid (each error is printed with its JSON pointer),
+     usage error, unreadable file or internal failure
+
+Validation is offline; no network access is needed.

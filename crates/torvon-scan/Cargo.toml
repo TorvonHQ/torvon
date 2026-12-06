@@ -1,0 +1,34 @@
+[package]
+name = "torvon-scan"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "torvon"
+path = "src/main.rs"
+
+[dependencies]
+torvon-cbom = { path = "../torvon-cbom" }
+torvon-vfs = { path = "../torvon-vfs" }
+torvon-rules = { path = "../torvon-rules" }
+torvon-detect = { path = "../torvon-detect" }
+torvon-report = { path = "../torvon-report" }
+clap = { version = "4", features = ["derive", "env", "wrap_help", "string"] }
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+insta = "1.49.0"
+tempfile = "3.27.0"
+serde_json = "1.0.151"
+# Self dev-dependency: enables the test-only fault trigger for the test binaries only.
+torvon-scan = { path = ".", features = ["fault-injection"] }
+
+[features]
+# Test-only: lets TORVON_FAULT=panic force an internal failure. Never enabled in release builds.
+fault-injection = []

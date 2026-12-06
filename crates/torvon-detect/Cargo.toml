@@ -1,0 +1,28 @@
+[package]
+name = "torvon-detect"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+toml = "1.1.6"
+torvon-cbom = { path = "../torvon-cbom" }
+torvon-vfs = { path = "../torvon-vfs" }
+torvon-rules = { path = "../torvon-rules" }
+tree-sitter = "0.27"
+tree-sitter-java = "0.23"
+tree-sitter-go = "0.25"
+tree-sitter-typescript = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-c-sharp = "0.23"
+tree-sitter-json = "0.24"
+tree-sitter-xml = "0.7"
+rayon = "1.12"
+regex = "1.13"
+
+[dev-dependencies]
+tempfile = "3.27.0"

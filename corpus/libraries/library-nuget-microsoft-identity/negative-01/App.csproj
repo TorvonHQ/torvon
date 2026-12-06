@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens.Extensions.Logging" Version="1.0.0" />
+  </ItemGroup>
+</Project>

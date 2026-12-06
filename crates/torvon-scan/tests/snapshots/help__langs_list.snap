@@ -1,0 +1,14 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[\"langs\", \"list\", \"--help\"])"
+---
+List the values `--lang` accepts, one per line
+
+Usage: torvon langs list [OPTIONS]
+
+Options:
+  -h, --help  Print help
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors

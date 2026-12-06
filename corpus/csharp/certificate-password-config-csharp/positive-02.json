@@ -1,0 +1,10 @@
+{
+  "Kestrel": {
+    "Certificates": {
+      "Default": {
+        "Path": "certs/default.pfx",
+        "Password": "MarkerPassTwo-91bc"
+      }
+    }
+  }
+}

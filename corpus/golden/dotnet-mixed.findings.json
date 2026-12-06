@@ -1,0 +1,486 @@
+{
+  "coverage": {
+    "files_analyzed": 6,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 6,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 38
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 38
+      }
+    ],
+    "no_post_quantum_detection": [
+      "csharp"
+    ],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "package.json and the TypeScript and JavaScript lock files",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 2,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "protocol",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/Tls.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-csharp",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Keys.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 7,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSACryptoServiceProvider",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Keys.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 9,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Program.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "unknown",
+      "file": "src/Program.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RsaSha256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Token.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 8,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "test",
+      "family": "rsa",
+      "file": "tests/KeysTests.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 7,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Keys.cs",
+      "key_size": 2048,
+      "language": "csharp",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Keys.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 9,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "Tls11",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/Tls.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system.",
+      "rule": "legacy-tls-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "test",
+      "file": "tests/KeysTests.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Hash.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 9,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "MD5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Hash.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 13,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Program.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Hash.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 15,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "digest-recognized-csharp",
+      "severity": "informational"
+    }
+  ],
+  "groups": [
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Tls.cs",
+          "line": 8
+        }
+      ],
+      "recommendation": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-csharp",
+      "severity": "critical"
+    },
+    {
+      "count": 4,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Keys.cs",
+          "line": 7
+        },
+        {
+          "context": "main",
+          "file": "src/Keys.cs",
+          "line": 9
+        },
+        {
+          "context": "main",
+          "file": "src/Program.cs",
+          "line": 4
+        },
+        {
+          "context": "test",
+          "file": "tests/KeysTests.cs",
+          "line": 7
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Program.cs",
+          "line": 5
+        }
+      ],
+      "recommendation": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Token.cs",
+          "line": 8
+        }
+      ],
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 3,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Keys.cs",
+          "line": 7
+        },
+        {
+          "context": "main",
+          "file": "src/Keys.cs",
+          "line": 9
+        },
+        {
+          "context": "test",
+          "file": "tests/KeysTests.cs",
+          "line": 7
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Tls.cs",
+          "line": 8
+        }
+      ],
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system.",
+      "rule": "legacy-tls-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 3,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Hash.cs",
+          "line": 9
+        },
+        {
+          "context": "main",
+          "file": "src/Hash.cs",
+          "line": 13
+        },
+        {
+          "context": "main",
+          "file": "src/Program.cs",
+          "line": 5
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Hash.cs",
+          "line": 15
+        }
+      ],
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "digest-recognized-csharp",
+      "severity": "informational"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 13,
+      "test": 2
+    },
+    "by_language": {
+      "csharp": {
+        "critical": 1,
+        "high": 10,
+        "informational": 1,
+        "low": 0,
+        "medium": 3
+      }
+    },
+    "by_severity": {
+      "critical": 1,
+      "high": 10,
+      "informational": 1,
+      "low": 0,
+      "medium": 3
+    },
+    "findings": 15,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 9,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 0,
+        "signature": 2,
+        "undetermined": 4
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 0,
+        "rsa": 5,
+        "unknown": 1
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+}

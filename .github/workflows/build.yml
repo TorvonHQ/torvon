@@ -1,0 +1,86 @@
+name: Build binaries
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, binary: torvon }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, binary: torvon.exe }
+    steps:
+      - name: Check out the released tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Install the static C toolchain (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build the release binary
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [[ $TARGET == *windows-msvc ]]; then export RUSTFLAGS="-C target-feature=+crt-static"; fi
+          cargo build --release --locked -p torvon-scan --target "$TARGET"
+      - name: Check that the binary scans and validates
+        shell: bash
+        env:
+          BINARY: target/${{ matrix.target }}/release/${{ matrix.binary }}
+        run: |
+          "$BINARY" --version
+          "$BINARY" scan repo corpus/trees/java-mixed --out smoke
+          "$BINARY" validate smoke/torvon.cbom.json
+      - name: Package the binary with its licenses
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          BINARY: target/${{ matrix.target }}/release/${{ matrix.binary }}
+        run: |
+          cargo install cargo-about --version 0.9.3 --locked --features cli
+          scripts/third-party-licenses.sh third-party.txt
+          scripts/release-assets.sh "$BINARY" "$TARGET" third-party.txt dist
+      - name: Keep the package for publishing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  publish:
+    name: Publish files to the GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Collect the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write SHA256SUMS and upload the files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          gh release upload "$TAG" dist/* --repo "$REPO"
+          gh release edit "$TAG" --repo "$REPO" --draft=false

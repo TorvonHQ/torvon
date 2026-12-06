@@ -1,0 +1,1150 @@
+{
+  "coverage": {
+    "files_analyzed": 8,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 8,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 38
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 38
+      }
+    ],
+    "no_post_quantum_detection": [
+      "ts"
+    ],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "package.json and the TypeScript and JavaScript lock files",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 1,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "TLSv1.2",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/forge.ts",
+      "key_size": 2048,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.",
+      "rule": "forge-rsa-key-size-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "rsa",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "P-256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-curve-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "ec",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "secp384r1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-curve-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "DH",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "diffie-hellman",
+      "file": "src/keys.ts",
+      "key_size": 2048,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "dh-key-size-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "DH",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "unknown",
+      "file": "src/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA-SHA256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "signature-quantum-vulnerable-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA-SHA1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "cipher-rsa-ts",
+      "severity": "high",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "cipher-rsa-ts",
+      "severity": "high",
+      "track": "A"
+    },
+    {
+      "algorithm": "RS256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/token.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "ES256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/token.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jose-asymmetric-algorithm-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA-PSS",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/webcrypto.ts",
+      "key_size": 3072,
+      "language": "ts",
+      "line": 1,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "P-384",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 2,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-curve-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "ECDSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 2,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "md5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/digest.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "mac",
+      "recommendation": "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash.",
+      "rule": "mac-weak-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/keys.ts",
+      "key_size": 2048,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.",
+      "rule": "legacy-tls-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "des-ede3",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.",
+      "rule": "cipher-legacy-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "md5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/digest.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "sha1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/forge.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.",
+      "rule": "forge-digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "md5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/index.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "sha1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/index.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "md5",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/index.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 9,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.",
+      "rule": "webcrypto-digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "sha1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/digest.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "not-flagged",
+      "primitive": "mac",
+      "recommendation": "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice.",
+      "rule": "mac-sha1-ts",
+      "severity": "low"
+    },
+    {
+      "algorithm": "sha256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/digest.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "digest-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "sha512",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/digest.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "mac",
+      "recommendation": "A current MAC is in use. No action is needed; it is listed for the inventory.",
+      "rule": "mac-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "sha256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/forge.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "forge-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "protocol",
+      "context": "main",
+      "file": "src/server.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "aes-256-gcm",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/sign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "A current cipher is in use. No action is needed; it is listed for the inventory.",
+      "rule": "cipher-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "HS256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/token.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "mac",
+      "recommendation": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.",
+      "rule": "jwt-symmetric-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 1,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-512",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES-GCM",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/webcrypto.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    }
+  ],
+  "groups": [
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.",
+      "rule": "hardcoded-protocol-choice-ts",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/forge.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.",
+      "rule": "forge-rsa-key-size-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 3,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 2
+        }
+      ],
+      "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-curve-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "dh-key-size-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 7
+        }
+      ],
+      "recommendation": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "signature-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "cipher-rsa-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/token.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jwt-asymmetric-algorithm-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/token.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "jose-asymmetric-algorithm-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 1
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 2
+        }
+      ],
+      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/digest.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash.",
+      "rule": "mac-weak-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.",
+      "rule": "legacy-tls-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 7
+        }
+      ],
+      "recommendation": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.",
+      "rule": "cipher-legacy-ts",
+      "severity": "high"
+    },
+    {
+      "count": 4,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/digest.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/index.ts",
+          "line": 7
+        },
+        {
+          "context": "main",
+          "file": "src/index.ts",
+          "line": 8
+        },
+        {
+          "context": "main",
+          "file": "src/index.ts",
+          "line": 9
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/forge.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.",
+      "rule": "forge-digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.",
+      "rule": "webcrypto-digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/digest.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice.",
+      "rule": "mac-sha1-ts",
+      "severity": "low"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/digest.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "digest-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/digest.ts",
+          "line": 7
+        }
+      ],
+      "recommendation": "A current MAC is in use. No action is needed; it is listed for the inventory.",
+      "rule": "mac-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/forge.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "rule": "forge-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 3,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/server.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.",
+      "rule": "tls-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/sign.ts",
+          "line": 8
+        }
+      ],
+      "recommendation": "A current cipher is in use. No action is needed; it is listed for the inventory.",
+      "rule": "cipher-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/token.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.",
+      "rule": "jwt-symmetric-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 3,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 1
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 40,
+      "test": 0
+    },
+    "by_language": {
+      "ts": {
+        "critical": 2,
+        "high": 20,
+        "informational": 11,
+        "low": 1,
+        "medium": 6
+      }
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 20,
+      "informational": 11,
+      "low": 1,
+      "medium": 6
+    },
+    "findings": 40,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 24,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 4,
+        "signature": 4,
+        "undetermined": 8
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 1,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 6,
+        "rsa": 8,
+        "unknown": 1
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "package.json and the TypeScript and JavaScript lock files",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "App/App.csproj"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Library declared: BouncyCastle.Cryptography 1.0.0 (as written). Record where the code calls this library and with which algorithms and key sizes."
+          },
+          "properties": {
+            "context": "main",
+            "kind": "library",
+            "package_type": "nuget",
+            "relation": "direct",
+            "severity": "informational"
+          },
+          "ruleId": "library-nuget-bouncycastle"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "App/App.csproj"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Library declared: jose-jwt. Record where the code calls this library and with which algorithms and key sizes."
+          },
+          "properties": {
+            "context": "main",
+            "kind": "library",
+            "package_type": "nuget",
+            "relation": "direct",
+            "severity": "informational"
+          },
+          "ruleId": "library-nuget-jose-jwt"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Legacy/packages.config"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Library listed: System.IdentityModel.Tokens.Jwt 1.0.0. Record where the code calls this library and with which algorithms and key sizes."
+          },
+          "properties": {
+            "context": "main",
+            "kind": "library",
+            "package_type": "nuget",
+            "relation": "unknown",
+            "severity": "informational"
+          },
+          "ruleId": "library-nuget-microsoft-identity"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "help": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "id": "library-nuget-bouncycastle",
+              "shortDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "help": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "id": "library-nuget-jose-jwt",
+              "shortDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "help": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              },
+              "id": "library-nuget-microsoft-identity",
+              "shortDescription": {
+                "text": "Record where the code calls this library and with which algorithms and key sizes."
+              }
+            }
+          ],
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,157 @@
+{
+  "coverage": {
+    "files_analyzed": 0,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 38
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 38
+      }
+    ],
+    "no_post_quantum_detection": [],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "package.json and the TypeScript and JavaScript lock files",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 0,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [],
+  "groups": [],
+  "libraries": [
+    {
+      "context": "main",
+      "file": "App/App.csproj",
+      "line": 3,
+      "package": "BouncyCastle.Cryptography",
+      "package_type": "nuget",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-nuget-bouncycastle",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "1.0.0"
+    },
+    {
+      "context": "main",
+      "file": "App/App.csproj",
+      "line": 4,
+      "package": "jose-jwt",
+      "package_type": "nuget",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-nuget-jose-jwt",
+      "severity": "informational",
+      "version": null,
+      "version_spec": null
+    },
+    {
+      "context": "main",
+      "file": "Legacy/packages.config",
+      "line": 3,
+      "package": "System.IdentityModel.Tokens.Jwt",
+      "package_type": "nuget",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "unknown",
+      "rule": "library-nuget-microsoft-identity",
+      "severity": "informational",
+      "version": "1.0.0",
+      "version_spec": null
+    }
+  ],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 3,
+      "test": 0
+    },
+    "by_language": {
+      "manifest": {
+        "critical": 0,
+        "high": 0,
+        "informational": 3,
+        "low": 0,
+        "medium": 0
+      }
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "informational": 3,
+      "low": 0,
+      "medium": 0
+    },
+    "findings": 3,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 3,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 0,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 0,
+        "signature": 0,
+        "undetermined": 0
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 0,
+        "rsa": 0,
+        "unknown": 0
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+}

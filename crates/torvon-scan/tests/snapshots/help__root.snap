@@ -1,0 +1,34 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[...])"
+---
+Find quantum-vulnerable cryptography in source code and emit a CycloneDX 1.6 CBOM
+
+Usage: torvon [OPTIONS] <COMMAND>
+
+Commands:
+  scan      Scan a source for cryptographic assets
+  validate  Validate a CBOM file against the CycloneDX 1.6 schema
+  rules     Inspect the detection rules built into this binary
+  langs     Inspect the languages the scan accepts
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors
+
+Reads files only. Makes no network calls. Never prints key material.
+
+Exit codes:
+  0  completed, no finding at or above --fail-on
+  1  at least one finding at or above --fail-on
+  2  usage error, I/O error or internal failure
+
+Examples:
+  torvon scan repo ./my-service
+  torvon scan repo . --format cbom --out ./report --fail-on high
+  torvon validate ./report/torvon.cbom.json

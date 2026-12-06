@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "torvon.findings.json, schema 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "tool", "summary", "findings", "libraries", "groups", "coverage"],
+  "properties": {
+    "schema": { "const": 1 },
+    "tool": { "type": "string" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findings", "by_severity", "by_language", "by_context", "pqc"],
+      "properties": {
+        "pqc": { "$ref": "#/$defs/pqc_summary" },
+        "findings": { "type": "integer", "minimum": 0 },
+        "by_severity": { "$ref": "#/$defs/severity_counts" },
+        "by_language": {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/severity_counts" }
+        },
+        "by_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["main", "test"],
+          "properties": {
+            "main": { "type": "integer", "minimum": 0 },
+            "test": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "libraries": { "type": "array", "items": { "$ref": "#/$defs/library" } },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files_analyzed",
+        "files_with_parse_errors",
+        "languages",
+        "skipped",
+        "findings_left_out",
+        "incomplete",
+        "incomplete_more",
+        "not_measured",
+        "no_post_quantum_detection"
+      ],
+      "properties": {
+        "no_post_quantum_detection": {
+          "type": "array",
+          "items": { "enum": ["java", "go", "csharp", "ts", "js", "python"] }
+        },
+        "files_analyzed": { "type": "integer", "minimum": 0 },
+        "files_with_parse_errors": { "type": "integer", "minimum": 0 },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["language", "rules", "files_analyzed", "files_with_parse_errors"],
+            "properties": {
+              "language": { "enum": ["java", "go", "csharp", "ts", "js", "python"] },
+              "rules": { "type": "integer", "minimum": 0 },
+              "files_analyzed": { "type": "integer", "minimum": 0 },
+              "files_with_parse_errors": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "skipped": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not-source",
+            "declaration-file",
+            "too-large",
+            "too-deep",
+            "symlink-outside-root",
+            "symlink",
+            "unreadable",
+            "binary",
+            "special"
+          ],
+          "properties": {
+            "not-source": { "type": "integer", "minimum": 0 },
+            "declaration-file": { "type": "integer", "minimum": 0 },
+            "too-large": { "type": "integer", "minimum": 0 },
+            "too-deep": { "type": "integer", "minimum": 0 },
+            "symlink-outside-root": { "type": "integer", "minimum": 0 },
+            "symlink": { "type": "integer", "minimum": 0 },
+            "unreadable": { "type": "integer", "minimum": 0 },
+            "binary": { "type": "integer", "minimum": 0 },
+            "special": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "findings_left_out": { "type": "integer", "minimum": 0 },
+        "incomplete": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "reason"],
+            "properties": {
+              "file": { "type": "string" },
+              "reason": {
+                "enum": [
+                  "time-limit",
+                  "match-limit",
+                  "parse-unfinished",
+                  "too-large",
+                  "too-deep",
+                  "unreadable",
+                  "binary",
+                  "symlink",
+                  "symlink-outside-root",
+                  "special"
+                ]
+              }
+            }
+          }
+        },
+        "incomplete_more": { "type": "integer", "minimum": 0 },
+        "not_measured": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "severity": { "enum": ["critical", "high", "medium", "low", "informational"] },
+    "context": { "enum": ["main", "test"] },
+    "severity_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low", "informational"],
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "informational": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pqc_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limit", "vulnerable", "vulnerable_by_family", "post_quantum", "hybrid", "not_flagged", "libraries_not_classified"],
+      "properties": {
+        "limit": { "type": "string" },
+        "vulnerable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key_exchange", "signature", "undetermined"],
+          "properties": {
+            "key_exchange": { "type": "integer", "minimum": 0 },
+            "signature": { "type": "integer", "minimum": 0 },
+            "undetermined": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "vulnerable_by_family": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rsa", "elliptic_curve", "diffie_hellman", "dsa", "elgamal", "unknown"],
+          "properties": {
+            "rsa": { "type": "integer", "minimum": 0 },
+            "elliptic_curve": { "type": "integer", "minimum": 0 },
+            "diffie_hellman": { "type": "integer", "minimum": 0 },
+            "dsa": { "type": "integer", "minimum": 0 },
+            "elgamal": { "type": "integer", "minimum": 0 },
+            "unknown": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "post_quantum": { "type": "integer", "minimum": 0 },
+        "hybrid": { "type": "integer", "minimum": 0 },
+        "not_flagged": { "type": "integer", "minimum": 0 },
+        "libraries_not_classified": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "asset",
+        "primitive",
+        "algorithm",
+        "key_size",
+        "severity",
+        "context",
+        "language",
+        "file",
+        "line",
+        "recommendation",
+        "pqc"
+      ],
+      "properties": {
+        "pqc": { "enum": ["vulnerable", "post-quantum", "hybrid", "not-flagged"] },
+        "family": { "enum": ["rsa", "elliptic-curve", "diffie-hellman", "dsa", "elgamal", "unknown"] },
+        "track": { "enum": ["A", "B"] },
+        "status": { "enum": ["collectable-today", "long-lived-forgeable", "ephemeral-forgeable"] },
+        "rule": { "type": "string" },
+        "asset": { "enum": ["algorithm", "key", "certificate", "protocol"] },
+        "primitive": { "type": "string" },
+        "algorithm": { "type": "string" },
+        "key_size": { "type": ["integer", "null"], "minimum": 0 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "context": { "$ref": "#/$defs/context" },
+        "language": { "type": "string" },
+        "file": { "type": "string" },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "recommendation": { "type": "string" }
+      }
+    },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "package_type",
+        "package",
+        "version",
+        "version_spec",
+        "relation",
+        "severity",
+        "context",
+        "file",
+        "line",
+        "recommendation"
+      ],
+      "properties": {
+        "rule": { "type": "string" },
+        "package_type": { "enum": ["maven", "npm", "nuget"] },
+        "package": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "version_spec": { "type": ["string", "null"] },
+        "relation": { "enum": ["direct", "transitive", "unknown"] },
+        "severity": { "const": "informational" },
+        "context": { "$ref": "#/$defs/context" },
+        "file": { "type": "string" },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "recommendation": { "type": "string" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "severity", "language", "recommendation", "count", "locations"],
+      "properties": {
+        "rule": { "type": "string" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "language": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "count": { "type": "integer", "minimum": 1 },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "line", "context"],
+            "properties": {
+              "file": { "type": "string" },
+              "line": { "type": ["integer", "null"], "minimum": 1 },
+              "context": { "$ref": "#/$defs/context" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

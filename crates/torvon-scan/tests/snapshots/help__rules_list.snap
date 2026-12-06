@@ -1,0 +1,15 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[...])"
+---
+List built-in rules (a table on a terminal, TAB-separated lines when piped)
+
+Usage: torvon rules list [OPTIONS]
+
+Options:
+  -l, --lang <LANGS>  Only rules for these languages [possible values: java, csharp, ts, js]
+  -h, --help          Print help
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors

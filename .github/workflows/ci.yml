@@ -1,0 +1,56 @@
+name: CI
+
+# The gates. Called by the release workflow on every push to main, and run on pull requests.
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    if: github.repository == 'TorvonHQ/torvon' || github.event_name == 'workflow_dispatch'
+    name: Format, lint and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Restore the build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Run format, lint, tests and file size check
+        run: scripts/check.sh
+        shell: bash
+      - name: Test the Linux installer and the packaging
+        if: runner.os == 'Linux'
+        run: |
+          bash scripts/test-install.sh
+          bash scripts/test-release-assets.sh
+      - name: Test the Windows installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./scripts/test-install.ps1
+
+  supply-chain:
+    if: github.repository == 'TorvonHQ/torvon' || github.event_name == 'workflow_dispatch'
+    name: Check dependencies and licenses
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run cargo deny
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2

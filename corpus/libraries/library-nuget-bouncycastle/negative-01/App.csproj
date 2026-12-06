@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="Portable.BouncyCastle.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="BouncyCastle.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="BouncyCastle.NetCore.Extensions.Logging" Version="1.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+{
+  "Kestrel": {
+    "Certificates": {
+      "Default": {
+        "Subject": "api.example.test",
+        "Store": "My",
+        "Location": "LocalMachine"
+      }
+    }
+  }
+}

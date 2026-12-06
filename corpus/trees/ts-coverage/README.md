@@ -1,0 +1,1 @@
+A TypeScript tree with one use of each supported API in these areas: Node crypto, Web Crypto, TLS, tokens and node-forge. `src/index.ts` holds the import forms: `import * as`, a named import and `require` are found; a name assigned again (`renamed`) is not, and is listed in the catalogue notes.

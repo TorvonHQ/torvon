@@ -1,0 +1,8 @@
+{
+  "Database": {
+    "Connection": { "Password": "not-a-framework-key" }
+  },
+  "Mail": {
+    "Certificate": { "Password": "other-section" }
+  }
+}

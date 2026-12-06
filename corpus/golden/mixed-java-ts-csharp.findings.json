@@ -1,0 +1,278 @@
+{
+  "coverage": {
+    "files_analyzed": 3,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 38
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 38
+      }
+    ],
+    "no_post_quantum_detection": [
+      "csharp",
+      "ts"
+    ],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "package.json and the TypeScript and JavaScript lock files",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 1,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "cs/Keys.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "rsa",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "ts/keys.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "java/Keys.java",
+      "key_size": 2048,
+      "language": "java",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "cs/Keys.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "ts/keys.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    }
+  ],
+  "groups": [
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "cs/Keys.cs",
+          "line": 5
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "ts/keys.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "java/Keys.java",
+          "line": 5
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "cs/Keys.cs",
+          "line": 5
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "ts/keys.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 5,
+      "test": 0
+    },
+    "by_language": {
+      "csharp": {
+        "critical": 0,
+        "high": 2,
+        "informational": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "java": {
+        "critical": 0,
+        "high": 1,
+        "informational": 0,
+        "low": 0,
+        "medium": 0
+      },
+      "ts": {
+        "critical": 0,
+        "high": 2,
+        "informational": 0,
+        "low": 0,
+        "medium": 0
+      }
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 5,
+      "informational": 0,
+      "low": 0,
+      "medium": 0
+    },
+    "findings": 5,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 3,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 0,
+        "signature": 0,
+        "undetermined": 2
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 0,
+        "rsa": 2,
+        "unknown": 0
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+}

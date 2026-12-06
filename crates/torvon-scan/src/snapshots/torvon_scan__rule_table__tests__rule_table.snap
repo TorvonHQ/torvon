@@ -1,0 +1,10 @@
+---
+source: crates/torvon-scan/src/rule_table.rs
+expression: "lines(&sample(), false).join(\"\\n\")"
+---
+ID                    LANGUAGE  ALGORITHM  SEVERITY  TRACK
+a-go                  go        -          info      -
+bc-rsa-key-size-java  java      RSA        high      B
+weak-digest-python    python    -          critical  -
+
+3 rules

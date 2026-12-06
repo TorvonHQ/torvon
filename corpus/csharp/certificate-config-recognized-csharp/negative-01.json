@@ -1,0 +1,5 @@
+{
+  "Mail": {
+    "Endpoints": { "Smtp": { "Certificate": { "Path": "certs/mail.pfx" } } }
+  }
+}

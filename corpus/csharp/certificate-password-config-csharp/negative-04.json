@@ -1,0 +1,14 @@
+{
+  "Kestrel": {
+    "Endpoints": {
+      "Https": {
+        "Url": "https://*:5001",
+        "Certificate": {
+          "Path": "certs/site.pfx"
+          // "Password": "commented-out-marker"
+        },
+        "Note": "Password is read from the secret store"
+      }
+    }
+  }
+}

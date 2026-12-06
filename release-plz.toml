@@ -1,0 +1,57 @@
+# One version, one tag vX.Y.Z, one GitHub release and one changelog for the whole workspace,
+# owned by torvon-scan. Versions come from git tags; nothing goes to crates.io.
+[workspace]
+git_only = true
+# A release is created only when a release pull request is merged, never by an ordinary push.
+release_always = false
+publish = false
+semver_check = false
+git_tag_name = "v{{ version }}"
+git_tag_enable = false
+git_release_name = "v{{ version }}"
+git_release_enable = false
+changelog_update = false
+pr_name = "chore(release): v{{ version }}"
+
+[changelog]
+commit_parsers = [
+  { message = "^feat", group = "Features" },
+  { message = "^fix", group = "Bug fixes" },
+  { message = "^perf", group = "Performance" },
+  { message = "^(chore|ci|test|docs|style|refactor|build)", skip = true },
+]
+
+[[package]]
+name = "torvon-scan"
+version_group = "torvon"
+git_tag_enable = true
+git_release_enable = true
+# Published by the build workflow once the files are attached.
+git_release_draft = true
+changelog_update = true
+changelog_path = "CHANGELOG.md"
+changelog_include = ["torvon-cbom", "torvon-vfs", "torvon-rules", "torvon-detect", "torvon-report", "torvon-arch-tests"]
+
+[[package]]
+name = "torvon-cbom"
+version_group = "torvon"
+
+[[package]]
+name = "torvon-vfs"
+version_group = "torvon"
+
+[[package]]
+name = "torvon-rules"
+version_group = "torvon"
+
+[[package]]
+name = "torvon-detect"
+version_group = "torvon"
+
+[[package]]
+name = "torvon-report"
+version_group = "torvon"
+
+[[package]]
+name = "torvon-arch-tests"
+version_group = "torvon"

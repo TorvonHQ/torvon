@@ -1,0 +1,14 @@
+/target
+**/target
+*.swp
+.DS_Store
+.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.env.*
+
+# Restore output an IDE may write into the example projects
+corpus/**/obj/

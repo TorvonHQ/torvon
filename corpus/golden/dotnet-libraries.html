@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Torvon report</title>
+<style>
+:root {
+  --bg: oklch(0.15 0.012 250);
+  --panel: oklch(0.18 0.012 250);
+  --raised: oklch(0.22 0.013 250);
+  --text: oklch(0.94 0.006 250);
+  --body: oklch(0.80 0.01 250);
+  --muted: oklch(0.60 0.015 250);
+  --hair: oklch(1 0 0 / 9%);
+  --primary: oklch(0.79 0.13 190);
+  --crit: oklch(0.65 0.19 18);
+  --high: oklch(0.73 0.15 55);
+  --med: oklch(0.82 0.13 92);
+  --low: oklch(0.72 0.14 145);
+  --none: oklch(0.62 0.02 255);
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: oklch(1 0 0 / 18%) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: oklch(1 0 0 / 16%); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: oklch(1 0 0 / 30%); background-clip: content-box; }
+*::-webkit-scrollbar-corner { background: transparent; }
+html { background: var(--bg); }
+body { margin: 0; padding: 0 16px 64px; background: var(--bg); color: var(--body); font: 13px/1.5 var(--sans); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+main { max-width: 1180px; margin: 0 auto; }
+h1 { margin: 24px 0 0; font-size: 20px; font-weight: 600; color: var(--text); }
+h2 { margin: 34px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+h3 { margin: 0; padding: 12px 14px 4px; font-size: 12.5px; color: var(--text); }
+
+.navbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
+          margin: 0 -16px; padding: 10px 16px; background: oklch(0.15 0.012 250 / 92%); border-bottom: 1px solid var(--hair); }
+.navbar .brand { font-weight: 600; color: var(--text); }
+.navbar .brand span { color: var(--primary); }
+.navbar a { padding: 4px 0; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.navbar a:hover { color: var(--text); border-bottom-color: var(--primary); }
+.navbar .count { margin-left: 6px; padding: 0 6px; border-radius: 99px; background: var(--raised); font: 11px var(--mono); }
+.navbar .tool { margin-left: auto; font: 12px var(--mono); color: var(--muted); word-break: break-all; }
+
+.notice { margin: 18px 0 0; padding: 2px 0 2px 12px; border-left: 2px solid var(--high); color: var(--body); font-size: 13px; }
+.notice span { color: var(--text); }
+.note { margin: 8px 2px 12px; font-size: 12.5px; color: var(--muted); }
+.clean { margin: 18px 0 0; font-size: 16px; color: var(--text); }
+
+.head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; padding: 18px 0 8px; }
+.big { display: flex; flex-wrap: wrap; gap: 8px 36px; align-content: start; }
+.big div small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.big div b { font: 600 30px/1.15 var(--mono); color: var(--text); }
+.rows { display: grid; gap: 8px; align-content: start; }
+.row { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 10px; }
+.row .track { height: 6px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.row .track span { display: block; height: 100%; border-radius: 99px; }
+.row b { text-align: right; font: 500 12.5px var(--mono); color: var(--text); }
+.row.zero { opacity: .5; }
+.lbl { display: flex; align-items: center; gap: 8px; }
+.c-crit { background: var(--crit); } .c-high { background: var(--high); } .c-med { background: var(--med); }
+.c-low { background: var(--low); } .c-none { background: var(--none); }
+.dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; flex: none; }
+
+.panel { background: var(--panel); border: 1px solid var(--hair); border-radius: 8px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 8px 14px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--panel); white-space: nowrap; border-bottom: 1px solid var(--hair); }
+td { padding: 7px 14px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--raised); }
+.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.mono { font: 12px var(--mono); word-break: break-all; }
+.dim { color: var(--muted); }
+tr.more td { color: var(--muted); font-size: 12px; }
+.sev { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--mono); white-space: nowrap; }
+.sev.critical { color: var(--crit); } .sev.high { color: var(--high); } .sev.medium { color: var(--med); }
+.sev.low { color: var(--low); } .sev.informational { color: var(--none); }
+.tag { padding: 0 6px; border-radius: 4px; background: var(--raised); font: 11px var(--mono); color: var(--body); }
+.cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.panel ul { margin: 0; padding: 4px 14px 14px 32px; }
+
+.gdet { margin-bottom: 6px; }
+.gdet summary { display: grid; grid-template-columns: 120px minmax(160px, 1.4fr) 80px 1fr 70px; align-items: center; gap: 12px; padding: 9px 14px; cursor: pointer; list-style: none; }
+.gdet summary::-webkit-details-marker { display: none; }
+.gdet summary:hover { background: var(--raised); }
+.gdet[open] summary { border-bottom: 1px solid var(--hair); }
+.gbar { height: 5px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+.gbar span { display: block; height: 100%; border-radius: 99px; }
+.gcount { color: var(--text); }
+.gbody { padding: 12px 16px 14px; }
+.gbody p { margin: 0 0 8px; }
+.gbody ol { margin: 0; padding-left: 22px; }
+
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.jump a { padding: 3px 10px; border: 1px solid var(--hair); border-radius: 99px; color: var(--body); text-decoration: none; font: 12px var(--mono); }
+.jump a:hover { background: var(--raised); color: var(--text); }
+.findings-scroll { max-height: 72vh; overflow: auto; }
+.findings-scroll thead th { position: sticky; top: 0; z-index: 2; }
+.findings-scroll tr.bucket td { position: sticky; top: 33px; z-index: 1; padding: 9px 14px; background: var(--raised); color: var(--text); font-weight: 600; }
+.findings-scroll tr.bucket .dot { margin-right: 9px; }
+.findings-scroll td.rec { min-width: 240px; color: var(--body); }
+
+@media (max-width: 800px) {
+  .head, .cols { grid-template-columns: 1fr; }
+  .navbar .tool { margin-left: 0; }
+  .gdet summary { grid-template-columns: 100px 1fr 60px; }
+  .gbar { display: none; }
+}
+@media print {
+  html, body { background: #fff; color: #000; }
+  .navbar { position: static; background: #fff; }
+  .panel { border-color: #999; background: #fff; }
+  .findings-scroll { max-height: none; overflow: visible; }
+}
+.tag.pqc { font-weight: 600; border: 1px solid currentColor; }
+</style>
+</head>
+<body>
+<nav class="navbar" aria-label="Sections">
+<span class="brand"><span>Torvon</span></span>
+<a href="#section-0">Post-quantum</a>
+<a href="#section-1">Summary</a>
+<a href="#section-2">Coverage</a>
+<a href="#section-5">Libraries<span class="count">3</span></a>
+<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-204</span>
+</nav>
+<main>
+<p class="notice"><span>No source file was analyzed.</span> Dependency manifests were read. Libraries from the built-in list that they declare, or that a lock file lists, are shown below. This is not an analysis of source code. Source files may have been skipped or excluded; see the skipped counters under Coverage.</p>
+<h1>Scan result</h1>
+<section id="section-0" aria-label="Post-quantum">
+<h2>Post-quantum</h2>
+<div class="big">
+<div><small>Quantum-vulnerable</small><b>0</b></div>
+<div><small>Vulnerable: key exchange or encryption</small><b>0</b></div>
+<div><small>Vulnerable: signature</small><b>0</b></div>
+<div><small>Vulnerable: use not determined</small><b>0</b></div>
+<div><small>Post-quantum in use</small><b>0</b></div>
+<div><small>Hybrid in use</small><b>0</b></div>
+<div><small>Other findings</small><b>0</b></div>
+</div>
+<h3>Quantum-vulnerable by family</h3>
+<div class="big">
+<div><small>rsa</small><b>0</b></div>
+<div><small>elliptic-curve</small><b>0</b></div>
+<div><small>diffie-hellman</small><b>0</b></div>
+<div><small>dsa</small><b>0</b></div>
+<div><small>elgamal</small><b>0</b></div>
+<div><small>family not determined</small><b>0</b></div>
+</div>
+<p>These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.</p>
+<p>Declared libraries, not classified for post-quantum risk: 3.</p>
+</section>
+<section id="section-1" aria-label="Summary">
+<h2>Summary</h2>
+<div class="head">
+<div class="big">
+<div><small>Findings found</small><b>3</b></div>
+<div><small>Files analyzed</small><b>0</b></div>
+<div><small>Parse errors</small><b>0</b></div>
+<div><small>Main / test</small><b>3 / 0</b></div>
+</div>
+<div class="rows">
+<div class="row zero"><span class="lbl"><i class="dot c-crit"></i>Critical</span><div class="track"><span class="c-crit" style="width:0%"></span></div><b>0</b></div>
+<div class="row zero"><span class="lbl"><i class="dot c-high"></i>High</span><div class="track"><span class="c-high" style="width:0%"></span></div><b>0</b></div>
+<div class="row zero"><span class="lbl"><i class="dot c-med"></i>Medium</span><div class="track"><span class="c-med" style="width:0%"></span></div><b>0</b></div>
+<div class="row zero"><span class="lbl"><i class="dot c-low"></i>Low</span><div class="track"><span class="c-low" style="width:0%"></span></div><b>0</b></div>
+<div class="row"><span class="lbl"><i class="dot c-none"></i>Informational</span><div class="track"><span class="c-none" style="width:100.0%"></span></div><b>3</b></div>
+</div>
+</div>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Language</th><th class="n">Critical</th><th class="n">High</th><th class="n">Medium</th><th class="n">Low</th><th class="n">Informational</th><th class="n">Total</th></tr></thead>
+<tbody>
+<tr><td class="mono">manifest</td><td class="n dim">0</td><td class="n dim">0</td><td class="n dim">0</td><td class="n dim">0</td><td class="n">3</td><td class="n">3</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="section-2" aria-label="Coverage and what was not measured">
+<h2>Coverage and what was not measured</h2>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Language</th><th class="n">Rules</th><th class="n">Files analyzed</th><th class="n">Parse errors</th></tr></thead>
+<tbody>
+<tr><td class="mono">java</td><td class="n">67</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">csharp</td><td class="n">39</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">ts</td><td class="n">38</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">js</td><td class="n">38</td><td class="n">0</td><td class="n">0</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Source code was searched only for the languages listed. A language with 0 files analyzed had no source file searched.</p>
+<div class="cols">
+<div class="panel scroll">
+<h3>Skipped</h3>
+<table><tbody>
+<tr class="dim"><td class="mono">not-source</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">declaration-file</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">too-large</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">too-deep</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">symlink-outside-root</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">symlink</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">unreadable</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">binary</td><td class="n">0</td></tr>
+<tr class="dim"><td class="mono">special</td><td class="n">0</td></tr>
+</tbody></table>
+</div>
+<div class="panel scroll">
+<h3>Incomplete files</h3>
+<table><tbody>
+<tr class="dim"><td colspan="2">None</td></tr>
+</tbody></table>
+</div>
+<div class="panel">
+<h3>Not measured</h3>
+<ul>
+<li>Cloud and vault settings</li>
+<li>Runtime behavior</li>
+<li>Compiled binaries</li>
+<li>Network traffic</li>
+<li>Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables</li>
+<li>Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python</li>
+<li>Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read</li>
+<li>Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off</li>
+<li>Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve</li>
+<li>Cryptographic APIs and libraries that no built-in rule covers</li>
+<li>Post-quantum algorithms in languages other than Java</li>
+<li>Committed key, keystore and certificate files</li>
+<li>TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files</li>
+<li>Libraries that are not in the built-in list</li>
+<li>Whether the code calls a declared library</li>
+<li>Dependency files of Go, Python and other languages</li>
+<li>package.json and the TypeScript and JavaScript lock files</li>
+<li>Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names</li>
+<li>Computed or unusual declarations in Maven, Gradle and .NET project files</li>
+<li>Transitive dependencies, except those listed in packages.lock.json</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="section-5" aria-label="Declared libraries">
+<h2>Declared libraries <span class="dim">&middot; 3 listed</span></h2>
+<p class="dim">Each row is a library declared in a manifest or listed in a lock file. This does not show whether the code calls it. Each one is counted above as informational.</p>
+<div class="panel findings-scroll" tabindex="0" role="region" aria-label="Libraries list">
+<table>
+<thead><tr><th>Library</th><th>Package type</th><th>Version</th><th>Relation</th><th>Location</th><th>Context</th><th>Recommendation</th></tr></thead>
+<tbody>
+<tr><td class="mono">BouncyCastle.Cryptography</td><td>nuget</td><td class="mono">1.0.0 <span class="dim">as written</span></td><td>direct</td><td class="mono">App/App.csproj:3</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">jose-jwt</td><td>nuget</td><td class="mono">&ndash;</td><td>direct</td><td class="mono">App/App.csproj:4</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">System.IdentityModel.Tokens.Jwt</td><td>nuget</td><td class="mono">1.0.0</td><td>unknown</td><td class="mono">Legacy/packages.config:3</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</body>
+</html>

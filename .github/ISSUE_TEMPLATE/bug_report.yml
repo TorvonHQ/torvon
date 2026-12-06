@@ -1,0 +1,20 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste real keys, certificates, passwords or private code.
+  - type: input
+    attributes:
+      label: Output of `torvon --version`
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you ran, what you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Small invented example that reproduces it

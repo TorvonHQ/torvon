@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "package.json and the TypeScript and JavaScript lock files",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Tls.cs"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "protocol: A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-protocol-choice-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Keys.cs"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Keys.cs"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSACryptoServiceProvider: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Program.cs"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Program.cs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1: A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "unknown",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Token.cs"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RsaSha256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jwt-asymmetric-algorithm-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/KeysTests.cs"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "test",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Keys.cs"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 2048,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Keys.cs"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Tls.cs"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Tls11: A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "legacy-tls-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/KeysTests.cs"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "test",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Hash.cs"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-csharp"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Hash.cs"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MD5: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-csharp"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Program.cs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-csharp"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Hash.cs"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA256: A current hash is in use. No action is needed; it is listed for the inventory."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "informational"
+          },
+          "ruleId": "digest-recognized-csharp"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "help": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              },
+              "id": "digest-recognized-csharp",
+              "shortDescription": {
+                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "id": "digest-weak-csharp",
+              "shortDescription": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-key-length-csharp",
+              "shortDescription": {
+                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+              },
+              "help": {
+                "text": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+              },
+              "id": "hardcoded-protocol-choice-csharp",
+              "shortDescription": {
+                "text": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "id": "jwt-asymmetric-algorithm-csharp",
+              "shortDescription": {
+                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "id": "key-generator-quantum-vulnerable-csharp",
+              "shortDescription": {
+                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+              },
+              "help": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+              },
+              "id": "legacy-tls-csharp",
+              "shortDescription": {
+                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-csharp",
+              "shortDescription": {
+                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              }
+            }
+          ],
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

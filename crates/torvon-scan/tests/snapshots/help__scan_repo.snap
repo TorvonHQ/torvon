@@ -1,0 +1,57 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[\"scan\", \"repo\", \"--help\"])"
+---
+Scan a local repository checkout
+
+Usage: torvon scan repo [OPTIONS] <PATH>
+
+Arguments:
+  <PATH>  Directory to scan (a repository checkout)
+
+Options:
+  -f, --format <FORMAT>          Output format(s); repeat or comma-separate [env: TORVON_FORMAT=]
+                                 [default: cbom] [possible values: cbom, json, html, sarif, text]
+  -o, --out <DIR>                Directory for output files (created if missing) [env: TORVON_OUT=]
+      --fail-on <LEVEL>          Exit 1 when a finding has at least this severity [env:
+                                 TORVON_FAIL_ON=] [default: none] [possible values: critical, high,
+                                 medium, low, info, none]
+  -l, --lang <LANGS>             Restrict the scan to these languages (default: all) [env:
+                                 TORVON_LANG=] [possible values: java, csharp, ts, js]
+  -x, --exclude <GLOB>           Skip paths matching this glob, in addition to the default excludes
+      --no-default-excludes      Do not skip .git, node_modules, vendor, target, bin, obj
+      --max-file-size <SIZE>     Skip files larger than this (a source file is listed as incomplete)
+                                 [default: 2MiB]
+      --max-depth <N>            Do not descend deeper than this many directory levels [default: 32]
+      --file-timeout <DURATION>  Time allowed for parsing and matching one file (reported as
+                                 incomplete when reached) [default: 5s]
+      --max-matches <N>          Matches kept from one file (the file is reported as incomplete when
+                                 reached) [default: 10000]
+      --strict                   Exit 1 when any source file or folder was not fully analyzed
+  -v, --verbose                  Print the stages of the scan (rules, files, progress, outputs) on
+                                 stderr
+  -h, --help                     Print help
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors
+
+Exit codes:
+  0  scan completed; no finding at or above --fail-on (default: never fails on findings)
+  1  scan completed; at least one finding at or above --fail-on, or with --strict a
+     source file or folder that could not be fully analyzed
+  2  usage error, unreadable PATH, output error or internal failure
+
+Source code is searched only in some languages; `torvon langs list` shows them. The
+CBOM and the reports list known areas that are not measured; the list is not
+exhaustive.
+
+With one --format and no --out, the result goes to stdout. With several formats,
+--out is required. Progress and warnings always go to stderr.
+Environment variables TORVON_* override the matching options. TORVON_VERBOSE=1 acts
+as --verbose; --quiet wins over it.
+
+Examples:
+  torvon scan repo ./my-service
+  torvon scan repo . --format cbom | jq .
+  torvon scan repo . --out ./report --fail-on high --strict

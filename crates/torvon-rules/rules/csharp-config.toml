@@ -1,0 +1,341 @@
+schema = 1
+
+# C# configuration rules (language "csharp", `grammar` json or xml): appsettings*.json, web.config
+# and app.config. Queries name the path from the root; only keys the framework defines are
+# matched (Kestrel endpoints and certificates, machineKey), confirmed against the vendor
+# documentation on 2026-10-20. A value that is a placeholder or an
+# environment reference is not a literal and is never a finding. A rule that finds a certificate
+# or a key is redacted: a finding carries the file, the line and the kind of object only.
+# JSON keys are matched without regard to case, as .NET configuration reads them.
+# In a query with branches, each branch names its own predicate captures (`@_a_...`, `@_b_...`).
+
+# sonar-cryptography check: the catalogue detects API calls in source code; its public
+# README (read 2026-10-18, see corpus/ATTRIBUTION.md) lists no detection of configuration files and
+# lists C# as in development. No rule below was ported from or named after a catalogue entry; each
+# was written from the vendor's configuration reference. The catalogue has no entry for a configuration file, so no rule rests on one.
+
+[[rule]]
+id = "legacy-tls-config-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "json"
+files = ["appsettings.json", "appsettings.*.json"]
+severity = "high"
+asset = "protocol"
+algorithm_match = '''(Ssl2|Ssl3|Tls|Tls11|Default)'''
+recommendation = "A legacy protocol is set for the web server (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+positive = ["csharp/legacy-tls-config-csharp/positive-01.json", "csharp/legacy-tls-config-csharp/positive-02.json", "csharp/legacy-tls-config-csharp/positive-03.json", "csharp/legacy-tls-config-csharp/positive-04.json"]
+negative = ["csharp/legacy-tls-config-csharp/negative-01.json", "csharp/legacy-tls-config-csharp/negative-02.json", "csharp/legacy-tls-config-csharp/negative-03.json", "csharp/legacy-tls-config-csharp/negative-04.json"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (object (pair key: (string (string_content) @_root) value: (object (pair key: (string (string_content) @_section) value: (object (pair value: (object (pair key: (string (string_content) @_setting) value: (array (string) @algorithm)) @finding)))))))
+  (#match? @_root "(?i)^Kestrel$")
+  (#match? @_section "(?i)^Endpoints$")
+  (#match? @_setting "(?i)^SslProtocols$"))
+'''
+context_any = ["SslProtocols"]
+
+[[rule]]
+id = "tls-protocol-config-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "json"
+files = ["appsettings.json", "appsettings.*.json"]
+severity = "info"
+asset = "protocol"
+algorithm_match = '''(Tls12|Tls13)'''
+recommendation = "A current TLS protocol is set for the web server. It is listed for the inventory. This rule does not assess key exchange or certificates for post-quantum risk."
+positive = ["csharp/tls-protocol-config-recognized-csharp/positive-01.json", "csharp/tls-protocol-config-recognized-csharp/positive-02.json"]
+negative = ["csharp/tls-protocol-config-recognized-csharp/negative-01.json", "csharp/tls-protocol-config-recognized-csharp/negative-02.json", "csharp/tls-protocol-config-recognized-csharp/negative-03.json", "csharp/tls-protocol-config-recognized-csharp/negative-04.json"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (object (pair key: (string (string_content) @_root) value: (object (pair key: (string (string_content) @_section) value: (object (pair value: (object (pair key: (string (string_content) @_setting) value: (array (string) @algorithm)) @finding)))))))
+  (#match? @_root "(?i)^Kestrel$")
+  (#match? @_section "(?i)^Endpoints$")
+  (#match? @_setting "(?i)^SslProtocols$"))
+'''
+context_any = ["SslProtocols"]
+
+[[rule]]
+id = "certificate-config-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "json"
+files = ["appsettings.json", "appsettings.*.json"]
+severity = "info"
+asset = "certificate"
+algorithm = "certificate"
+redact = true
+recommendation = "A server certificate is configured by path or by store. It is listed for the inventory. This rule does not read the certificate's algorithm or key size; the password, if any, is rated by its own rule."
+positive = ["csharp/certificate-config-recognized-csharp/positive-01.json", "csharp/certificate-config-recognized-csharp/positive-02.json"]
+negative = ["csharp/certificate-config-recognized-csharp/negative-01.json", "csharp/certificate-config-recognized-csharp/negative-02.json", "csharp/certificate-config-recognized-csharp/negative-03.json", "csharp/certificate-config-recognized-csharp/negative-04.json"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+(document (object (pair key: (string (string_content) @_a_root) value: (object (pair key: (string (string_content) @_a_section) value: (object (pair value: (object (pair key: (string (string_content) @_a_cert) value: (object (pair key: (string (string_content) @_a_leaf) value: (string (string_content) @_a_value)))) @finding)))))))
+  (#match? @_a_root "(?i)^Kestrel$")
+  (#match? @_a_section "(?i)^Endpoints$")
+  (#match? @_a_cert "(?i)^Certificate$")
+  (#match? @_a_leaf "(?i)^(Path|Subject)$")
+  (#not-match? @_a_value "^(\\$\\{.*\\}|%[^%]+%|\\$[^$]+\\$)$"))
+(document (object (pair key: (string (string_content) @_b_root) value: (object (pair key: (string (string_content) @_b_section) value: (object (pair key: (string (string_content) @_b_default) value: (object (pair key: (string (string_content) @_b_leaf) value: (string (string_content) @_b_value)))) @finding)))))
+  (#match? @_b_root "(?i)^Kestrel$")
+  (#match? @_b_section "(?i)^Certificates$")
+  (#match? @_b_default "(?i)^Default$")
+  (#match? @_b_leaf "(?i)^(Path|Subject)$")
+  (#not-match? @_b_value "^(\\$\\{.*\\}|%[^%]+%|\\$[^$]+\\$)$"))
+]
+'''
+context_any = ["Certificate"]
+
+[[rule]]
+id = "certificate-password-config-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "json"
+files = ["appsettings.json", "appsettings.*.json"]
+severity = "high"
+asset = "certificate"
+algorithm = "certificate-password"
+redact = true
+recommendation = "A certificate password is written in a configuration file. Anyone who can read the file can open the certificate. Read the password from a secret store at run time. Rated high because the password is a secret that is not one of the 12 anti-patterns."
+positive = ["csharp/certificate-password-config-csharp/positive-01.json", "csharp/certificate-password-config-csharp/positive-02.json"]
+negative = ["csharp/certificate-password-config-csharp/negative-01.json", "csharp/certificate-password-config-csharp/negative-02.json", "csharp/certificate-password-config-csharp/negative-03.json", "csharp/certificate-password-config-csharp/negative-04.json"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+(document (object (pair key: (string (string_content) @_a_root) value: (object (pair key: (string (string_content) @_a_section) value: (object (pair value: (object (pair key: (string (string_content) @_a_cert) value: (object (pair key: (string (string_content) @_a_pw) value: (string (string_content) @_a_value)) @finding)))))))))
+  (#match? @_a_root "(?i)^Kestrel$")
+  (#match? @_a_section "(?i)^Endpoints$")
+  (#match? @_a_cert "(?i)^Certificate$")
+  (#match? @_a_pw "(?i)^Password$")
+  (#not-match? @_a_value "^(\\$\\{.*\\}|%[^%]+%|\\$[^$]+\\$)$"))
+(document (object (pair key: (string (string_content) @_b_root) value: (object (pair key: (string (string_content) @_b_section) value: (object (pair key: (string (string_content) @_b_default) value: (object (pair key: (string (string_content) @_b_pw) value: (string (string_content) @_b_value)) @finding)))))))
+  (#match? @_b_root "(?i)^Kestrel$")
+  (#match? @_b_section "(?i)^Certificates$")
+  (#match? @_b_default "(?i)^Default$")
+  (#match? @_b_pw "(?i)^Password$")
+  (#not-match? @_b_value "^(\\$\\{.*\\}|%[^%]+%|\\$[^$]+\\$)$"))
+]
+'''
+context_any = ["Password"]
+
+[[rule]]
+id = "machine-key-validation-weak-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "high"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''MD5'''
+recommendation = "The machineKey validation algorithm is MD5. Use HMACSHA256 or stronger."
+positive = ["csharp/machine-key-validation-weak-csharp/positive-01.config", "csharp/machine-key-validation-weak-csharp/positive-02.config"]
+negative = ["csharp/machine-key-validation-weak-csharp/negative-01.config", "csharp/machine-key-validation-weak-csharp/negative-02.config", "csharp/machine-key-validation-weak-csharp/negative-03.config", "csharp/machine-key-validation-weak-csharp/negative-04.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validation")
+  (#any-of? @_b_attr "validation"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-validation-3des-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''3DES'''
+recommendation = "The machineKey validation algorithm is 3DES, a legacy cipher. Use HMACSHA256 or stronger."
+positive = ["csharp/machine-key-validation-3des-csharp/positive-01.config", "csharp/machine-key-validation-3des-csharp/positive-02.config"]
+negative = ["csharp/machine-key-validation-3des-csharp/negative-01.config", "csharp/machine-key-validation-3des-csharp/negative-02.config", "csharp/machine-key-validation-3des-csharp/negative-03.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validation")
+  (#any-of? @_b_attr "validation"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-validation-sha1-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "low"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''SHA1'''
+recommendation = "The machineKey validation algorithm is SHA-1. A SHA-2 based HMAC is the preferred choice."
+positive = ["csharp/machine-key-validation-sha1-csharp/positive-01.config", "csharp/machine-key-validation-sha1-csharp/positive-02.config"]
+negative = ["csharp/machine-key-validation-sha1-csharp/negative-01.config", "csharp/machine-key-validation-sha1-csharp/negative-02.config", "csharp/machine-key-validation-sha1-csharp/negative-03.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validation")
+  (#any-of? @_b_attr "validation"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-decryption-legacy-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(DES|3DES)'''
+recommendation = "The machineKey decryption algorithm is DES or Triple DES. Use AES."
+positive = ["csharp/machine-key-decryption-legacy-csharp/positive-01.config", "csharp/machine-key-decryption-legacy-csharp/positive-02.config"]
+negative = ["csharp/machine-key-decryption-legacy-csharp/negative-01.config", "csharp/machine-key-decryption-legacy-csharp/negative-02.config", "csharp/machine-key-decryption-legacy-csharp/negative-03.config", "csharp/machine-key-decryption-legacy-csharp/negative-04.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "decryption")
+  (#any-of? @_b_attr "decryption"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-mac-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HMACSHA256|HMACSHA384|HMACSHA512)'''
+recommendation = "The machineKey validation algorithm is an HMAC with SHA-2. No action is needed; it is listed for the inventory."
+positive = ["csharp/machine-key-mac-recognized-csharp/positive-01.config", "csharp/machine-key-mac-recognized-csharp/positive-02.config"]
+negative = ["csharp/machine-key-mac-recognized-csharp/negative-01.config", "csharp/machine-key-mac-recognized-csharp/negative-02.config", "csharp/machine-key-mac-recognized-csharp/negative-03.config", "csharp/machine-key-mac-recognized-csharp/negative-04.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validation")
+  (#any-of? @_b_attr "validation"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-cipher-recognized-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''AES'''
+recommendation = "The machineKey uses AES. No action is needed; it is listed for the inventory."
+positive = ["csharp/machine-key-cipher-recognized-csharp/positive-01.config", "csharp/machine-key-cipher-recognized-csharp/positive-02.config", "csharp/machine-key-cipher-recognized-csharp/positive-03.config"]
+negative = ["csharp/machine-key-cipher-recognized-csharp/negative-01.config", "csharp/machine-key-cipher-recognized-csharp/negative-02.config", "csharp/machine-key-cipher-recognized-csharp/negative-03.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @algorithm) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @algorithm) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validation" "decryption")
+  (#any-of? @_b_attr "validation" "decryption"))
+'''
+context_any = ["machineKey"]
+
+[[rule]]
+id = "machine-key-literal-config-csharp"
+language = "csharp"
+pqc = "not-flagged"
+grammar = "xml"
+files = ["web.config", "web.*.config", "app.config"]
+severity = "high"
+asset = "key"
+algorithm = "machine-key"
+redact = true
+recommendation = "A machineKey key is written in a configuration file. Anyone who can read the file can forge or decrypt protected data. Keep it in protected configuration or a secret store. Rated high because the key is a secret that is not one of the 12 anti-patterns."
+positive = ["csharp/machine-key-literal-config-csharp/positive-01.config", "csharp/machine-key-literal-config-csharp/positive-02.config"]
+negative = ["csharp/machine-key-literal-config-csharp/negative-01.config", "csharp/machine-key-literal-config-csharp/negative-02.config", "csharp/machine-key-literal-config-csharp/negative-03.config", "csharp/machine-key-literal-config-csharp/negative-04.config"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(document (element (STag (Name) @_root) (content (element (STag (Name) @_sys) (content [
+    (element (EmptyElemTag (Name) @_a_tag (Attribute (Name) @_a_attr (AttValue) @_a_value) @finding))
+    (element (STag (Name) @_b_tag (Attribute (Name) @_b_attr (AttValue) @_b_value) @finding))
+  ]))))
+  (#eq? @_root "configuration")
+  (#eq? @_sys "system.web")
+  (#eq? @_a_tag "machineKey")
+  (#eq? @_b_tag "machineKey")
+  (#any-of? @_a_attr "validationKey" "decryptionKey")
+  (#any-of? @_b_attr "validationKey" "decryptionKey")
+  (#match? @_a_value "^[\"'][0-9A-Fa-f]{16,}[\"']$")
+  (#match? @_b_value "^[\"'][0-9A-Fa-f]{16,}[\"']$"))
+'''
+context_any = ["machineKey"]

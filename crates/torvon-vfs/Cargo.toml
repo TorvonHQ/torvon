@@ -1,0 +1,16 @@
+[package]
+name = "torvon-vfs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+globset = "0.4.20"
+ignore = "0.4.33"
+
+[dev-dependencies]
+tempfile = "3.27.0"

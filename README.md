@@ -1,0 +1,179 @@
+# Torvon Scan
+
+Find cryptography use that built-in rules recognize in your code, and see which of it is marked as breakable by a quantum computer.
+
+- **Runs on your machine:** no network, no telemetry, read-only on the scanned code.
+- **Withholds secret values:** it is designed never to write key or certificate material to its reports. Reports still name your files and lines.
+- **Open inventory format:** CycloneDX 1.6 CBOM, plus HTML, JSON and SARIF.
+- **Shows where to look first:** marks quantum-vulnerable use and, when the call shows it, whether secrecy or signatures are at stake.
+- **Says what it did not check:** no findings does not mean safe, and the reports list known limits, not all of them.
+
+Torvon Scan is an open source project of Torvon, licensed under Apache 2.0.
+
+## Quick start
+
+Install the latest release.
+
+Linux, in a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
+```
+
+The scripts download the release for your platform, check it against `SHA256SUMS` from the same release and stop if it does not match. This catches a damaged download, not a compromised release. They install to `~/.local/bin` on Linux and `%LOCALAPPDATA%\Programs\torvon` on Windows, where the script also adds that folder to your user PATH (set `TORVON_NO_PATH=1` to skip). `TORVON_INSTALL_DIR` changes the folder. To read a script before running it, open its link.
+
+Then scan a checkout:
+
+```sh
+torvon scan repo ./my-service --format cbom,html --out ./report
+```
+
+### Manual download
+
+Download the archive for your platform from [Releases](https://github.com/TorvonHQ/torvon/releases):
+
+| Platform | File |
+|---|---|
+| Linux x86_64 | `torvon-x86_64-unknown-linux-musl.tar.gz` |
+| Windows x86_64 | `torvon-x86_64-pc-windows-msvc.zip` |
+
+In an empty folder, check it against `SHA256SUMS` from the same release, unpack it and run. Linux:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
+./torvon --version
+```
+
+Windows, where the hash must equal the line for the file in `SHA256SUMS`:
+
+```powershell
+(Get-FileHash torvon-x86_64-pc-windows-msvc.zip).Hash
+Expand-Archive torvon-x86_64-pc-windows-msvc.zip -DestinationPath torvon
+.\torvon\torvon.exe --version
+```
+
+The summary goes to stderr:
+
+```text
+scanned 4 files, skipped 1 (not-source 1); 6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info; pqc-vulnerable 1; 0.1s
+```
+
+Open `report/torvon-report.html` to read the results.
+
+## What is analyzed
+
+- **Source code:** Java, C#, TypeScript and JavaScript (`torvon langs list`).
+- **.NET configuration:** Kestrel endpoints and certificates and `machineKey` in `appsettings*.json`, `web.config` (including `web.*.config`) and `app.config`.
+- **Dependency files:** Maven, Gradle and NuGet, for a built-in list of cryptographic libraries.
+
+`torvon rules list` shows the built-in rules.
+
+## What is not analyzed
+
+No findings does not mean that a repository is safe. Among other things, Torvon Scan does not examine:
+
+- source code in other languages, including Go and Python;
+- `package.json` and the npm lock files;
+- committed key, keystore and certificate files;
+- TLS and cryptography settings in Spring, server and infrastructure configuration;
+- cryptography reached through wrappers, reflection or values built at run time;
+- cloud and vault settings, compiled binaries, network traffic and runtime behavior.
+
+The CBOM and the reports carry a longer list, which is not exhaustive either. The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
+
+Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript declaration files are not analyzed. A file that takes over 5 seconds or exceeds 10,000 matches is only partly analyzed, and a file with syntax errors may be too. Check the summary line and the reports for skipped and incomplete files.
+
+## Quantum-vulnerable marks
+
+| Mark | Meaning |
+|---|---|
+| `pqc: vulnerable` | the rule matched use of an algorithm that a sufficiently large quantum computer could break |
+| `pqc: post-quantum`, `pqc: hybrid` | a post-quantum or combined algorithm name was matched; says nothing about standardization, security or correct use |
+| `pqc: not-flagged` | not marked, which does not mean not vulnerable |
+| `track: A` | key exchange or encryption: secrecy is at stake |
+| `track: B` | signature: authenticity is at stake |
+| `status: collectable-today` | data could be recorded now and decrypted later |
+
+`track` and `status` appear only where a rule sets them. A missing `status` does not mean that data is safe from later decryption. Limits of this version:
+
+- C# findings never carry `status`, and neither do TypeScript or JavaScript RSA encryption calls;
+- .NET configuration findings are never marked vulnerable, and dependency entries carry no mark;
+- post-quantum use is detected in Java only, for the APIs the built-in rules name;
+- a TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked;
+- `publicEncrypt` and similar calls are marked on any receiver.
+
+## Commands
+
+```sh
+torvon scan repo <PATH>      # scan a local checkout
+torvon validate <FILE>       # check a CBOM: CycloneDX 1.6 schema and torvon: properties
+torvon rules list            # built-in rules
+torvon langs list            # accepted languages
+```
+
+`torvon scan repo --help` lists every option. Useful ones: `--format cbom,json,html,sarif`, `--out`, `--fail-on <level>`, `--lang`, `--exclude`, `--strict`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | completed and no gate tripped. By default `--fail-on` is `none`, so findings do not change the exit code. Exit 0 is possible with files skipped, partly analyzed or none analyzed |
+| 1 | a finding at or above `--fail-on`, or, with `--strict`, a source file or folder skipped or cut short by a size, depth, time or match limit, or unreadable |
+| 2 | usage error, I/O error, internal failure or, for `validate`, an invalid document |
+
+## Use in CI
+
+GitHub Actions:
+
+```yaml
+- name: Scan for cryptography
+  run: |
+    base=https://github.com/TorvonHQ/torvon/releases/latest/download
+    cd "$RUNNER_TEMP"
+    curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz"
+    curl -fsSLO "$base/SHA256SUMS"
+    sha256sum -c SHA256SUMS --ignore-missing
+    tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
+    ./torvon scan repo "$GITHUB_WORKSPACE" --format cbom,sarif --out "$GITHUB_WORKSPACE/report" --fail-on high
+```
+
+GitLab CI:
+
+```yaml
+torvon:
+  image: debian:stable-slim
+  before_script:
+    - apt-get update && apt-get install -y curl ca-certificates
+  script:
+    - base=https://github.com/TorvonHQ/torvon/releases/latest/download
+    - tool=$(mktemp -d)
+    - (cd "$tool" && curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz" && curl -fsSLO "$base/SHA256SUMS" && sha256sum -c SHA256SUMS --ignore-missing && tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon)
+    - '"$tool/torvon" scan repo . --format cbom --out report --fail-on high'
+  artifacts:
+    when: always
+    paths: [report]
+```
+
+Reports name files and lines of your code. Decide who may read them before you store them.
+
+## Build from source
+
+Rust 1.90 or newer and a C compiler:
+
+```sh
+cargo build --release -p torvon-scan
+scripts/check.sh    # format, lints, tests and file size
+```
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) explains.
+
+## License
+
+[Apache 2.0](LICENSE). See [NOTICE](NOTICE) for third-party material.

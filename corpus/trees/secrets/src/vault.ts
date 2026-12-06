@@ -1,0 +1,11 @@
+// -----BEGIN PRIVATE KEY-----
+// SECRETMARKERINCOMMENT7c41d9e2a0b8
+// -----END PRIVATE KEY-----
+export const KEY =
+  "-----BEGIN RSA PRIVATE KEY-----\n" +
+  "SECRETMARKERINSTRING5b83f6d1c2e4\n" +
+  "-----END RSA PRIVATE KEY-----";
+export const CERTIFICATE =
+  "-----BEGIN CERTIFICATE-----\n" +
+  "SECRETMARKERCERTIFICATE1a2b3c4d5e6f\n" +
+  "-----END CERTIFICATE-----";

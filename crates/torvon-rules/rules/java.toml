@@ -1,0 +1,1599 @@
+schema = 1
+
+# Java rules, generated from one table (anti-patterns, JCA, BouncyCastle lightweight API).
+# The severity of each anti-pattern is held by the repository test `catalogue_parity`.
+# Falcon is not detected.
+
+[[rule]]
+id = "hardcoded-protocol-choice-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-protocol-choice"
+severity = "critical"
+asset = "protocol"
+algorithm_match = '''(SSL|TLS)[A-Za-z]*[0-9][A-Za-z0-9.]*'''
+recommendation = "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+positive = ["java/hardcoded-protocol-choice-java/positive-01.java", "java/hardcoded-protocol-choice-java/positive-02.java"]
+negative = ["java/hardcoded-protocol-choice-java/negative-01.java", "java/hardcoded-protocol-choice-java/negative-02.java", "java/hardcoded-protocol-choice-java/negative-03.java", "java/hardcoded-protocol-choice-java/negative-04.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SSLContext")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SSLContext"]
+
+[[rule]]
+id = "hardcoded-ciphersuite-choice-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-ciphersuite-choice"
+severity = "critical"
+asset = "protocol"
+algorithm = "cipher-suites"
+recommendation = "A cipher suite list is fixed in code. Read the suites from configuration so they can change without a new release."
+positive = ["java/hardcoded-ciphersuite-choice-java/positive-01.java", "java/hardcoded-ciphersuite-choice-java/positive-02.java"]
+negative = ["java/hardcoded-ciphersuite-choice-java/negative-01.java", "java/hardcoded-ciphersuite-choice-java/negative-02.java", "java/hardcoded-ciphersuite-choice-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(array_initializer
+  (string_literal) @suite
+  (#match? @suite "^\"(SSL|TLS)_[A-Z0-9_]+\"$")) @finding
+'''
+context_any = ["TLS_", "SSL_"]
+
+[[rule]]
+id = "hardcoded-certificate-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-certificate"
+severity = "critical"
+asset = "certificate"
+algorithm = "certificate"
+redact = true
+search = "everywhere"
+recommendation = "A certificate is embedded in a source file. Load certificates from a trust store or from configuration at run time."
+positive = ["java/hardcoded-certificate-java/positive-01.java", "java/hardcoded-certificate-java/positive-02.java"]
+negative = ["java/hardcoded-certificate-java/negative-01.java", "java/hardcoded-certificate-java/negative-02.java", "java/hardcoded-certificate-java/negative-03.java", "java/hardcoded-certificate-java/negative-04.java", "java/hardcoded-certificate-java/negative-05.java", "java/hardcoded-certificate-java/negative-06.java", "java/hardcoded-certificate-java/negative-07.java", "java/hardcoded-certificate-java/negative-08.java"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ ](?:TRUSTED[ ]|X509[ ])?CERTIFICATE-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["CERTIFICATE"]
+
+[[rule]]
+id = "hardcoded-private-key-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-private-key"
+severity = "critical"
+asset = "key"
+algorithm = "private-key"
+redact = true
+search = "everywhere"
+recommendation = "A private key is embedded in a source file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+positive = ["java/hardcoded-private-key-java/positive-01.java", "java/hardcoded-private-key-java/positive-02.java", "java/hardcoded-private-key-java/positive-03.java"]
+negative = ["java/hardcoded-private-key-java/negative-01.java", "java/hardcoded-private-key-java/negative-02.java", "java/hardcoded-private-key-java/negative-03.java", "java/hardcoded-private-key-java/negative-04.java", "java/hardcoded-private-key-java/negative-05.java", "java/hardcoded-private-key-java/negative-06.java", "java/hardcoded-private-key-java/negative-07.java", "java/hardcoded-private-key-java/negative-08.java"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ A-Z]*PRIVATE KEY( BLOCK)?-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["PRIVATE KEY"]
+
+[[rule]]
+id = "protocol-or-ciphersuites-set-on-ssl-object-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
+severity = "high"
+asset = "protocol"
+algorithm = "tls-configuration"
+recommendation = "Protocols or cipher suites are set on an SSL object with a literal. Read them from configuration or keep the platform defaults."
+positive = ["java/protocol-or-ciphersuites-set-on-ssl-object-java/positive-01.java", "java/protocol-or-ciphersuites-set-on-ssl-object-java/positive-02.java"]
+negative = ["java/protocol-or-ciphersuites-set-on-ssl-object-java/negative-01.java", "java/protocol-or-ciphersuites-set-on-ssl-object-java/negative-02.java", "java/protocol-or-ciphersuites-set-on-ssl-object-java/negative-03.java", "java/protocol-or-ciphersuites-set-on-ssl-object-java/negative-04.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (block
+    (local_variable_declaration
+      type: (type_identifier) @_type
+      declarator: (variable_declarator name: (identifier) @_declared))
+    (expression_statement
+      (method_invocation
+        object: (identifier) @_receiver
+        name: (identifier) @_method
+        arguments: (argument_list
+          [(array_creation_expression value: (array_initializer (string_literal))) (string_literal)])) @finding)
+    (#any-of? @_type "SSLSocket" "SSLServerSocket" "SSLEngine" "SSLParameters")
+    (#eq? @_declared @_receiver)
+    (#any-of? @_method "setEnabledProtocols" "setEnabledCipherSuites" "setProtocols" "setCipherSuites"))
+  (method_declaration
+    parameters: (formal_parameters
+      (formal_parameter
+        type: (type_identifier) @_type
+        name: (identifier) @_declared))
+    body: (block
+      (expression_statement
+        (method_invocation
+        object: (identifier) @_receiver
+        name: (identifier) @_method
+        arguments: (argument_list
+          [(array_creation_expression value: (array_initializer (string_literal))) (string_literal)])) @finding))
+    (#any-of? @_type "SSLSocket" "SSLServerSocket" "SSLEngine" "SSLParameters")
+    (#eq? @_declared @_receiver)
+    (#any-of? @_method "setEnabledProtocols" "setEnabledCipherSuites" "setProtocols" "setCipherSuites"))
+]
+'''
+context_any = ["setEnabledProtocols", "setEnabledCipherSuites", "setProtocols", "setCipherSuites"]
+
+[[rule]]
+id = "hardcoded-algorithm-choice-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-choice"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''[A-Za-z0-9/._+-]+'''
+recommendation = "An algorithm name is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["java/hardcoded-algorithm-choice-java/positive-01.java", "java/hardcoded-algorithm-choice-java/positive-02.java"]
+negative = ["java/hardcoded-algorithm-choice-java/negative-01.java", "java/hardcoded-algorithm-choice-java/negative-02.java", "java/hardcoded-algorithm-choice-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Signature" "Cipher" "MessageDigest" "KeyPairGenerator" "KeyAgreement" "Mac" "KeyGenerator" "SecretKeyFactory" "KeyFactory" "SecureRandom" "AlgorithmParameterGenerator" "AlgorithmParameters" "KEM")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Signature", "Cipher", "MessageDigest", "KeyPairGenerator", "KeyAgreement", "Mac", "KeyGenerator", "SecretKeyFactory", "KeyFactory", "SecureRandom", "AlgorithmParameterGenerator", "AlgorithmParameters", "KEM"]
+
+[[rule]]
+id = "hardcoded-algorithm-parameter-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-parameter"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "algorithm-parameter"
+recommendation = "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration."
+positive = ["java/hardcoded-algorithm-parameter-java/positive-01.java", "java/hardcoded-algorithm-parameter-java/positive-02.java"]
+negative = ["java/hardcoded-algorithm-parameter-java/negative-01.java", "java/hardcoded-algorithm-parameter-java/negative-02.java", "java/hardcoded-algorithm-parameter-java/negative-03.java", "java/hardcoded-algorithm-parameter-java/negative-04.java", "java/hardcoded-algorithm-parameter-java/negative-05.java", "java/hardcoded-algorithm-parameter-java/negative-06.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list [(decimal_integer_literal) (string_literal)])
+  (#any-of? @type "RSAKeyGenParameterSpec" "ECGenParameterSpec" "GCMParameterSpec" "PBEParameterSpec" "DHParameterSpec" "DHGenParameterSpec" "PSSParameterSpec" "MGF1ParameterSpec")) @finding
+'''
+context_any = ["RSAKeyGenParameterSpec", "ECGenParameterSpec", "GCMParameterSpec", "PBEParameterSpec", "DHParameterSpec", "DHGenParameterSpec", "PSSParameterSpec", "MGF1ParameterSpec"]
+
+[[rule]]
+id = "hardcoded-key-length-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-key-length"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "unspecified"
+recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["java/hardcoded-key-length-java/positive-01.java", "java/hardcoded-key-length-java/positive-02.java"]
+negative = ["java/hardcoded-key-length-java/negative-01.java", "java/hardcoded-key-length-java/negative-02.java", "java/hardcoded-key-length-java/negative-03.java", "java/hardcoded-key-length-java/negative-04.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+[
+  (block
+    (local_variable_declaration
+      type: (type_identifier) @_type
+      declarator: (variable_declarator name: (identifier) @_declared))
+    (expression_statement
+      (method_invocation
+        object: (identifier) @_receiver
+        name: (identifier) @_method
+        arguments: (argument_list . [(decimal_integer_literal) (identifier) (parenthesized_expression)] @key_size)) @finding)
+    (#any-of? @_type "KeyPairGenerator" "KeyGenerator")
+    (#eq? @_declared @_receiver)
+    (#any-of? @_method "initialize" "init"))
+  (method_declaration
+    parameters: (formal_parameters
+      (formal_parameter
+        type: (type_identifier) @_type
+        name: (identifier) @_declared))
+    body: (block
+      (expression_statement
+        (method_invocation
+          object: (identifier) @_receiver
+          name: (identifier) @_method
+          arguments: (argument_list . [(decimal_integer_literal) (identifier) (parenthesized_expression)] @key_size)) @finding))
+    (#any-of? @_type "KeyPairGenerator" "KeyGenerator")
+    (#eq? @_declared @_receiver)
+    (#any-of? @_method "initialize" "init"))
+]
+'''
+context_any = ["KeyPairGenerator", "KeyGenerator"]
+
+[[rule]]
+id = "security-context-set-as-system-default-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "security-context-set-as-system-default"
+severity = "medium"
+asset = "protocol"
+algorithm = "tls-context"
+recommendation = "The TLS context is replaced as the system default. Pass the context to the code that needs it instead of changing it for the whole process."
+positive = ["java/security-context-set-as-system-default-java/positive-01.java", "java/security-context-set-as-system-default-java/positive-02.java"]
+negative = ["java/security-context-set-as-system-default-java/negative-01.java", "java/security-context-set-as-system-default-java/negative-02.java", "java/security-context-set-as-system-default-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  (#eq? @receiver "SSLContext")
+  (#eq? @method "setDefault")) @finding
+'''
+context_any = ["setDefault"]
+
+[[rule]]
+id = "security-properties-edited-in-code-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "security-properties-edited-in-code"
+severity = "medium"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "security-properties"
+recommendation = "Security properties are edited from code. Set them in the security configuration of the runtime, where they can be reviewed."
+positive = ["java/security-properties-edited-in-code-java/positive-01.java", "java/security-properties-edited-in-code-java/positive-02.java"]
+negative = ["java/security-properties-edited-in-code-java/negative-01.java", "java/security-properties-edited-in-code-java/negative-02.java", "java/security-properties-edited-in-code-java/negative-03.java", "java/security-properties-edited-in-code-java/negative-04.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(identifier) (string_literal) @_key])
+  (#eq? @receiver "Security")
+  (#eq? @method "setProperty")
+  (#match? @_key "^.(jdk[.](tls|certpath|jar|security)|ssl[.]|crypto[.]|keystore[.]|securerandom[.]|security[.]provider|login[.]|org[.]jcp|policy[.])")) @finding
+'''
+context_any = ["setProperty"]
+
+[[rule]]
+id = "security-providers-edited-in-code-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "security-providers-edited-in-code"
+severity = "medium"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "security-providers"
+recommendation = "The list of security providers is edited from code. Configure providers in the security configuration of the runtime."
+positive = ["java/security-providers-edited-in-code-java/positive-01.java", "java/security-providers-edited-in-code-java/positive-02.java"]
+negative = ["java/security-providers-edited-in-code-java/negative-01.java", "java/security-providers-edited-in-code-java/negative-02.java", "java/security-providers-edited-in-code-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  (#eq? @receiver "Security")
+  (#any-of? @method "addProvider" "removeProvider" "insertProviderAt")) @finding
+'''
+context_any = ["addProvider", "removeProvider", "insertProviderAt"]
+
+[[rule]]
+id = "hardcoded-provider-name-java"
+language = "java"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-provider-name"
+severity = "medium"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''[A-Za-z0-9._-]+'''
+recommendation = "A provider is fixed by name. Let the platform choose the provider, or read the name from configuration."
+positive = ["java/hardcoded-provider-name-java/positive-01.java", "java/hardcoded-provider-name-java/positive-02.java"]
+negative = ["java/hardcoded-provider-name-java/negative-01.java", "java/hardcoded-provider-name-java/negative-02.java", "java/hardcoded-provider-name-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . (_) . [(string_literal) (identifier) (binary_expression)] @algorithm .)
+  (#any-of? @receiver "Signature" "Cipher" "MessageDigest" "KeyPairGenerator" "KeyAgreement" "Mac" "KeyGenerator" "SecretKeyFactory" "KeyFactory" "SecureRandom" "AlgorithmParameterGenerator" "AlgorithmParameters" "KEM" "KeyStore" "SSLContext" "KeyManagerFactory" "TrustManagerFactory" "CertificateFactory")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["getInstance"]
+
+[[rule]]
+id = "cipher-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(DES|DESede|TripleDES|3DES|RC4|ARCFOUR|RC2|Blowfish|IDEA|CAST5|PBEWithMD5And(DES|TripleDES)|PBEWithSHA1And(DESede|RC2_40|RC2_128|RC4_40|RC4_128))(/.*)?'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/cipher-legacy-java/positive-01.java", "java/cipher-legacy-java/positive-02.java"]
+negative = ["java/cipher-legacy-java/negative-01.java", "java/cipher-legacy-java/negative-02.java", "java/cipher-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Cipher")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Cipher"]
+
+[[rule]]
+id = "cipher-rsa-java"
+language = "java"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm_match = '''RSA(/.*)?'''
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/cipher-rsa-java/positive-01.java", "java/cipher-rsa-java/positive-02.java"]
+negative = ["java/cipher-rsa-java/negative-01.java", "java/cipher-rsa-java/negative-02.java", "java/cipher-rsa-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Cipher")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Cipher"]
+
+[[rule]]
+id = "cipher-elgamal-ecies-java"
+language = "java"
+pqc = "vulnerable"
+family = { elgamal = 'ElGamal(/.*|with.*)?', elliptic-curve = 'ECIES(/.*|with.*)?' }
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm_match = '''(ElGamal|ECIES|IES|DHIES)(/.*|with.*)?'''
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/cipher-elgamal-ecies-java/positive-01.java", "java/cipher-elgamal-ecies-java/positive-02.java"]
+negative = ["java/cipher-elgamal-ecies-java/negative-01.java", "java/cipher-elgamal-ecies-java/negative-02.java", "java/cipher-elgamal-ecies-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Cipher")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Cipher"]
+
+[[rule]]
+id = "cipher-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(AES|AES_128|AES_192|AES_256|AESWrap|AESWrap_128|AESWrap_192|AESWrap_256|AESWrapPad|ChaCha20|ChaCha20-Poly1305|Camellia|ARIA|SEED|Serpent|Twofish|SM4|Salsa20|XSalsa20|Threefish-(256|512|1024)|PBEWithHmacSHA(224|256|384|512)AndAES_(128|256))(/.*)?'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/cipher-recognized-java/positive-01.java", "java/cipher-recognized-java/positive-02.java"]
+negative = ["java/cipher-recognized-java/negative-01.java", "java/cipher-recognized-java/negative-02.java", "java/cipher-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Cipher")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Cipher"]
+
+[[rule]]
+id = "digest-weak-java"
+language = "java"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(MD2|MD4|MD5|SHA|SHA1|SHA-1|RIPEMD128)'''
+recommendation = "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+positive = ["java/digest-weak-java/positive-01.java", "java/digest-weak-java/positive-02.java"]
+negative = ["java/digest-weak-java/negative-01.java", "java/digest-weak-java/negative-02.java", "java/digest-weak-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "MessageDigest")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["MessageDigest"]
+
+[[rule]]
+id = "digest-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(SHA-224|SHA-256|SHA-384|SHA-512|SHA-512/224|SHA-512/256|SHA224|SHA256|SHA384|SHA512|SHA3-224|SHA3-256|SHA3-384|SHA3-512|SHAKE128|SHAKE256|RIPEMD160|RIPEMD256|RIPEMD320|Whirlpool|SM3|Tiger|GOST3411|GOST3411-2012-256|GOST3411-2012-512|Keccak-(224|256|288|384|512)|Blake2b-(160|256|384|512)|Blake2s-(128|160|224|256)|Skein-.*)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/digest-recognized-java/positive-01.java", "java/digest-recognized-java/positive-02.java"]
+negative = ["java/digest-recognized-java/negative-01.java", "java/digest-recognized-java/negative-02.java", "java/digest-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "MessageDigest")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["MessageDigest"]
+
+[[rule]]
+id = "mac-weak-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HmacMD5|HmacMD2|HmacMD4|HMAC-MD5)'''
+recommendation = "An HMAC built on MD2, MD4 or MD5 is in use. Rated high because these hashes are broken and leave no margin, unlike HMAC-SHA1 (low). Use an HMAC with SHA-256 or stronger."
+positive = ["java/mac-weak-java/positive-01.java", "java/mac-weak-java/positive-02.java"]
+negative = ["java/mac-weak-java/negative-01.java", "java/mac-weak-java/negative-02.java", "java/mac-weak-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Mac")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Mac"]
+
+[[rule]]
+id = "mac-sha1-java"
+language = "java"
+pqc = "not-flagged"
+severity = "low"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HmacSHA1|HMAC-SHA1)'''
+recommendation = "HMAC-SHA1 is in use. Rated low because the collision attacks on SHA-1 do not break HMAC-SHA1 as a MAC; prefer an HMAC with SHA-256 or stronger."
+positive = ["java/mac-sha1-java/positive-01.java", "java/mac-sha1-java/positive-02.java"]
+negative = ["java/mac-sha1-java/negative-01.java", "java/mac-sha1-java/negative-02.java", "java/mac-sha1-java/negative-03.java", "java/mac-sha1-java/negative-04.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Mac")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Mac"]
+
+[[rule]]
+id = "mac-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(HmacSHA(224|256|384|512)|HmacSHA512/(224|256)|HmacSHA3-(224|256|384|512)|HmacRIPEMD(160|256|320)|HmacSM3|HmacWhirlpool|AESCMAC|Poly1305|GMAC|KMAC(128|256)|SipHash.*|PBEWithHmacSHA(224|256|384|512))'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/mac-recognized-java/positive-01.java", "java/mac-recognized-java/positive-02.java"]
+negative = ["java/mac-recognized-java/negative-01.java", "java/mac-recognized-java/negative-02.java", "java/mac-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Mac")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Mac"]
+
+[[rule]]
+id = "signature-weak-hash-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = '.*with(RSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(SHA1|SHA-1|MD5|MD2|MD4|RIPEMD160|RIPEMD128|MD5andSHA1)with(RSA|ECDSA|DSA|PlainECDSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?'''
+track = "B"
+recommendation = "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+positive = ["java/signature-weak-hash-java/positive-01.java", "java/signature-weak-hash-java/positive-02.java"]
+negative = ["java/signature-weak-hash-java/negative-01.java", "java/signature-weak-hash-java/negative-02.java", "java/signature-weak-hash-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Signature")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Signature"]
+
+[[rule]]
+id = "signature-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = '.*withRSA(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|RSA', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|Ed25519|Ed448|EdDSA|ECDSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?|DSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''((SHA(224|256|384|512)|SHA512/(224|256)|SHA3-(224|256|384|512)|NONE|SM3|Whirlpool)with(RSA|ECDSA|DSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|Ed25519|Ed448|EdDSA|ECDSA|DSA|RSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["java/signature-quantum-vulnerable-java/positive-01.java", "java/signature-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/signature-quantum-vulnerable-java/negative-01.java", "java/signature-quantum-vulnerable-java/negative-02.java", "java/signature-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Signature")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Signature"]
+
+[[rule]]
+id = "signature-post-quantum-java"
+language = "java"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(ML-DSA(-(44|65|87))?|SLH-DSA.*|HSS/LMS|LMS|HSS|SPHINCS\+?|Dilithium.*|XMSS(MT)?)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/signature-post-quantum-java/positive-01.java", "java/signature-post-quantum-java/positive-02.java"]
+negative = ["java/signature-post-quantum-java/negative-01.java", "java/signature-post-quantum-java/negative-02.java", "java/signature-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Signature")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Signature"]
+
+[[rule]]
+id = "key-agreement-java"
+language = "java"
+pqc = "vulnerable"
+family = { elliptic-curve = 'ECDH|ECDHC|ECMQV|XDH|X25519|X448|ECDHwith.*', diffie-hellman = 'DH|DiffieHellman|DHwith.*' }
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm_match = '''(ECDH|ECDHC|ECMQV|DH|DiffieHellman|MQV|XDH|X25519|X448|ECDHwith.*|DHwith.*)'''
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/key-agreement-java/positive-01.java", "java/key-agreement-java/positive-02.java"]
+negative = ["java/key-agreement-java/negative-01.java", "java/key-agreement-java/negative-02.java", "java/key-agreement-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyAgreement")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyAgreement"]
+
+[[rule]]
+id = "kem-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA-KEM', elliptic-curve = 'ECIES-KEM' }
+severity = "high"
+asset = "algorithm"
+primitive = "kem"
+algorithm_match = '''(DHKEM.*|RSA-KEM|ECIES-KEM)'''
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/kem-quantum-vulnerable-java/positive-01.java", "java/kem-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/kem-quantum-vulnerable-java/negative-01.java", "java/kem-quantum-vulnerable-java/negative-02.java", "java/kem-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KEM")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KEM"]
+
+[[rule]]
+id = "kem-post-quantum-java"
+language = "java"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm_match = '''(ML-KEM(-(512|768|1024))?|Kyber.*|FrodoKEM.*|NTRU.*|HQC.*)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/kem-post-quantum-java/positive-01.java", "java/kem-post-quantum-java/positive-02.java"]
+negative = ["java/kem-post-quantum-java/negative-01.java", "java/kem-post-quantum-java/negative-02.java", "java/kem-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KEM")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KEM"]
+
+[[rule]]
+id = "key-pair-generator-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA|RSASSA-PSS', elliptic-curve = 'EC|Ed25519|Ed448|EdDSA|X25519|X448|XDH', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|ElGamal|Ed25519|Ed448|EdDSA|X25519|X448|XDH)'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["java/key-pair-generator-java/positive-01.java", "java/key-pair-generator-java/positive-02.java"]
+negative = ["java/key-pair-generator-java/negative-01.java", "java/key-pair-generator-java/negative-02.java", "java/key-pair-generator-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyPairGenerator")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyPairGenerator"]
+
+[[rule]]
+id = "key-pair-generator-post-quantum-java"
+language = "java"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(ML-KEM(-(512|768|1024))?|ML-DSA(-(44|65|87))?|SLH-DSA.*|HSS|LMS|XMSS(MT)?|Kyber.*|Dilithium.*|SPHINCS\+?|FrodoKEM.*|NTRU.*|HQC.*)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/key-pair-generator-post-quantum-java/positive-01.java", "java/key-pair-generator-post-quantum-java/positive-02.java"]
+negative = ["java/key-pair-generator-post-quantum-java/negative-01.java", "java/key-pair-generator-post-quantum-java/negative-02.java", "java/key-pair-generator-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyPairGenerator")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyPairGenerator"]
+
+[[rule]]
+id = "key-factory-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA|RSASSA-PSS', elliptic-curve = 'EC|Ed25519|Ed448|EdDSA|X25519|X448|XDH', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|ElGamal|Ed25519|Ed448|EdDSA|X25519|X448|XDH)'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["java/key-factory-java/positive-01.java", "java/key-factory-java/positive-02.java"]
+negative = ["java/key-factory-java/negative-01.java", "java/key-factory-java/negative-02.java", "java/key-factory-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyFactory")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyFactory"]
+
+[[rule]]
+id = "key-factory-post-quantum-java"
+language = "java"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(ML-KEM(-(512|768|1024))?|ML-DSA(-(44|65|87))?|SLH-DSA.*|HSS|LMS|XMSS(MT)?|Kyber.*|Dilithium.*|SPHINCS\+?|FrodoKEM.*|NTRU.*|HQC.*)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/key-factory-post-quantum-java/positive-01.java", "java/key-factory-post-quantum-java/positive-02.java"]
+negative = ["java/key-factory-post-quantum-java/negative-01.java", "java/key-factory-post-quantum-java/negative-02.java", "java/key-factory-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyFactory")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyFactory"]
+
+[[rule]]
+id = "key-generator-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(DES|DESede|TripleDES|RC4|ARCFOUR|RC2|Blowfish|HmacMD5)'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/key-generator-legacy-java/positive-01.java", "java/key-generator-legacy-java/positive-02.java"]
+negative = ["java/key-generator-legacy-java/negative-01.java", "java/key-generator-legacy-java/negative-02.java", "java/key-generator-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyGenerator")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyGenerator"]
+
+[[rule]]
+id = "key-generator-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(AES|ChaCha20|HmacSHA(1|224|256|384|512)|HmacSHA3-(224|256|384|512)|Camellia|ARIA|SEED|Serpent|Twofish|SM4)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/key-generator-recognized-java/positive-01.java", "java/key-generator-recognized-java/positive-02.java"]
+negative = ["java/key-generator-recognized-java/negative-01.java", "java/key-generator-recognized-java/negative-02.java", "java/key-generator-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "KeyGenerator")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["KeyGenerator"]
+
+[[rule]]
+id = "secret-key-factory-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "kdf"
+algorithm_match = '''(DES|DESede|PBEWithMD5AndDES|PBEWithMD5AndTripleDES|PBEWithSHA1AndDESede|PBEWithSHA1AndRC2_40|PBEWithSHA1AndRC2_128|PBEWithSHA1AndRC4_40|PBEWithSHA1AndRC4_128)'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/secret-key-factory-legacy-java/positive-01.java", "java/secret-key-factory-legacy-java/positive-02.java"]
+negative = ["java/secret-key-factory-legacy-java/negative-01.java", "java/secret-key-factory-legacy-java/negative-02.java", "java/secret-key-factory-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SecretKeyFactory")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SecretKeyFactory"]
+
+[[rule]]
+id = "secret-key-factory-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "kdf"
+algorithm_match = '''(PBKDF2WithHmacSHA(1|224|256|384|512)|PBEWithHmacSHA(224|256|384|512)AndAES_(128|256)|AES|ChaCha20|scrypt|Argon2.*)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/secret-key-factory-recognized-java/positive-01.java", "java/secret-key-factory-recognized-java/positive-02.java"]
+negative = ["java/secret-key-factory-recognized-java/negative-01.java", "java/secret-key-factory-recognized-java/negative-02.java", "java/secret-key-factory-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SecretKeyFactory")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SecretKeyFactory"]
+
+[[rule]]
+id = "secure-random-sha1-java"
+language = "java"
+pqc = "not-flagged"
+severity = "low"
+asset = "algorithm"
+primitive = "drbg"
+algorithm_match = '''SHA1PRNG'''
+recommendation = "A SHA-1 based random generator is requested. Prefer the default SecureRandom or DRBG."
+positive = ["java/secure-random-sha1-java/positive-01.java", "java/secure-random-sha1-java/positive-02.java"]
+negative = ["java/secure-random-sha1-java/negative-01.java", "java/secure-random-sha1-java/negative-02.java", "java/secure-random-sha1-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SecureRandom")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SecureRandom"]
+
+[[rule]]
+id = "secure-random-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "drbg"
+algorithm_match = '''(DRBG|NativePRNG|NativePRNGBlocking|NativePRNGNonBlocking|Windows-PRNG|PKCS11)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/secure-random-recognized-java/positive-01.java", "java/secure-random-recognized-java/positive-02.java"]
+negative = ["java/secure-random-recognized-java/negative-01.java", "java/secure-random-recognized-java/negative-02.java", "java/secure-random-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SecureRandom")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SecureRandom"]
+
+[[rule]]
+id = "algorithm-parameters-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSASSA-PSS|OAEP', elliptic-curve = 'EC', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(DH|DiffieHellman|DSA|EC|RSASSA-PSS|OAEP|ElGamal)'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["java/algorithm-parameters-quantum-vulnerable-java/positive-01.java", "java/algorithm-parameters-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/algorithm-parameters-quantum-vulnerable-java/negative-01.java", "java/algorithm-parameters-quantum-vulnerable-java/negative-02.java", "java/algorithm-parameters-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "AlgorithmParameterGenerator" "AlgorithmParameters")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["AlgorithmParameterGenerator", "AlgorithmParameters"]
+
+[[rule]]
+id = "algorithm-parameters-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(AES|GCM|ChaCha20-Poly1305|PBES2)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/algorithm-parameters-recognized-java/positive-01.java", "java/algorithm-parameters-recognized-java/positive-02.java"]
+negative = ["java/algorithm-parameters-recognized-java/negative-01.java", "java/algorithm-parameters-recognized-java/negative-02.java", "java/algorithm-parameters-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "AlgorithmParameterGenerator" "AlgorithmParameters")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["AlgorithmParameterGenerator", "AlgorithmParameters"]
+
+[[rule]]
+id = "legacy-tls-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "protocol"
+algorithm_match = '''(SSL|SSLv2|SSLv3|TLSv1|TLSv1\.1|DTLSv1\.0)'''
+recommendation = "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+positive = ["java/legacy-tls-java/positive-01.java", "java/legacy-tls-java/positive-02.java"]
+negative = ["java/legacy-tls-java/negative-01.java", "java/legacy-tls-java/negative-02.java", "java/legacy-tls-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SSLContext")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SSLContext"]
+
+[[rule]]
+id = "tls-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "protocol"
+algorithm_match = '''(TLS|TLSv1\.2|TLSv1\.3|DTLS|DTLSv1\.2|DTLSv1\.3|Default)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/tls-recognized-java/positive-01.java", "java/tls-recognized-java/positive-02.java"]
+negative = ["java/tls-recognized-java/negative-01.java", "java/tls-recognized-java/negative-02.java", "java/tls-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "SSLContext")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["SSLContext"]
+
+[[rule]]
+id = "rsa-key-size-java"
+language = "java"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+recommendation = "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+positive = ["java/rsa-key-size-java/positive-01.java", "java/rsa-key-size-java/positive-02.java"]
+negative = ["java/rsa-key-size-java/negative-01.java", "java/rsa-key-size-java/negative-02.java", "java/rsa-key-size-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . [(decimal_integer_literal) (identifier) (parenthesized_expression)] @key_size_maybe)
+  (#eq? @type "RSAKeyGenParameterSpec")) @finding
+'''
+context_any = ["RSAKeyGenParameterSpec"]
+
+[[rule]]
+id = "dh-key-size-java"
+language = "java"
+pqc = "vulnerable"
+family = "diffie-hellman"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "DH"
+track = "A"
+status = "collectable"
+recommendation = "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["java/dh-key-size-java/positive-01.java", "java/dh-key-size-java/positive-02.java"]
+negative = ["java/dh-key-size-java/negative-01.java", "java/dh-key-size-java/negative-02.java", "java/dh-key-size-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . [(decimal_integer_literal) (identifier) (parenthesized_expression)] @key_size_maybe)
+  (#eq? @type "DHGenParameterSpec")) @finding
+'''
+context_any = ["DHGenParameterSpec"]
+
+[[rule]]
+id = "elliptic-curve-java"
+language = "java"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''((secp|sect)\d+[rk][12]|prime\d+v[123]|brainpoolP\d+[rt]1|[PKB]-\d+|X25519|X448|Ed25519|Ed448|curve25519|curve448|FRP256v1|SM2P256V1)'''
+recommendation = "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["java/elliptic-curve-java/positive-01.java", "java/elliptic-curve-java/positive-02.java"]
+negative = ["java/elliptic-curve-java/negative-01.java", "java/elliptic-curve-java/negative-02.java", "java/elliptic-curve-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#eq? @type "ECGenParameterSpec")) @finding
+'''
+context_any = ["ECGenParameterSpec"]
+
+[[rule]]
+id = "parameter-spec-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''GCMParameterSpec|IvParameterSpec|MGF1ParameterSpec|PSSParameterSpec|OAEPParameterSpec|PBEParameterSpec|ChaCha20ParameterSpec|RC2ParameterSpec|RC5ParameterSpec'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/parameter-spec-recognized-java/positive-01.java", "java/parameter-spec-recognized-java/positive-02.java"]
+negative = ["java/parameter-spec-recognized-java/negative-01.java", "java/parameter-spec-recognized-java/negative-02.java", "java/parameter-spec-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["GCMParameterSpec", "IvParameterSpec", "MGF1ParameterSpec", "PSSParameterSpec", "OAEPParameterSpec", "PBEParameterSpec", "ChaCha20ParameterSpec", "RC2ParameterSpec", "RC5ParameterSpec"]
+
+[[rule]]
+id = "key-spec-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''DESKeySpec|DESedeKeySpec'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/key-spec-legacy-java/positive-01.java", "java/key-spec-legacy-java/positive-02.java"]
+negative = ["java/key-spec-legacy-java/negative-01.java", "java/key-spec-legacy-java/negative-02.java", "java/key-spec-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["DESKeySpec", "DESedeKeySpec"]
+
+[[rule]]
+id = "key-spec-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA.*', elliptic-curve = 'EC.*', dsa = 'DSA.*', diffie-hellman = 'DH.*' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''DHPrivateKeySpec|DHPublicKeySpec|DSAPrivateKeySpec|DSAPublicKeySpec|ECPrivateKeySpec|ECPublicKeySpec|RSAPrivateKeySpec|RSAPublicKeySpec|RSAPrivateCrtKeySpec|RSAMultiPrimePrivateCrtKeySpec'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["java/key-spec-quantum-vulnerable-java/positive-01.java", "java/key-spec-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/key-spec-quantum-vulnerable-java/negative-01.java", "java/key-spec-quantum-vulnerable-java/negative-02.java", "java/key-spec-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["DHPrivateKeySpec", "DHPublicKeySpec", "DSAPrivateKeySpec", "DSAPublicKeySpec", "ECPrivateKeySpec", "ECPublicKeySpec", "RSAPrivateKeySpec", "RSAPublicKeySpec", "RSAPrivateCrtKeySpec", "RSAMultiPrimePrivateCrtKeySpec"]
+
+[[rule]]
+id = "key-spec-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "kdf"
+algorithm_match = '''PBEKeySpec|KeyParameter'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/key-spec-recognized-java/positive-01.java", "java/key-spec-recognized-java/positive-02.java"]
+negative = ["java/key-spec-recognized-java/negative-01.java", "java/key-spec-recognized-java/negative-02.java", "java/key-spec-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["PBEKeySpec", "KeyParameter"]
+
+[[rule]]
+id = "secret-key-spec-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(DES|DESede|TripleDES|RC4|ARCFOUR|RC2|Blowfish|HmacMD5)'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/secret-key-spec-legacy-java/positive-01.java", "java/secret-key-spec-legacy-java/positive-02.java"]
+negative = ["java/secret-key-spec-legacy-java/negative-01.java", "java/secret-key-spec-legacy-java/negative-02.java", "java/secret-key-spec-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . (_) . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#eq? @type "SecretKeySpec")) @finding
+'''
+context_any = ["SecretKeySpec"]
+
+[[rule]]
+id = "secret-key-spec-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(AES|ChaCha20|HmacSHA(1|224|256|384|512)|HmacSHA3-(224|256|384|512)|Camellia|ARIA|SEED|Serpent|Twofish|SM4)'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/secret-key-spec-recognized-java/positive-01.java", "java/secret-key-spec-recognized-java/positive-02.java"]
+negative = ["java/secret-key-spec-recognized-java/negative-01.java", "java/secret-key-spec-recognized-java/negative-02.java", "java/secret-key-spec-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . (_) . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#eq? @type "SecretKeySpec")) @finding
+'''
+context_any = ["SecretKeySpec"]
+
+[[rule]]
+id = "hardcoded-secret-key-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "key"
+algorithm = "secret-key"
+redact = true
+recommendation = "A secret key is written in the source. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+positive = ["java/hardcoded-secret-key-java/positive-01.java", "java/hardcoded-secret-key-java/positive-02.java"]
+negative = ["java/hardcoded-secret-key-java/negative-01.java", "java/hardcoded-secret-key-java/negative-02.java", "java/hardcoded-secret-key-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . [
+      (method_invocation object: (string_literal))
+      (string_literal)
+      (array_creation_expression value: (array_initializer))
+      (method_invocation name: (identifier) @decoder arguments: (argument_list . (string_literal))
+        (#any-of? @decoder "decode" "decodeBase64" "parseHexBinary" "hexToBytes" "fromHex"))])
+  (#any-of? @type "SecretKeySpec" "KeyParameter" "DESKeySpec" "DESedeKeySpec")) @finding
+'''
+context_any = ["SecretKeySpec", "KeyParameter", "DESKeySpec", "DESedeKeySpec"]
+
+[[rule]]
+id = "jwt-asymmetric-algorithm-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(RS|ES|PS)(256|384|512)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["java/jwt-asymmetric-algorithm-java/positive-01.java", "java/jwt-asymmetric-algorithm-java/positive-02.java"]
+negative = ["java/jwt-asymmetric-algorithm-java/negative-01.java", "java/jwt-asymmetric-algorithm-java/negative-02.java", "java/jwt-asymmetric-algorithm-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(field_access
+  object: (identifier) @receiver
+  field: (identifier) @algorithm
+  (#any-of? @receiver "SignatureAlgorithm" "JWSAlgorithm")) @finding
+'''
+context_any = ["SignatureAlgorithm", "JWSAlgorithm"]
+
+[[rule]]
+id = "bc-digest-weak-java"
+language = "java"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''MD2Digest|MD4Digest|MD5Digest|SHA1Digest|SHA1InterleaveDigest|RIPEMD128Digest'''
+recommendation = "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+positive = ["java/bc-digest-weak-java/positive-01.java", "java/bc-digest-weak-java/positive-02.java"]
+negative = ["java/bc-digest-weak-java/negative-01.java", "java/bc-digest-weak-java/negative-02.java", "java/bc-digest-weak-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-digest-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''SHA224Digest|SHA256Digest|SHA384Digest|SHA512Digest|SHA512tDigest|SHA3Digest|SHAKEDigest|CSHAKEDigest|KeccakDigest|Blake2bDigest|Blake2bpDigest|Blake2sDigest|Blake2spDigest|Blake2xsDigest|Blake3Digest|RIPEMD160Digest|RIPEMD256Digest|RIPEMD320Digest|WhirlpoolDigest|TigerDigest|SM3Digest|SkeinDigest|GOST3411Digest|GOST3411_2012_256Digest|GOST3411_2012_512Digest|DSTU7564Digest|Kangaroo|ParallelHash|TupleHash|Haraka256Digest|Haraka512Digest|NonMemoableDigest|ShortenedDigest|AsconDigest|AsconHash256|AsconXof|AsconXof128|AsconCXof128|PhotonBeetleDigest|RomulusDigest|SparkleDigest|XoodyakDigest|ISAPDigest'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-digest-recognized-java/positive-01.java", "java/bc-digest-recognized-java/positive-02.java"]
+negative = ["java/bc-digest-recognized-java/negative-01.java", "java/bc-digest-recognized-java/negative-02.java", "java/bc-digest-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-engine-legacy-java"
+language = "java"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''DESEngine|DESedeEngine|RC2Engine|RC4Engine|DESedeWrapEngine|RC2WrapEngine|DESKeyGenerator|DESedeKeyGenerator|BlowfishEngine|CAST5Engine|IDEAEngine|SkipjackEngine|ISO9797Alg3Mac'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["java/bc-engine-legacy-java/positive-01.java", "java/bc-engine-legacy-java/positive-02.java"]
+negative = ["java/bc-engine-legacy-java/negative-01.java", "java/bc-engine-legacy-java/negative-02.java", "java/bc-engine-legacy-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-engine-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''AESEngine|AESFastEngine|AESLightEngine|AESWrapEngine|AESWrapPadEngine|ARIAEngine|ARIAWrapEngine|ARIAWrapPadEngine|CamelliaEngine|CamelliaLightEngine|CamelliaWrapEngine|ChaChaEngine|ChaCha7539Engine|XChaCha20Engine|Salsa20Engine|XSalsa20Engine|SerpentEngine|TwofishEngine|SEEDEngine|SEEDWrapEngine|SM4Engine|RijndaelEngine|Shacal2Engine|NoekeonEngine|ThreefishEngine|TnepresEngine|GOST28147Engine|GOST3412_2015Engine|DSTU7624Engine|DSTU7624WrapEngine|CAST6Engine|TEAEngine|XTEAEngine|RC532Engine|RC564Engine|RC6Engine|HC128Engine|HC256Engine|Grain128Engine|Grainv1Engine|VMPCEngine|VMPCKSA3Engine|ISAACEngine|Zuc128Engine|Zuc256Engine|LEAEngine|AsconEngine|AsconAEAD128|ElephantEngine|GiftCofbEngine|Grain128AEADEngine|ISAPEngine|PhotonBeetleEngine|RomulusEngine|SparkleEngine|XoodyakEngine|RFC3394WrapEngine|RFC5649WrapEngine|RFC3211WrapEngine|CryptoProWrapEngine|GOST28147WrapEngine'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-engine-recognized-java/positive-01.java", "java/bc-engine-recognized-java/positive-02.java"]
+negative = ["java/bc-engine-recognized-java/negative-01.java", "java/bc-engine-recognized-java/negative-02.java", "java/bc-engine-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-engine-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA.*', elliptic-curve = 'SM2Engine|ECIESKEM.*|ECIESKeyEncapsulation', elgamal = 'ElGamalEngine' }
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm_match = '''RSAEngine|RSABlindedEngine|RSABlindingEngine|RSACoreEngine|ElGamalEngine|NaccacheSternEngine|CramerShoupCoreEngine|IESEngine|OldIESEngine|EthereumIESEngine|SM2Engine|SM9Engine|ECIESKEMGenerator|ECIESKEMExtractor|RSAKEMGenerator|RSAKEMExtractor|RSAKeyEncapsulation|ECIESKeyEncapsulation|SM9KEMGenerator|SM9KEMExtractor|SAKKEKEMExtractor|SAKKEKEMSGenerator'''
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/bc-engine-quantum-vulnerable-java/positive-01.java", "java/bc-engine-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/bc-engine-quantum-vulnerable-java/negative-01.java", "java/bc-engine-quantum-vulnerable-java/negative-02.java", "java/bc-engine-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-signer-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSA.*', elliptic-curve = 'ECDSASigner|ECNRSigner|ECGOST.*|DSTU4145Signer|SM2Signer|Ed.*|ECCSISigner|BIP340Signer|BLSSigner', dsa = 'DSASigner' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''RSADigestSigner|PSSSigner|ISO9796d2Signer|ISO9796d2PSSSigner|X931Signer|GenericSigner|DSADigestSigner|DSASigner|ECDSASigner|ECNRSigner|ECGOST3410Signer|ECGOST3410_2012Signer|GOST3410Signer|DSTU4145Signer|SM2Signer|SM9Signer|Ed25519Signer|Ed25519ctxSigner|Ed25519phSigner|Ed448Signer|Ed448phSigner|ECCSISigner|BIP340Signer|BLSSigner|RSABlindSignatureClient|RSABlindSignatureServer'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["java/bc-signer-quantum-vulnerable-java/positive-01.java", "java/bc-signer-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/bc-signer-quantum-vulnerable-java/negative-01.java", "java/bc-signer-quantum-vulnerable-java/negative-02.java", "java/bc-signer-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-agreement-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { elliptic-curve = 'EC.*|X25519Agreement|X448Agreement|XDH.*|SM2KeyExchange', diffie-hellman = 'DH(Basic|Unified)?Agreement' }
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm_match = '''DHAgreement|DHBasicAgreement|DHUnifiedAgreement|ECDHBasicAgreement|ECDHCBasicAgreement|ECDHCUnifiedAgreement|ECDHCRawAgreement|ECDHRawAgreement|ECDHCStagedAgreement|ECMQVBasicAgreement|ECMQVRawAgreement|MQVBasicAgreement|X25519Agreement|X448Agreement|XDHBasicAgreement|XDHUnifiedAgreement|ECVKOAgreement|SM2KeyExchange|SM9KeyExchange'''
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["java/bc-agreement-quantum-vulnerable-java/positive-01.java", "java/bc-agreement-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/bc-agreement-quantum-vulnerable-java/negative-01.java", "java/bc-agreement-quantum-vulnerable-java/negative-02.java", "java/bc-agreement-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-key-pair-generator-quantum-vulnerable-java"
+language = "java"
+pqc = "vulnerable"
+family = { rsa = 'RSAKeyPairGenerator', elliptic-curve = '(EC|ECCSI|Ed25519|Ed448|X25519|X448|DSTU4145|SM2|BLS)KeyPairGenerator', dsa = 'DSA(KeyPairGenerator|ParametersGenerator)', diffie-hellman = 'DH(Basic)?KeyPairGenerator|DHParametersGenerator', elgamal = 'ElGamal.*' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''RSAKeyPairGenerator|ECKeyPairGenerator|DSAKeyPairGenerator|DHKeyPairGenerator|DHBasicKeyPairGenerator|ElGamalKeyPairGenerator|Ed25519KeyPairGenerator|Ed448KeyPairGenerator|X25519KeyPairGenerator|X448KeyPairGenerator|DSTU4145KeyPairGenerator|GOST3410KeyPairGenerator|SM2KeyPairGenerator|SM9EncMasterKeyPairGenerator|SM9SigMasterKeyPairGenerator|CramerShoupKeyPairGenerator|NaccacheSternKeyPairGenerator|BLSKeyPairGenerator|ECCSIKeyPairGenerator|EphemeralKeyPairGenerator|DHParametersGenerator|DSAParametersGenerator|ElGamalParametersGenerator|CramerShoupParametersGenerator|GOST3410ParametersGenerator'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["java/bc-key-pair-generator-quantum-vulnerable-java/positive-01.java", "java/bc-key-pair-generator-quantum-vulnerable-java/positive-02.java"]
+negative = ["java/bc-key-pair-generator-quantum-vulnerable-java/negative-01.java", "java/bc-key-pair-generator-quantum-vulnerable-java/negative-02.java", "java/bc-key-pair-generator-quantum-vulnerable-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-post-quantum-java"
+language = "java"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''MLKEMKeyPairGenerator|MLDSAKeyPairGenerator|SLHDSAKeyPairGenerator|LMSKeyPairGenerator|HSSKeyPairGenerator|XMSSKeyPairGenerator|XMSSMTKeyPairGenerator|FrodoKEMKeyPairGenerator|CMCEKeyPairGenerator|HQCKeyPairGenerator|NTRUKeyPairGenerator|NTRUPlusKeyPairGenerator|NTRULPRimeKeyPairGenerator|SNTRUPrimeKeyPairGenerator|SABERKeyPairGenerator|SmaugTKeyPairGenerator|SPHINCS256KeyPairGenerator|KyberKeyPairGenerator|DilithiumKeyPairGenerator|SPHINCSPlusKeyPairGenerator|MLKEMGenerator|MLKEMExtractor|FrodoKEMGenerator|FrodoKEMExtractor|CMCEKEMGenerator|CMCEKEMExtractor|HQCKEMGenerator|HQCKEMExtractor|NTRUKEMGenerator|NTRUKEMExtractor|NTRUPlusKEMGenerator|NTRUPlusKEMExtractor|SABERKEMGenerator|SABERKEMExtractor|SmaugTKEMGenerator|SmaugTKEMExtractor|KyberKEMGenerator|KyberKEMExtractor|MLDSASigner|HashMLDSASigner|SLHDSASigner|HashSLHDSASigner|LMSSigner|HSSSigner|LMSContextBasedSigner|LMSContextBasedVerifier|XMSSSigner|XMSSMTSigner|SPHINCS256Signer|SPHINCSPlusSigner|DilithiumSigner|AIMerSigner|FaestSigner|HAETAESigner|MayoSigner|MQOMSigner|QRUOVSigner|SDitHSigner|SnovaSigner|SQIsignSigner|UOVSigner'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-post-quantum-java/positive-01.java", "java/bc-post-quantum-java/positive-02.java"]
+negative = ["java/bc-post-quantum-java/negative-01.java", "java/bc-post-quantum-java/negative-02.java", "java/bc-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-hybrid-java"
+language = "java"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''XWingKeyPairGenerator|XWingKEMGenerator|XWingKEMExtractor'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-hybrid-java/positive-01.java", "java/bc-hybrid-java/positive-02.java"]
+negative = ["java/bc-hybrid-java/negative-01.java", "java/bc-hybrid-java/negative-02.java", "java/bc-hybrid-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-kdf-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "kdf"
+algorithm_match = '''HKDFBytesGenerator|KDF1BytesGenerator|KDF2BytesGenerator|KDFCounterBytesGenerator|KDFDoublePipelineIterationBytesGenerator|KDFFeedbackBytesGenerator|MGF1BytesGenerator|BaseKDFBytesGenerator|PKCS5S1ParametersGenerator|PKCS5S2ParametersGenerator|PKCS12ParametersGenerator|OpenSSLPBEParametersGenerator|SCrypt|Argon2BytesGenerator|BCrypt|OpenBSDBCrypt'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-kdf-recognized-java/positive-01.java", "java/bc-kdf-recognized-java/positive-02.java"]
+negative = ["java/bc-kdf-recognized-java/negative-01.java", "java/bc-kdf-recognized-java/negative-02.java", "java/bc-kdf-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-mac-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''HMac|OldHMac|CMac|CMacWithIV|GMac|KGMac|KMAC|Poly1305|SipHash|SipHash128|SkeinMac|Blake3Mac|CBCBlockCipherMac|CFBBlockCipherMac|BlockCipherMac|DSTU7564Mac|DSTU7624Mac|GOST28147Mac|VMPCMac|Zuc128Mac|Zuc256Mac|MacCFBBlockCipher'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-mac-recognized-java/positive-01.java", "java/bc-mac-recognized-java/positive-02.java"]
+negative = ["java/bc-mac-recognized-java/negative-01.java", "java/bc-mac-recognized-java/negative-02.java", "java/bc-mac-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-mode-recognized-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''CBCBlockCipher|CFBBlockCipher|OFBBlockCipher|SICBlockCipher|CCMBlockCipher|GCMBlockCipher|EAXBlockCipher|OCBBlockCipher|KCCMBlockCipher|KGCMBlockCipher|KCTRBlockCipher|KXTSBlockCipher|GCMSIVBlockCipher|ChaCha20Poly1305|XChaCha20Poly1305|NISTCTSBlockCipher|CTSBlockCipher|OldCTSBlockCipher|PGPCFBBlockCipher|OpenPGPCFBBlockCipher|G3413CBCBlockCipher|G3413CFBBlockCipher|G3413CTRBlockCipher|G3413OFBBlockCipher|GCFBBlockCipher|GOFBBlockCipher|PaddedBlockCipher|PaddedBufferedBlockCipher|BufferedBlockCipher'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/bc-mode-recognized-java/positive-01.java", "java/bc-mode-recognized-java/positive-02.java"]
+negative = ["java/bc-mode-recognized-java/negative-01.java", "java/bc-mode-recognized-java/negative-02.java", "java/bc-mode-recognized-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bc-rsa-key-size-java"
+language = "java"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+recommendation = "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+positive = ["java/bc-rsa-key-size-java/positive-01.java", "java/bc-rsa-key-size-java/positive-02.java"]
+negative = ["java/bc-rsa-key-size-java/negative-01.java", "java/bc-rsa-key-size-java/negative-02.java", "java/bc-rsa-key-size-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @type (scoped_type_identifier (type_identifier) @type .)]
+  arguments: (argument_list . (_) . (_) . [(decimal_integer_literal) (identifier) (parenthesized_expression)] @key_size_maybe)
+  (#eq? @type "RSAKeyGenerationParameters")) @finding
+'''
+context_any = ["org.bouncycastle"]
+
+[[rule]]
+id = "bouncycastle-provider-java"
+language = "java"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''BouncyCastleProvider|BouncyCastleFipsProvider|BouncyCastlePQCProvider'''
+recommendation = "The BouncyCastle provider is used. This is a recognized library; check which algorithms it is asked for."
+positive = ["java/bouncycastle-provider-java/positive-01.java", "java/bouncycastle-provider-java/positive-02.java"]
+negative = ["java/bouncycastle-provider-java/negative-01.java", "java/bouncycastle-provider-java/negative-02.java", "java/bouncycastle-provider-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object_creation_expression
+  type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
+'''
+context_any = ["org.bouncycastle"]

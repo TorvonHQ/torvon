@@ -1,0 +1,10 @@
+{
+  "kestrel": {
+    "endpoints": {
+      "Https": {
+        "Url": "https://*:5001",
+        "sslprotocols": [ "Tls11" ]
+      }
+    }
+  }
+}

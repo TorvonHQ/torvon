@@ -1,0 +1,15 @@
+name: Feature or rule request
+description: A missing detection, language or option
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste real keys, certificates, passwords or private code.
+  - type: textarea
+    attributes:
+      label: What you need and why
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Small invented example of the code that should be found

@@ -1,0 +1,14 @@
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-crypto-extra</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons.fork</groupId>
+      <artifactId>commons-crypto</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
+</project>

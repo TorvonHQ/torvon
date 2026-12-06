@@ -1,0 +1,102 @@
+schema = 1
+
+# Known crypto libraries of NuGet.
+
+[[library]]
+id = "library-nuget-bouncycastle"
+package-type = "nuget"
+name = "BouncyCastle for .NET"
+packages = ["BouncyCastle.Cryptography", "Portable.BouncyCastle", "BouncyCastle", "BouncyCastle.NetCore"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-bouncycastle/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-bouncycastle/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-microsoft-identity"
+package-type = "nuget"
+name = "Microsoft identity model token libraries"
+packages = ["System.IdentityModel.Tokens.Jwt", "Microsoft.IdentityModel.Tokens", "Microsoft.IdentityModel.JsonWebTokens"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-microsoft-identity/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-microsoft-identity/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-jose-jwt"
+package-type = "nuget"
+name = "jose-jwt"
+packages = ["jose-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-jose-jwt/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-jose-jwt/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-jwt-net"
+package-type = "nuget"
+name = "Jwt.Net"
+packages = ["JWT"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-jwt-net/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-jwt-net/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-nsec"
+package-type = "nuget"
+name = "NSec"
+packages = ["NSec.Cryptography"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-nsec/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-nsec/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-libsodium"
+package-type = "nuget"
+name = "libsodium bindings"
+packages = ["Sodium.Core", "libsodium"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-libsodium/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-libsodium/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-pgpcore"
+package-type = "nuget"
+name = "PgpCore"
+packages = ["PgpCore"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-pgpcore/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-pgpcore/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-bcrypt-net"
+package-type = "nuget"
+name = "BCrypt.Net-Next"
+packages = ["BCrypt.Net-Next"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-bcrypt-net/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-bcrypt-net/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-argon2-konscious"
+package-type = "nuget"
+name = "Konscious Argon2"
+packages = ["Konscious.Security.Cryptography.Argon2"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-argon2-konscious/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-argon2-konscious/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-aspnet-key-derivation"
+package-type = "nuget"
+name = "ASP.NET Core key derivation"
+packages = ["Microsoft.AspNetCore.Cryptography.KeyDerivation"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-aspnet-key-derivation/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-aspnet-key-derivation/negative-01/App.csproj"]
+
+[[library]]
+id = "library-nuget-dotnet-cryptography"
+package-type = "nuget"
+name = "System.Security.Cryptography packages"
+packages = ["System.Security.Cryptography.Xml", "System.Security.Cryptography.Pkcs", "System.Security.Cryptography.ProtectedData"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-nuget-dotnet-cryptography/positive-01/App.csproj"]
+negative = ["libraries/library-nuget-dotnet-cryptography/negative-01/App.csproj"]

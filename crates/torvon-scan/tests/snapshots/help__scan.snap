@@ -1,0 +1,18 @@
+---
+source: crates/torvon-scan/tests/help.rs
+expression: "stdout_of(&[...])"
+---
+Scan a source for cryptographic assets
+
+Usage: torvon scan [OPTIONS] <COMMAND>
+
+Commands:
+  repo  Scan a local repository checkout
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+
+Global options:
+      --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
+  -q, --quiet     Print only the requested output and errors

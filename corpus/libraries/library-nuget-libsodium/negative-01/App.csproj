@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Sodium.Core.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="libsodium.Extensions.Logging" Version="1.0.0" />
+  </ItemGroup>
+</Project>

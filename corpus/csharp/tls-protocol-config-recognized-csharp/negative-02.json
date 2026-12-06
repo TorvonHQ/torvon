@@ -1,0 +1,5 @@
+{
+  "Service": {
+    "Endpoints": { "Main": { "SslProtocols": [ "Tls12" ] } }
+  }
+}

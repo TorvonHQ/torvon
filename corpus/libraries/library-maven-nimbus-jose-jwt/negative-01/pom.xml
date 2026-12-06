@@ -1,0 +1,14 @@
+<project>
+  <dependencies>
+    <dependency>
+      <groupId>com.nimbusds</groupId>
+      <artifactId>nimbus-jose-jwt-extra</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.nimbusds.fork</groupId>
+      <artifactId>nimbus-jose-jwt</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
+</project>

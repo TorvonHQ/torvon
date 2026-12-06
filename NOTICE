@@ -1,0 +1,15 @@
+Torvon Scan
+Copyright 2026 Cássio S. Santos
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes the following third-party material.
+
+CycloneDX 1.6 JSON schemas (bom-1.6.schema.json, jsf-0.82.schema.json,
+spdx.schema.json), from the CycloneDX specification project
+(https://github.com/CycloneDX/specification), Copyright OWASP Foundation,
+licensed under the Apache License, Version 2.0. The files are unmodified;
+see crates/torvon-cbom/schemas/.
+
+The sonar-cryptography catalogue (Apache License 2.0) was used as a checklist
+for rule authors. No material from it is included; see corpus/ATTRIBUTION.md.

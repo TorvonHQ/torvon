@@ -1,0 +1,12 @@
+{
+  "Kestrel": {
+    "Endpoints": {
+      "Https": {
+        "Url": "https://*:5001",
+        "Certificate": {
+          "Path": "certs/site.pfx"
+        }
+      }
+    }
+  }
+}

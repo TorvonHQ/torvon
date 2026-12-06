@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs.Extensions.Logging" Version="1.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData.Extensions.Logging" Version="1.0.0" />
+  </ItemGroup>
+</Project>

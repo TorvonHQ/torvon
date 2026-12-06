@@ -1,0 +1,12 @@
+{
+  // Endpoints for the public API
+  "Kestrel": {
+    "EndpointDefaults": { "Protocols": "Http1AndHttp2" },
+    "Endpoints": {
+      "Public": {
+        "Url": "https://*:443",
+        "SslProtocols": [ "Ssl3" ]
+      }
+    }
+  }
+}

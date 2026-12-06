@@ -1,0 +1,954 @@
+schema = 1
+
+# TypeScript rules (language "ts": .ts .tsx .mts .cts). The queries use only node kinds that the
+# TypeScript, TSX and JavaScript grammars share, so the same text serves js.toml.
+# The severity of each anti-pattern is held by the repository test
+# `catalogue_parity`. Falcon is not detected.
+
+[[rule]]
+id = "hardcoded-key-length-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-key-length"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "unspecified"
+recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["ts/hardcoded-key-length-ts/positive-01.ts", "ts/hardcoded-key-length-ts/positive-02.tsx", "ts/hardcoded-key-length-ts/positive-03.ts"]
+negative = ["ts/hardcoded-key-length-ts/negative-01.ts", "ts/hardcoded-key-length-ts/negative-02.ts", "ts/hardcoded-key-length-ts/negative-03.ts", "ts/hardcoded-key-length-ts/negative-04.tsx", "ts/hardcoded-key-length-ts/negative-05.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments
+    (_)
+    (object
+      (pair
+        key: [(property_identifier) (string)] @option
+        value: [(number) (identifier) (parenthesized_expression)] @key_size)))
+  (#any-of? @method "generateKeyPair" "generateKeyPairSync")
+  (#any-of? @option "modulusLength" "divisorLength" "\"modulusLength\"" "'modulusLength'" "\"divisorLength\"" "'divisorLength'")) @finding
+'''
+context_any = ["generateKeyPair"]
+
+[[rule]]
+id = "digest-weak-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(MD2|MD4|MD5|SHA|SHA1|SHA-1|RIPEMD|RIPEMD160|RMD160|WHIRLPOOL)'''
+recommendation = "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+positive = ["ts/digest-weak-ts/positive-01.ts", "ts/digest-weak-ts/positive-02.ts", "ts/digest-weak-ts/positive-03.ts", "ts/digest-weak-ts/positive-04.tsx", "ts/digest-weak-ts/positive-05.ts"]
+negative = ["ts/digest-weak-ts/negative-01.ts", "ts/digest-weak-ts/negative-02.ts", "ts/digest-weak-ts/negative-03.ts", "ts/digest-weak-ts/negative-04.ts", "ts/digest-weak-ts/negative-05.ts", "ts/digest-weak-ts/negative-06.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createHash")) @finding
+'''
+context_any = ["createHash"]
+
+[[rule]]
+id = "legacy-tls-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "high"
+asset = "protocol"
+algorithm_match = '''(SSLv2|SSLv3|TLSv1|TLSv1\.1|SSLv2_method|SSLv3_method|TLSv1_method|TLSv1_1_method)'''
+recommendation = "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
+positive = ["ts/legacy-tls-ts/positive-01.ts", "ts/legacy-tls-ts/positive-02.ts", "ts/legacy-tls-ts/positive-03.ts", "ts/legacy-tls-ts/positive-04.tsx", "ts/legacy-tls-ts/positive-05.ts", "ts/legacy-tls-ts/positive-06.ts"]
+negative = ["ts/legacy-tls-ts/negative-01.ts", "ts/legacy-tls-ts/negative-02.ts", "ts/legacy-tls-ts/negative-03.ts", "ts/legacy-tls-ts/negative-04.ts", "ts/legacy-tls-ts/negative-05.ts", "ts/legacy-tls-ts/negative-06.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @option
+  value: (_) @algorithm
+  (#any-of? @option "minVersion" "maxVersion" "secureProtocol" "\"minVersion\"" "'minVersion'" "\"maxVersion\"" "'maxVersion'" "\"secureProtocol\"" "'secureProtocol'")) @finding
+'''
+context_any = ["tls", "https", "http2", "secureProtocol"]
+
+[[rule]]
+id = "jwt-asymmetric-algorithm-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''((RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["ts/jwt-asymmetric-algorithm-ts/positive-01.ts", "ts/jwt-asymmetric-algorithm-ts/positive-02.ts", "ts/jwt-asymmetric-algorithm-ts/positive-03.ts", "ts/jwt-asymmetric-algorithm-ts/positive-04.ts", "ts/jwt-asymmetric-algorithm-ts/positive-05.tsx", "ts/jwt-asymmetric-algorithm-ts/positive-06.ts"]
+negative = ["ts/jwt-asymmetric-algorithm-ts/negative-01.ts", "ts/jwt-asymmetric-algorithm-ts/negative-02.ts", "ts/jwt-asymmetric-algorithm-ts/negative-03.ts", "ts/jwt-asymmetric-algorithm-ts/negative-04.ts", "ts/jwt-asymmetric-algorithm-ts/negative-05.ts", "ts/jwt-asymmetric-algorithm-ts/negative-06.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @option
+  value: [(string) @algorithm (identifier) @algorithm (binary_expression) @algorithm (parenthesized_expression) @algorithm
+          (array [(string) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)]
+  (#any-of? @option "algorithm" "alg" "algorithms" "\"algorithm\"" "'algorithm'" "\"alg\"" "'alg'" "\"algorithms\"" "'algorithms'")) @finding
+'''
+context_any = ["jsonwebtoken", "jose", "jwt", "jws"]
+
+[[rule]]
+id = "hardcoded-protocol-choice-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-protocol-choice"
+severity = "critical"
+asset = "protocol"
+algorithm_match = '''(SSL|TLS)[A-Za-z]*[0-9][A-Za-z0-9._]*'''
+recommendation = "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+positive = ["ts/hardcoded-protocol-choice-ts/positive-01.ts", "ts/hardcoded-protocol-choice-ts/positive-02.ts", "ts/hardcoded-protocol-choice-ts/positive-03.ts", "ts/hardcoded-protocol-choice-ts/positive-04.tsx", "ts/hardcoded-protocol-choice-ts/positive-05.ts"]
+negative = ["ts/hardcoded-protocol-choice-ts/negative-01.ts", "ts/hardcoded-protocol-choice-ts/negative-02.ts", "ts/hardcoded-protocol-choice-ts/negative-03.ts", "ts/hardcoded-protocol-choice-ts/negative-04.ts", "ts/hardcoded-protocol-choice-ts/negative-05.ts", "ts/hardcoded-protocol-choice-ts/negative-06.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @option
+  value: (_) @algorithm
+  (#any-of? @option "minVersion" "maxVersion" "secureProtocol" "\"minVersion\"" "'minVersion'" "\"maxVersion\"" "'maxVersion'" "\"secureProtocol\"" "'secureProtocol'")) @finding
+'''
+context_any = ["tls", "https", "http2", "secureProtocol"]
+
+[[rule]]
+id = "hardcoded-ciphersuite-choice-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-ciphersuite-choice"
+severity = "critical"
+asset = "protocol"
+algorithm = "cipher-suites"
+recommendation = "A cipher suite list is fixed in code. Read the suites from configuration so they can change without a new release."
+positive = ["ts/hardcoded-ciphersuite-choice-ts/positive-01.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-02.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-03.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-04.tsx", "ts/hardcoded-ciphersuite-choice-ts/positive-05.ts"]
+negative = ["ts/hardcoded-ciphersuite-choice-ts/negative-01.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-02.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-03.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-04.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @option
+  value: [(string) (array)]
+  (#any-of? @option "ciphers" "\"ciphers\"" "'ciphers'")) @finding
+'''
+context_any = ["tls", "https", "http2"]
+
+[[rule]]
+id = "protocol-or-ciphersuites-set-on-ssl-object-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
+severity = "high"
+asset = "protocol"
+algorithm = "protocol-or-cipher-suites"
+recommendation = "A protocol or cipher suite list is set on an existing TLS server with a literal. Read it from configuration so it can change without a new release."
+positive = ["ts/protocol-or-ciphersuites-set-on-ssl-object-ts/positive-01.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/positive-02.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/positive-03.tsx"]
+negative = ["ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-01.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-02.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-03.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-04.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-05.ts", "ts/protocol-or-ciphersuites-set-on-ssl-object-ts/negative-06.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression property: (property_identifier) @method)
+  arguments: (arguments
+    (object
+      (pair
+        key: [(property_identifier) (string)] @option
+        value: [(string) (array)])))
+  (#any-of? @method "setSecureContext" "addContext")
+  (#any-of? @option "minVersion" "maxVersion" "secureProtocol" "ciphers" "\"minVersion\"" "'minVersion'" "\"maxVersion\"" "'maxVersion'" "\"secureProtocol\"" "'secureProtocol'" "\"ciphers\"" "'ciphers'")) @finding
+'''
+context_any = ["setSecureContext", "addContext"]
+
+[[rule]]
+id = "security-context-set-as-system-default-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "security-context-set-as-system-default"
+severity = "medium"
+asset = "protocol"
+algorithm = "tls-process-defaults"
+recommendation = "A process-wide TLS default is assigned from code (tls.DEFAULT_MIN_VERSION, DEFAULT_MAX_VERSION or DEFAULT_CIPHERS), so every connection that does not set its own value changes. This is a partial analogue of replacing the system default security context. Set the values per connection, or in configuration."
+positive = ["ts/security-context-set-as-system-default-ts/positive-01.ts", "ts/security-context-set-as-system-default-ts/positive-02.ts", "ts/security-context-set-as-system-default-ts/positive-03.tsx"]
+negative = ["ts/security-context-set-as-system-default-ts/negative-01.ts", "ts/security-context-set-as-system-default-ts/negative-02.ts", "ts/security-context-set-as-system-default-ts/negative-03.ts", "ts/security-context-set-as-system-default-ts/negative-04.ts", "ts/security-context-set-as-system-default-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(assignment_expression
+  left: (member_expression
+    object: (identifier) @receiver
+    property: (property_identifier) @property)
+  (#eq? @receiver "tls")
+  (#any-of? @property "DEFAULT_MIN_VERSION" "DEFAULT_MAX_VERSION" "DEFAULT_CIPHERS")) @finding
+'''
+context_any = ["DEFAULT_MIN_VERSION", "DEFAULT_MAX_VERSION", "DEFAULT_CIPHERS"]
+
+[[rule]]
+id = "hardcoded-certificate-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-certificate"
+severity = "critical"
+asset = "certificate"
+algorithm = "certificate"
+redact = true
+search = "everywhere"
+recommendation = "A certificate is embedded in a source file. Load certificates from a trust store or from configuration at run time."
+positive = ["ts/hardcoded-certificate-ts/positive-01.ts", "ts/hardcoded-certificate-ts/positive-02.ts", "ts/hardcoded-certificate-ts/positive-03.ts", "ts/hardcoded-certificate-ts/positive-04.tsx"]
+negative = ["ts/hardcoded-certificate-ts/negative-01.ts", "ts/hardcoded-certificate-ts/negative-02.ts", "ts/hardcoded-certificate-ts/negative-03.ts", "ts/hardcoded-certificate-ts/negative-04.ts", "ts/hardcoded-certificate-ts/negative-05.ts", "ts/hardcoded-certificate-ts/negative-06.ts", "ts/hardcoded-certificate-ts/negative-07.tsx"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ ](?:TRUSTED[ ]|X509[ ])?CERTIFICATE-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["CERTIFICATE"]
+
+[[rule]]
+id = "hardcoded-private-key-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-private-key"
+severity = "critical"
+asset = "key"
+algorithm = "private-key"
+redact = true
+search = "everywhere"
+recommendation = "A private key is embedded in a source file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+positive = ["ts/hardcoded-private-key-ts/positive-01.ts", "ts/hardcoded-private-key-ts/positive-02.ts", "ts/hardcoded-private-key-ts/positive-03.ts", "ts/hardcoded-private-key-ts/positive-04.tsx"]
+negative = ["ts/hardcoded-private-key-ts/negative-01.ts", "ts/hardcoded-private-key-ts/negative-02.ts", "ts/hardcoded-private-key-ts/negative-03.ts", "ts/hardcoded-private-key-ts/negative-04.ts", "ts/hardcoded-private-key-ts/negative-05.ts", "ts/hardcoded-private-key-ts/negative-06.ts", "ts/hardcoded-private-key-ts/negative-07.ts", "ts/hardcoded-private-key-ts/negative-08.tsx"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ A-Z]*PRIVATE KEY( BLOCK)?-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["PRIVATE KEY"]
+
+[[rule]]
+id = "hardcoded-algorithm-choice-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-choice"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''[A-Za-z0-9/._+-]+'''
+recommendation = "An algorithm name is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["ts/hardcoded-algorithm-choice-ts/positive-01.ts", "ts/hardcoded-algorithm-choice-ts/positive-02.ts", "ts/hardcoded-algorithm-choice-ts/positive-03.ts", "ts/hardcoded-algorithm-choice-ts/positive-04.tsx"]
+negative = ["ts/hardcoded-algorithm-choice-ts/negative-01.ts", "ts/hardcoded-algorithm-choice-ts/negative-02.ts", "ts/hardcoded-algorithm-choice-ts/negative-03.ts", "ts/hardcoded-algorithm-choice-ts/negative-04.ts", "ts/hardcoded-algorithm-choice-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#any-of? @method "createHash" "createHmac" "createSign" "createVerify" "createCipheriv" "createDecipheriv")) @finding
+'''
+context_any = ["createHash", "createHmac", "createSign", "createVerify", "createCipheriv", "createDecipheriv"]
+
+[[rule]]
+id = "hardcoded-algorithm-parameter-ts"
+language = "ts"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-algorithm-parameter"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "algorithm-parameter"
+recommendation = "An algorithm parameter is fixed in code. Read it from configuration so it can change without a new release."
+positive = ["ts/hardcoded-algorithm-parameter-ts/positive-01.ts", "ts/hardcoded-algorithm-parameter-ts/positive-02.ts", "ts/hardcoded-algorithm-parameter-ts/positive-03.ts", "ts/hardcoded-algorithm-parameter-ts/positive-04.tsx"]
+negative = ["ts/hardcoded-algorithm-parameter-ts/negative-01.ts", "ts/hardcoded-algorithm-parameter-ts/negative-02.ts", "ts/hardcoded-algorithm-parameter-ts/negative-03.ts", "ts/hardcoded-algorithm-parameter-ts/negative-04.ts", "ts/hardcoded-algorithm-parameter-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments
+    (_)
+    (object
+      (pair
+        key: [(property_identifier) (string)] @option
+        value: [(number) (string)])))
+  (#any-of? @method "generateKeyPair" "generateKeyPairSync")
+  (#any-of? @option "publicExponent" "hashAlgorithm" "mgf1HashAlgorithm" "saltLength" "\"publicExponent\"" "'publicExponent'" "\"hashAlgorithm\"" "'hashAlgorithm'" "\"mgf1HashAlgorithm\"" "'mgf1HashAlgorithm'" "\"saltLength\"" "'saltLength'")) @finding
+'''
+context_any = ["generateKeyPair"]
+
+[[rule]]
+id = "key-pair-generator-quantum-vulnerable-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'rsa|rsa-pss', elliptic-curve = 'ec|ed25519|ed448|x25519|x448', dsa = 'dsa', diffie-hellman = 'dh' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(rsa|rsa-pss|dsa|dh|ec|ed25519|ed448|x25519|x448)'''
+recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["ts/key-pair-generator-quantum-vulnerable-ts/positive-01.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-02.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-03.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-04.tsx"]
+negative = ["ts/key-pair-generator-quantum-vulnerable-ts/negative-01.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-02.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-03.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#any-of? @method "generateKeyPair" "generateKeyPairSync")) @finding
+'''
+context_any = ["generateKeyPair"]
+
+[[rule]]
+id = "elliptic-curve-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''((secp|sect)\d+[rk][12]|prime\d+v[123]|brainpoolP\d+[rt]1|[PKB]-\d+|X25519|X448|Ed25519|Ed448|curve25519|curve448|FRP256v1|SM2P256V1)'''
+recommendation = "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["ts/elliptic-curve-ts/positive-01.ts", "ts/elliptic-curve-ts/positive-02.ts", "ts/elliptic-curve-ts/positive-03.ts", "ts/elliptic-curve-ts/positive-04.tsx"]
+negative = ["ts/elliptic-curve-ts/negative-01.ts", "ts/elliptic-curve-ts/negative-02.ts", "ts/elliptic-curve-ts/negative-03.ts", "ts/elliptic-curve-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: [(member_expression property: (property_identifier) @name) (identifier) @name]
+    arguments: (arguments . (_) @algorithm))
+  (pair
+    key: [(property_identifier) (string)] @name
+    value: (_) @algorithm)
+] @finding
+  (#any-of? @name "createECDH" "namedCurve" "\"namedCurve\"" "'namedCurve'"))
+'''
+context_any = ["createECDH", "namedCurve"]
+
+[[rule]]
+id = "dh-key-size-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "diffie-hellman"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "DH"
+track = "A"
+status = "collectable"
+recommendation = "A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/dh-key-size-ts/positive-01.ts", "ts/dh-key-size-ts/positive-02.ts", "ts/dh-key-size-ts/positive-03.tsx"]
+negative = ["ts/dh-key-size-ts/negative-01.ts", "ts/dh-key-size-ts/negative-02.ts", "ts/dh-key-size-ts/negative-03.ts", "ts/dh-key-size-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . [(number) (identifier) (parenthesized_expression)] @key_size_maybe)
+  (#eq? @method "createDiffieHellman")) @finding
+'''
+context_any = ["createDiffieHellman"]
+
+[[rule]]
+id = "key-agreement-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "unknown"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "DH"
+track = "A"
+status = "collectable"
+recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["ts/key-agreement-ts/positive-01.ts", "ts/key-agreement-ts/positive-02.ts", "ts/key-agreement-ts/positive-03.ts", "ts/key-agreement-ts/positive-04.tsx"]
+negative = ["ts/key-agreement-ts/negative-01.ts", "ts/key-agreement-ts/negative-02.ts", "ts/key-agreement-ts/negative-03.ts", "ts/key-agreement-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  (#any-of? @method "createDiffieHellmanGroup" "getDiffieHellman" "diffieHellman")) @finding
+'''
+context_any = ["createDiffieHellmanGroup", "getDiffieHellman", "diffieHellman"]
+
+[[rule]]
+id = "signature-weak-hash-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''((RSA-)?(SHA1|MD5|MD4|MD2|RIPEMD160|RMD160)(WithRSAEncryption)?|ecdsa-with-SHA1|DSA-SHA1?|dsaWithSHA1)'''
+track = "B"
+recommendation = "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+positive = ["ts/signature-weak-hash-ts/positive-01.ts", "ts/signature-weak-hash-ts/positive-02.ts", "ts/signature-weak-hash-ts/positive-03.ts", "ts/signature-weak-hash-ts/positive-04.tsx"]
+negative = ["ts/signature-weak-hash-ts/negative-01.ts", "ts/signature-weak-hash-ts/negative-02.ts", "ts/signature-weak-hash-ts/negative-03.ts", "ts/signature-weak-hash-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: [(member_expression property: (property_identifier) @_create) (identifier) @_create]
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (member_expression object: (identifier) @_module property: (property_identifier) @_method)
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @_create "createSign" "createVerify")
+  (#eq? @_module "crypto")
+  (#any-of? @_method "sign" "verify"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "signature-key-type-weak-hash-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '(RSA-(SHA1|MD5|MD4|MD2|RIPEMD160|RMD160)(WithRSAEncryption)?|(SHA1|MD5|MD4|MD2|RIPEMD160|RMD160)WithRSAEncryption|ecdsa-with-SHA1|DSA-SHA1?|dsaWithSHA1)'
+track = "B"
+recommendation = "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+positive = ["ts/signature-key-type-weak-hash-ts/positive-01.ts", "ts/signature-key-type-weak-hash-ts/positive-02.ts", "ts/signature-key-type-weak-hash-ts/positive-03.tsx"]
+negative = ["ts/signature-key-type-weak-hash-ts/negative-01.ts", "ts/signature-key-type-weak-hash-ts/negative-02.ts", "ts/signature-key-type-weak-hash-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression object: (_) @_receiver property: (property_identifier) @method)
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (identifier) @method
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @_receiver "crypto"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "signature-bare-weak-hash-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '(SHA1|MD5|MD4|MD2|RIPEMD160|RMD160)'
+recommendation = "A sign or verify call names SHA-1, MD5 or an older hash. This rule cannot tell whether it is a signature or which key type it uses. Use a SHA-2 hash; if the call signs with RSA, DSA or an elliptic-curve key, also plan a move to a post-quantum signature."
+positive = ["ts/signature-bare-weak-hash-ts/positive-01.ts", "ts/signature-bare-weak-hash-ts/positive-02.ts", "ts/signature-bare-weak-hash-ts/positive-03.tsx"]
+negative = ["ts/signature-bare-weak-hash-ts/negative-01.ts", "ts/signature-bare-weak-hash-ts/negative-02.ts", "ts/signature-bare-weak-hash-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression object: (_) @_receiver property: (property_identifier) @method)
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (identifier) @method
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @_receiver "crypto"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "signature-quantum-vulnerable-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''((RSA-)?(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))(WithRSAEncryption)?|ecdsa-with-SHA(224|256|384|512)|Ed25519|Ed448|RSASSA-PSS|ECDSA|DSA|RSA)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["ts/signature-quantum-vulnerable-ts/positive-01.ts", "ts/signature-quantum-vulnerable-ts/positive-02.ts", "ts/signature-quantum-vulnerable-ts/positive-03.ts", "ts/signature-quantum-vulnerable-ts/positive-04.tsx"]
+negative = ["ts/signature-quantum-vulnerable-ts/negative-01.ts", "ts/signature-quantum-vulnerable-ts/negative-02.ts", "ts/signature-quantum-vulnerable-ts/negative-03.ts", "ts/signature-quantum-vulnerable-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: [(member_expression property: (property_identifier) @_create) (identifier) @_create]
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (member_expression object: (identifier) @_module property: (property_identifier) @_method)
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @_create "createSign" "createVerify")
+  (#eq? @_module "crypto")
+  (#any-of? @_method "sign" "verify"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "signature-key-type-quantum-vulnerable-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '((RSA-)(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))(WithRSAEncryption)?|(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))WithRSAEncryption|ecdsa-with-SHA(224|256|384|512)|Ed25519|Ed448|RSASSA-PSS|ECDSA|DSA|RSA)'
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["ts/signature-key-type-quantum-vulnerable-ts/positive-01.ts", "ts/signature-key-type-quantum-vulnerable-ts/positive-02.ts", "ts/signature-key-type-quantum-vulnerable-ts/positive-03.tsx"]
+negative = ["ts/signature-key-type-quantum-vulnerable-ts/negative-01.ts", "ts/signature-key-type-quantum-vulnerable-ts/negative-02.ts", "ts/signature-key-type-quantum-vulnerable-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression object: (_) @_receiver property: (property_identifier) @method)
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (identifier) @method
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @_receiver "crypto"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "signature-bare-hash-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))'
+recommendation = "A sign or verify call names only a hash. This rule cannot tell whether it is a signature or which key type it uses. Check the call; if it signs with RSA, DSA or an elliptic-curve key, plan a move to a post-quantum signature."
+positive = ["ts/signature-bare-hash-ts/positive-01.ts", "ts/signature-bare-hash-ts/positive-02.ts", "ts/signature-bare-hash-ts/positive-03.tsx"]
+negative = ["ts/signature-bare-hash-ts/negative-01.ts", "ts/signature-bare-hash-ts/negative-02.ts", "ts/signature-bare-hash-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression object: (_) @_receiver property: (property_identifier) @method)
+    arguments: (arguments . (_) @algorithm))
+  (call_expression
+    function: (identifier) @method
+    arguments: (arguments . (_) @algorithm))
+] @finding
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @_receiver "crypto"))
+'''
+context_any = ["createSign", "createVerify", "crypto"]
+
+[[rule]]
+id = "cipher-rsa-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+track = "A"
+recommendation = "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
+positive = ["ts/cipher-rsa-ts/positive-01.ts", "ts/cipher-rsa-ts/positive-02.ts", "ts/cipher-rsa-ts/positive-03.ts", "ts/cipher-rsa-ts/positive-04.tsx"]
+negative = ["ts/cipher-rsa-ts/negative-01.ts", "ts/cipher-rsa-ts/negative-02.ts", "ts/cipher-rsa-ts/negative-03.ts", "ts/cipher-rsa-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  (#any-of? @method "publicEncrypt" "privateDecrypt" "privateEncrypt" "publicDecrypt")) @finding
+'''
+context_any = ["publicEncrypt", "privateDecrypt", "privateEncrypt", "publicDecrypt"]
+
+[[rule]]
+id = "cipher-legacy-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(des|des3|desx|rc2|rc4|rc4-40|bf|blowfish|cast|cast5|idea)(-[a-z0-9]+)*'''
+recommendation = "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+positive = ["ts/cipher-legacy-ts/positive-01.ts", "ts/cipher-legacy-ts/positive-02.ts", "ts/cipher-legacy-ts/positive-03.ts", "ts/cipher-legacy-ts/positive-04.tsx"]
+negative = ["ts/cipher-legacy-ts/negative-01.ts", "ts/cipher-legacy-ts/negative-02.ts", "ts/cipher-legacy-ts/negative-03.ts", "ts/cipher-legacy-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#any-of? @method "createCipheriv" "createDecipheriv" "createCipher" "createDecipher")) @finding
+'''
+context_any = ["createCipheriv", "createDecipheriv", "createCipher", "createDecipher"]
+
+[[rule]]
+id = "cipher-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "block-cipher"
+algorithm_match = '''(aes|aes128|aes192|aes256|chacha20|chacha20-poly1305|camellia|aria|sm4|seed)(-[a-z0-9]+)*'''
+recommendation = "A current cipher is in use. No action is needed; it is listed for the inventory."
+positive = ["ts/cipher-recognized-ts/positive-01.ts", "ts/cipher-recognized-ts/positive-02.ts", "ts/cipher-recognized-ts/positive-03.ts", "ts/cipher-recognized-ts/positive-04.tsx"]
+negative = ["ts/cipher-recognized-ts/negative-01.ts", "ts/cipher-recognized-ts/negative-02.ts", "ts/cipher-recognized-ts/negative-03.ts", "ts/cipher-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#any-of? @method "createCipheriv" "createDecipheriv" "createCipher" "createDecipher")) @finding
+'''
+context_any = ["createCipheriv", "createDecipheriv", "createCipher", "createDecipher"]
+
+[[rule]]
+id = "digest-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512)|SHAKE(128|256)|BLAKE2B512|BLAKE2S256|SM3)'''
+recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+positive = ["ts/digest-recognized-ts/positive-01.ts", "ts/digest-recognized-ts/positive-02.ts", "ts/digest-recognized-ts/positive-03.ts", "ts/digest-recognized-ts/positive-04.tsx"]
+negative = ["ts/digest-recognized-ts/negative-01.ts", "ts/digest-recognized-ts/negative-02.ts", "ts/digest-recognized-ts/negative-03.ts", "ts/digest-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createHash")) @finding
+'''
+context_any = ["createHash"]
+
+[[rule]]
+id = "mac-weak-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "high"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(MD2|MD4|MD5)'''
+recommendation = "A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+positive = ["ts/mac-weak-ts/positive-01.ts", "ts/mac-weak-ts/positive-02.ts", "ts/mac-weak-ts/positive-03.ts", "ts/mac-weak-ts/positive-04.tsx"]
+negative = ["ts/mac-weak-ts/negative-01.ts", "ts/mac-weak-ts/negative-02.ts", "ts/mac-weak-ts/negative-03.ts", "ts/mac-weak-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createHmac")) @finding
+'''
+context_any = ["createHmac"]
+
+[[rule]]
+id = "mac-sha1-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "low"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(SHA1|SHA-1)'''
+recommendation = "HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+positive = ["ts/mac-sha1-ts/positive-01.ts", "ts/mac-sha1-ts/positive-02.ts", "ts/mac-sha1-ts/positive-03.ts", "ts/mac-sha1-ts/positive-04.tsx"]
+negative = ["ts/mac-sha1-ts/negative-01.ts", "ts/mac-sha1-ts/negative-02.ts", "ts/mac-sha1-ts/negative-03.ts", "ts/mac-sha1-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createHmac")) @finding
+'''
+context_any = ["createHmac"]
+
+[[rule]]
+id = "mac-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512)|BLAKE2B512|BLAKE2S256|SM3)'''
+recommendation = "A current MAC is in use. No action is needed; it is listed for the inventory."
+positive = ["ts/mac-recognized-ts/positive-01.ts", "ts/mac-recognized-ts/positive-02.ts", "ts/mac-recognized-ts/positive-03.ts", "ts/mac-recognized-ts/positive-04.tsx"]
+negative = ["ts/mac-recognized-ts/negative-01.ts", "ts/mac-recognized-ts/negative-02.ts", "ts/mac-recognized-ts/negative-03.ts", "ts/mac-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createHmac")) @finding
+'''
+context_any = ["createHmac"]
+
+[[rule]]
+id = "webcrypto-key-quantum-vulnerable-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP', elliptic-curve = 'ECDSA|ECDH|Ed25519|X25519' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|X25519)'''
+recommendation = "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["ts/webcrypto-key-quantum-vulnerable-ts/positive-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-04.tsx"]
+negative = ["ts/webcrypto-key-quantum-vulnerable-ts/negative-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-04.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object
+  (pair
+    key: [(property_identifier) (string)] @option
+    value: (_) @algorithm) @finding
+  (pair
+    key: [(property_identifier) (string)] @size_option
+    value: [(number) (identifier) (parenthesized_expression)] @key_size_maybe)?
+  (#any-of? @option "name" "\"name\"" "'name'")
+  (#any-of? @size_option "modulusLength" "\"modulusLength\"" "'modulusLength'"))
+'''
+context_any = ["subtle"]
+
+[[rule]]
+id = "webcrypto-digest-weak-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(SHA-1|SHA1)'''
+recommendation = "A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+positive = ["ts/webcrypto-digest-weak-ts/positive-01.ts", "ts/webcrypto-digest-weak-ts/positive-02.ts", "ts/webcrypto-digest-weak-ts/positive-03.ts", "ts/webcrypto-digest-weak-ts/positive-04.tsx"]
+negative = ["ts/webcrypto-digest-weak-ts/negative-01.ts", "ts/webcrypto-digest-weak-ts/negative-02.ts", "ts/webcrypto-digest-weak-ts/negative-03.ts", "ts/webcrypto-digest-weak-ts/negative-04.ts", "ts/webcrypto-digest-weak-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression property: (property_identifier) @name)
+    arguments: (arguments . (_) @algorithm))
+  (pair
+    key: [(property_identifier) (string)] @name
+    value: (_) @algorithm)
+] @finding
+  (#any-of? @name "digest" "hash" "name" "\"hash\"" "'hash'" "\"name\"" "'name'"))
+'''
+context_any = ["subtle"]
+
+[[rule]]
+id = "webcrypto-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(AES-(GCM|CBC|CTR|KW)|HMAC|PBKDF2|HKDF|SHA-(256|384|512))'''
+recommendation = "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+positive = ["ts/webcrypto-recognized-ts/positive-01.ts", "ts/webcrypto-recognized-ts/positive-02.ts", "ts/webcrypto-recognized-ts/positive-03.ts", "ts/webcrypto-recognized-ts/positive-04.tsx"]
+negative = ["ts/webcrypto-recognized-ts/negative-01.ts", "ts/webcrypto-recognized-ts/negative-02.ts", "ts/webcrypto-recognized-ts/negative-03.ts", "ts/webcrypto-recognized-ts/negative-04.ts", "ts/webcrypto-recognized-ts/negative-05.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression property: (property_identifier) @name)
+    arguments: (arguments . (_) @algorithm))
+  (pair
+    key: [(property_identifier) (string)] @name
+    value: (_) @algorithm)
+] @finding
+  (#any-of? @name "digest" "hash" "name" "\"hash\"" "'hash'" "\"name\"" "'name'"))
+'''
+context_any = ["subtle"]
+
+[[rule]]
+id = "tls-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "protocol"
+algorithm = "unspecified"
+recommendation = "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+positive = ["ts/tls-recognized-ts/positive-01.ts", "ts/tls-recognized-ts/positive-02.ts", "ts/tls-recognized-ts/positive-03.ts", "ts/tls-recognized-ts/positive-04.tsx"]
+negative = ["ts/tls-recognized-ts/negative-01.ts", "ts/tls-recognized-ts/negative-02.ts", "ts/tls-recognized-ts/negative-03.ts", "ts/tls-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (identifier) @receiver
+    property: (property_identifier) @method)
+  (#any-of? @receiver "tls" "https" "http2")
+  (#any-of? @method "connect" "createServer" "createSecureServer" "createSecureContext")) @finding
+'''
+context_any = ["tls", "https", "http2"]
+
+[[rule]]
+id = "jose-asymmetric-algorithm-ts"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''((RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
+track = "B"
+recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+positive = ["ts/jose-asymmetric-algorithm-ts/positive-01.ts", "ts/jose-asymmetric-algorithm-ts/positive-02.ts", "ts/jose-asymmetric-algorithm-ts/positive-03.ts", "ts/jose-asymmetric-algorithm-ts/positive-04.tsx"]
+negative = ["ts/jose-asymmetric-algorithm-ts/negative-01.ts", "ts/jose-asymmetric-algorithm-ts/negative-02.ts", "ts/jose-asymmetric-algorithm-ts/negative-03.ts", "ts/jose-asymmetric-algorithm-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments (_) @algorithm)
+  (#any-of? @method "importPKCS8" "importSPKI" "importX509" "generateKeyPair")) @finding
+'''
+context_any = ["jose"]
+
+[[rule]]
+id = "jwt-symmetric-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "mac"
+algorithm_match = '''HS(256|384|512)'''
+recommendation = "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+positive = ["ts/jwt-symmetric-recognized-ts/positive-01.ts", "ts/jwt-symmetric-recognized-ts/positive-02.ts", "ts/jwt-symmetric-recognized-ts/positive-03.ts", "ts/jwt-symmetric-recognized-ts/positive-04.tsx"]
+negative = ["ts/jwt-symmetric-recognized-ts/negative-01.ts", "ts/jwt-symmetric-recognized-ts/negative-02.ts", "ts/jwt-symmetric-recognized-ts/negative-03.ts", "ts/jwt-symmetric-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @option
+  value: [(string) @algorithm (identifier) @algorithm (binary_expression) @algorithm (parenthesized_expression) @algorithm
+          (array [(string) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)]
+  (#any-of? @option "algorithm" "alg" "algorithms" "\"algorithm\"" "'algorithm'" "\"alg\"" "'alg'" "\"algorithms\"" "'algorithms'")) @finding
+'''
+context_any = ["jsonwebtoken", "jose", "jwt", "jws"]
+
+# A library rule, not the anti-pattern rule: `anti_pattern` would force the id `hardcoded-key-length-ts`,
+# which the Node rule holds. It matches `<x>.rsa.generateKeyPair` in a file that names `forge`.
+[[rule]]
+id = "forge-rsa-key-size-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "unspecified"
+recommendation = "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+positive = ["ts/forge-rsa-key-size-ts/positive-01.ts", "ts/forge-rsa-key-size-ts/positive-02.ts", "ts/forge-rsa-key-size-ts/positive-03.tsx"]
+negative = ["ts/forge-rsa-key-size-ts/negative-01.ts", "ts/forge-rsa-key-size-ts/negative-02.ts", "ts/forge-rsa-key-size-ts/negative-03.ts", "ts/forge-rsa-key-size-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (member_expression property: (property_identifier) @namespace)
+    property: (property_identifier) @method)
+  arguments: (arguments
+    [(number) @key_size
+     (object (pair key: [(property_identifier) (string)] @option value: (number) @key_size))])
+  (#eq? @namespace "rsa")
+  (#eq? @method "generateKeyPair")
+  (#any-of? @option "bits" "\"bits\"" "'bits'")) @finding
+'''
+context_any = ["forge"]
+
+[[rule]]
+id = "forge-digest-weak-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "medium"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(md5|sha1)'''
+recommendation = "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+positive = ["ts/forge-digest-weak-ts/positive-01.ts", "ts/forge-digest-weak-ts/positive-02.ts", "ts/forge-digest-weak-ts/positive-03.tsx"]
+negative = ["ts/forge-digest-weak-ts/negative-01.ts", "ts/forge-digest-weak-ts/negative-02.ts", "ts/forge-digest-weak-ts/negative-03.ts", "ts/forge-digest-weak-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(member_expression
+  object: (member_expression
+    object: (identifier) @receiver
+    property: (property_identifier) @namespace)
+  property: (property_identifier) @algorithm
+  (#eq? @receiver "forge")
+  (#eq? @namespace "md")) @finding
+'''
+context_any = ["forge"]
+
+[[rule]]
+id = "forge-recognized-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "hash"
+algorithm_match = '''(sha224|sha256|sha384|sha512)'''
+recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+positive = ["ts/forge-recognized-ts/positive-01.ts", "ts/forge-recognized-ts/positive-02.ts", "ts/forge-recognized-ts/positive-03.tsx"]
+negative = ["ts/forge-recognized-ts/negative-01.ts", "ts/forge-recognized-ts/negative-02.ts", "ts/forge-recognized-ts/negative-03.ts", "ts/forge-recognized-ts/negative-04.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(member_expression
+  object: (member_expression
+    object: (identifier) @receiver
+    property: (property_identifier) @namespace)
+  property: (property_identifier) @algorithm
+  (#eq? @receiver "forge")
+  (#eq? @namespace "md")) @finding
+'''
+context_any = ["forge"]

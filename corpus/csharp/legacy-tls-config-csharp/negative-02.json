@@ -1,0 +1,8 @@
+{
+  "MyApp": {
+    "Endpoints": { "Main": { "SslProtocols": [ "Tls11" ] } }
+  },
+  "Kestrel": {
+    "Limits": { "SslProtocols": [ "Tls11" ] }
+  }
+}

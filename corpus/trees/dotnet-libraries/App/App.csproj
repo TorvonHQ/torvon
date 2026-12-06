@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="1.0.0" />
+    <PackageReference Include="jose-jwt" Version="$(JoseVersion)" />
+    <PackageReference Include="Serilog" Version="1.0.0" />
+  </ItemGroup>
+</Project>
