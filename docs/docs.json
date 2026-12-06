@@ -69,5 +69,8 @@
         ]
       }
     ]
+  },
+  "appearance": {
+    "default": "light"
   }
 }
