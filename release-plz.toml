@@ -47,7 +47,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 pr_name = "chore(release): v{{ version }}"
 pr_labels = ["release"]
 pr_body = '''
-## Release {% for release in releases %}`v{{ release.next_version }}`{% endfor %}
+## Release `v{{ version }}`
 
 | Package | Current | Next |
 | --- | --- | --- |
@@ -55,6 +55,8 @@ pr_body = '''
 | `{{ release.package }}` | {{ release.previous_version | default(value="none") }} | **{{ release.next_version }}** |
 {% endfor %}
 {%- for release in releases %}
+{#- torvon-scan owns the changelog and includes the other crates; reading it per package would repeat it. #}
+{%- if release.package == "torvon-scan" %}
 {%- if release.breaking_changes %}
 
 ### Breaking changes
@@ -64,6 +66,7 @@ pr_body = '''
 {%- if release.changelog %}
 
 {{ release.changelog }}
+{%- endif %}
 {%- endif %}
 {%- endfor %}
 
