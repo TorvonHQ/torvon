@@ -1,4 +1,6 @@
-# Torvon Scan
+# Torvon/Scan
+
+![Torvon/Scan scanning a repository from the command line](docs/images/torvon-scan-demo.gif)
 
 Find cryptography use that built-in rules recognize in your code, and see which of it is marked as breakable by a quantum computer.
 
@@ -8,7 +10,7 @@ Find cryptography use that built-in rules recognize in your code, and see which 
 - **Shows where to look first:** marks quantum-vulnerable use and, when the call shows it, whether secrecy or signatures are at stake.
 - **Says what it did not check:** no findings does not mean safe, and the reports list known limits, not all of them.
 
-Torvon Scan is an open source project of Torvon, licensed under Apache 2.0.
+Torvon/Scan is an open source project of Torvon, licensed under Apache 2.0.
 
 ## Quick start
 
@@ -77,7 +79,7 @@ Open `report/torvon-report.html` to read the results.
 
 ## What is not analyzed
 
-No findings does not mean that a repository is safe. Among other things, Torvon Scan does not examine:
+No findings does not mean that a repository is safe. Among other things, Torvon/Scan does not examine:
 
 - source code in other languages, including Go and Python;
 - `package.json` and the npm lock files;
