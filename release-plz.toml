@@ -47,7 +47,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 pr_name = "chore(release): v{{ version }}"
 pr_labels = ["release"]
 pr_body = '''
-## Release `v{{ version }}`
+## Release {% for release in releases %}{% if release.package == "torvon-scan" %}`v{{ release.next_version }}`{% endif %}{% endfor %}
 
 | Package | Current | Next |
 | --- | --- | --- |
