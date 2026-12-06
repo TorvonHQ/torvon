@@ -33,6 +33,26 @@ The global options `--no-color` and `-q`, `--quiet` work with every command.
 `text` is accepted by `--format` but is not delivered yet. Using it ends the run with exit code 2 and the message `--format text: arrives in a later release`. Use `cbom`, `json`, `html` or `sarif`.
 </Warning>
 
+## Excluding paths
+
+`-x`, `--exclude <GLOB>` skips matching files and folders, in addition to the default excludes. Repeat the option for more than one pattern.
+
+```sh
+torvon scan repo . -x lib                     # the lib folder at the root
+torvon scan repo . -x src/test                # one folder, by its path from the root
+torvon scan repo . -x '**/test'               # every folder or file named test, at any depth
+torvon scan repo . -x '*.min.js'              # every file ending in .min.js, at any depth
+torvon scan repo . -x docs -x '**/fixtures'   # two patterns
+```
+
+The pattern is compared with the whole path relative to `<PATH>`, written with `/`:
+
+- `test` matches only `test` at the root, not `src/test`. Use `**/test` for any depth.
+- `*` also matches `/`.
+- Do not end a pattern with `/` or start it with `./`. `lib/` and `./lib` match nothing, with no warning.
+
+Quote patterns that contain `*`, so that your shell does not expand them. A malformed pattern ends the run with exit code 2.
+
 ## Severity names
 
 `--fail-on` takes `info` for the lowest level. The CBOM and the JSON report write the same level as `informational`.
