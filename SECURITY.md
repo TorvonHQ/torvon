@@ -8,6 +8,8 @@ Before 1.0, only the latest release receives fixes.
 
 Do not open a public issue. Report privately through GitHub: **Security**, then **Report a vulnerability** (<https://github.com/TorvonHQ/torvon/security/advisories/new>).
 
+If you cannot use GitHub, write to <security@torvon.io>. Email is not encrypted, so send only what is needed to understand the problem.
+
 Include the version (`torvon --version`), the platform, the steps to reproduce and the impact. Do not include real keys, certificates or private code. We aim to acknowledge reports within 5 business days and to keep you informed until a fix is released.
 
 Things we treat as vulnerabilities include: key or certificate material in any output, any network access, any change to the scanned files other than the reports written to `--out`, and a crafted file that crashes the scan or makes it run without bound.
