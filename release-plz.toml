@@ -11,7 +11,73 @@ git_tag_enable = false
 git_release_name = "v{{ version }}"
 git_release_enable = false
 changelog_update = false
+
+# GitHub release notes: the changelog, then how to install and verify this version.
+git_release_body = '''
+{{ changelog }}
+
+## Install
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
+```
+
+**Linux x86_64**
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
+```
+
+To pin this version, set `TORVON_VERSION=v{{ version }}` before running the installer
+(`$env:TORVON_VERSION = "v{{ version }}"` in PowerShell). Without it the installer takes the latest release.
+
+## Verify
+
+Both installers check the archive against `SHA256SUMS`. To check a manual download:
+
+```shell
+sha256sum -c SHA256SUMS --ignore-missing
+```
+'''
+
+# Release pull request. The title becomes the squash commit on main; the chore prefix keeps it
+# out of the changelog.
 pr_name = "chore(release): v{{ version }}"
+pr_labels = ["release"]
+pr_body = '''
+## Release {% for release in releases %}`v{{ release.next_version }}`{% endfor %}
+
+| Package | Current | Next |
+| --- | --- | --- |
+{% for release in releases -%}
+| `{{ release.package }}` | {{ release.previous_version | default(value="none") }} | **{{ release.next_version }}** |
+{% endfor %}
+{%- for release in releases %}
+{%- if release.breaking_changes %}
+
+### Breaking changes
+
+{{ release.breaking_changes }}
+{%- endif %}
+{%- if release.changelog %}
+
+{{ release.changelog }}
+{%- endif %}
+{%- endfor %}
+
+---
+
+**Merging this PR** creates the version tag and a draft release. The build workflow then attaches
+the Linux x86_64 and Windows x86_64 archives with `SHA256SUMS` and publishes the release.
+
+Before merging:
+
+- [ ] The version is the one you expect (versions are never edited by hand; fix the commit types instead)
+- [ ] The changelog reads clearly to someone who uses the tool
+- [ ] Each breaking change says how to migrate
+'''
 
 [changelog]
 commit_parsers = [
