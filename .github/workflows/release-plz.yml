@@ -1,7 +1,8 @@
 name: Release
 
-# Gates first. Then release-plz keeps the release pull request up to date and, after it is merged,
-# creates the tag and the GitHub release, to which the binaries are attached.
+# The gates run on pull requests (ci.yml), not here. On every push to main, release-plz keeps the
+# release pull request up to date and, when the version has no tag yet, creates the tag and the
+# GitHub release, to which the binaries are attached.
 on:
   push:
     branches: [main]
@@ -10,14 +11,9 @@ permissions:
   contents: read
 
 jobs:
-  gates:
-    name: Quality checks
-    if: github.repository == 'TorvonHQ/torvon'
-    uses: ./.github/workflows/ci.yml
-
   release:
     name: Create the tag and GitHub release
-    needs: gates
+    if: github.repository == 'TorvonHQ/torvon'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,7 +48,7 @@ jobs:
 
   release-pr:
     name: Open or update the release pull request
-    needs: gates
+    if: github.repository == 'TorvonHQ/torvon'
     runs-on: ubuntu-latest
     permissions:
       contents: write

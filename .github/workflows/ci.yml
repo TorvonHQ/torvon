@@ -1,6 +1,6 @@
 name: CI
 
-# The gates. Called by the release workflow on every push to main, and run on pull requests.
+# The gates. Run on pull requests, which are the only way into main.
 on:
   pull_request:
   workflow_call:

@@ -2,8 +2,9 @@
 # owned by torvon-scan. Versions come from git tags; nothing goes to crates.io.
 [workspace]
 git_only = true
-# A release is created only when a release pull request is merged, never by an ordinary push.
-release_always = false
+# release_always is left at its default (true): a push to main releases the version in
+# Cargo.toml when its tag vX.Y.Z does not exist yet. Versions only change in the release pull
+# request, so in practice a release still comes from merging it, and the first one (v0.1.0) can go out.
 publish = false
 semver_check = false
 git_tag_name = "v{{ version }}"
