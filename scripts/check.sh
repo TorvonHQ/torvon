@@ -13,4 +13,5 @@ else
   echo "== test"; cargo test --workspace
 fi
 echo "== file size"; scripts/check-file-size.sh
+echo "== docs";      scripts/check-docs.sh
 echo "all gates passed"
