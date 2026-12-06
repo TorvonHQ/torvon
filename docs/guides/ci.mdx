@@ -1,0 +1,47 @@
+---
+title: "Use in CI"
+description: "Run Torvon Scan in GitHub Actions or GitLab CI and fail the build on a chosen severity."
+---
+
+The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default findings do not change the exit code. Set `--fail-on` to the lowest severity that should fail the job, and add `--strict` if a file the scan could not fully read should fail it too.
+
+| Exit code | In a pipeline |
+|---|---|
+| `0` | Pass |
+| `1` | A finding at or above `--fail-on`, or a limit reached with `--strict`: fail the build |
+| `2` | The tool could not run: fix the invocation |
+
+## GitHub Actions
+
+```yaml
+- name: Scan for cryptography
+  run: |
+    base=https://github.com/TorvonHQ/torvon/releases/latest/download
+    cd "$RUNNER_TEMP"
+    curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz"
+    curl -fsSLO "$base/SHA256SUMS"
+    sha256sum -c SHA256SUMS --ignore-missing
+    tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
+    ./torvon scan repo "$GITHUB_WORKSPACE" --format cbom,sarif --out "$GITHUB_WORKSPACE/report" --fail-on high
+```
+
+## GitLab CI
+
+```yaml
+torvon:
+  image: debian:stable-slim
+  before_script:
+    - apt-get update && apt-get install -y curl ca-certificates
+  script:
+    - base=https://github.com/TorvonHQ/torvon/releases/latest/download
+    - tool=$(mktemp -d)
+    - (cd "$tool" && curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz" && curl -fsSLO "$base/SHA256SUMS" && sha256sum -c SHA256SUMS --ignore-missing && tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon)
+    - '"$tool/torvon" scan repo . --format cbom --out report --fail-on high'
+  artifacts:
+    when: always
+    paths: [report]
+```
+
+## Keep the reports private
+
+Reports name files and lines of your code. Decide who may read them before you store them as artifacts.

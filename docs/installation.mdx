@@ -1,0 +1,83 @@
+---
+title: "Installation"
+description: "Install Torvon Scan on Linux or Windows, check the download and confirm the version."
+---
+
+## Install script
+
+The scripts download the release for your platform, check it against `SHA256SUMS` from the same release and stop if it does not match. This catches a damaged download, not a compromised release. To read a script before you run it, open its link.
+
+<Tabs>
+  <Tab title="Linux">
+    In a terminal:
+
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
+    ```
+
+    The binary goes to `~/.local/bin`.
+  </Tab>
+  <Tab title="Windows">
+    In PowerShell:
+
+    ```powershell
+    irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
+    ```
+
+    The binary goes to `%LOCALAPPDATA%\Programs\torvon`, and the script adds that folder to your user PATH.
+  </Tab>
+</Tabs>
+
+| Variable | Effect |
+|---|---|
+| `TORVON_INSTALL_DIR` | Install into this folder instead of the default |
+| `TORVON_VERSION` | Install a release tag such as `v0.1.0` instead of the latest |
+| `TORVON_NO_PATH=1` | Windows only: do not change the user PATH |
+
+## Manual download
+
+Download the archive for your platform from [Releases](https://github.com/TorvonHQ/torvon/releases).
+
+| Platform | File |
+|---|---|
+| Linux x86_64 | `torvon-x86_64-unknown-linux-musl.tar.gz` |
+| Windows x86_64 | `torvon-x86_64-pc-windows-msvc.zip` |
+
+In an empty folder, check the archive against `SHA256SUMS` from the same release, unpack it and run it.
+
+<Tabs>
+  <Tab title="Linux">
+    ```sh
+    sha256sum -c SHA256SUMS --ignore-missing
+    tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
+    ./torvon --version
+    ```
+  </Tab>
+  <Tab title="Windows">
+    The hash must equal the line for the file in `SHA256SUMS`.
+
+    ```powershell
+    (Get-FileHash torvon-x86_64-pc-windows-msvc.zip).Hash
+    Expand-Archive torvon-x86_64-pc-windows-msvc.zip -DestinationPath torvon
+    .\torvon\torvon.exe --version
+    ```
+  </Tab>
+</Tabs>
+
+## Confirm the install
+
+```sh
+torvon --version
+```
+
+The output names the version, the CycloneDX version and the number of built-in rules.
+
+## Build from source
+
+You need the Rust toolchain pinned in `rust-toolchain.toml` and a C compiler.
+
+```sh
+cargo build --release -p torvon-scan
+```
+
+The binary is `target/release/torvon`.

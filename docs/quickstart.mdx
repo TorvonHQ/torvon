@@ -1,0 +1,58 @@
+---
+title: "Quickstart"
+description: "Scan a repository, read the summary and open the report."
+---
+
+This page assumes you have [installed](/installation) `torvon`.
+
+## 1. Scan a checkout
+
+```sh
+torvon scan repo ./my-service --format cbom,html --out ./report
+```
+
+With several formats, `--out` is required. The folder is created if it does not exist. The scan only reads `./my-service`.
+
+## 2. Read the summary
+
+The summary goes to stderr:
+
+```text
+scanned 4 files, skipped 1 (not-source 1); 6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info; pqc-vulnerable 1; 0.1s
+```
+
+It counts the files read and skipped, the findings by severity and the findings marked quantum-vulnerable. Check it for skipped and incomplete files: they are part of what the scan did not look at. See [Limits](/reference/limits).
+
+## 3. Open the report
+
+Open `report/torvon-report.html` in a browser. The CBOM is `report/torvon.cbom.json`.
+
+Reports name files and lines of your code. Decide who may read them before you store or share them.
+
+## 4. Check the CBOM
+
+```sh
+torvon validate ./report/torvon.cbom.json
+```
+
+A valid file prints `valid: CycloneDX 1.6` and the command exits with 0. See [exit codes](/cli/flags-and-exit-codes).
+
+## Other formats
+
+| Format | File |
+|---|---|
+| `cbom` | `torvon.cbom.json` |
+| `json` | `torvon.findings.json` |
+| `html` | `torvon-report.html` |
+| `sarif` | `torvon.sarif` |
+
+With one format and no `--out`, the result goes to stdout, so you can pipe it:
+
+```sh
+torvon scan repo . --format cbom | jq .
+```
+
+## Next steps
+
+- Every option is on [Flags and exit codes](/cli/flags-and-exit-codes).
+- To fail a build on findings, see [CI](/guides/ci).

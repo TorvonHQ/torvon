@@ -19,3 +19,10 @@ Say what you ran, what you expected and what happened, with the output of `torvo
 - A new or changed rule needs at least one positive and one negative example in `corpus/`.
 - No network access and no telemetry. Findings, reports and errors never contain key or certificate material.
 - `scripts/check.sh` passes.
+
+## Documentation site
+
+The `docs/` folder is a [Mintlify](https://www.mintlify.com/docs) site. A change to a flag, an exit code or a `torvon:` property updates its page in `docs/` in the same pull request. State only what the released tool does; no regulatory requirement, deadline, fine or quantum timeline, and no key or certificate material.
+
+- Check it with `scripts/check-docs.sh` (part of `scripts/check.sh`). To preview and validate with the Mintlify CLI (see the Mintlify CLI documentation for the supported Node.js versions), run `npx mint dev`, `npx mint validate` and `npx mint broken-links` inside `docs/`.
+- Maintainers publish it by installing the Mintlify GitHub App for this repository in the Mintlify dashboard (Git Settings), then setting the branch to `main` and the docs directory to `docs`. No secret or API key is stored in the repository.

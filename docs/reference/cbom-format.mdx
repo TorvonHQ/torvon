@@ -1,0 +1,93 @@
+---
+title: "CBOM format"
+description: "How Torvon Scan writes its CycloneDX 1.6 CBOM, and every torvon: property it adds."
+---
+
+The `cbom` format is a CycloneDX 1.6 document. Each cryptographic asset the scan found is a component of type `cryptographic-asset`, with its file and line under `evidence.occurrences`. Torvon adds its own data as `properties` whose names start with `torvon:`. `torvon validate` checks both the schema and these properties.
+
+A change to the property names, the exit codes, the command names or the flags is marked as breaking in the release.
+
+## Document properties
+
+These are in `metadata.properties`.
+
+| Property | Value |
+|---|---|
+| `torvon:contract-version` | Version of this contract that wrote the file. The sample below shows `1` |
+| `torvon:files-analyzed` | Number of source files read and searched |
+| `torvon:files-with-parse-errors` | Number of searched files whose parse had errors |
+| `torvon:searched-languages` | Language ids searched, comma-separated: `java,csharp,ts,js` |
+| `torvon:not-measured:<n>` | One sentence per area the scan does not measure, numbered from 0 |
+| `torvon:incomplete:<n>:file` | Relative path of a file or folder that was not fully analyzed |
+| `torvon:incomplete:<n>:reason` | Why: `time-limit`, `match-limit`, `parse-unfinished`, `too-large`, `too-deep`, `unreadable`, `binary`, `symlink`, `symlink-outside-root` or `special` |
+| `torvon:incomplete-more` | How many incomplete entries are beyond the ones named |
+
+On the tool component, `torvon:cyclonedx-version` holds the CycloneDX version the tool targets.
+
+## Finding properties
+
+Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the asset component it is about. `<n>` numbers the findings in the document.
+
+| Field | Meaning |
+|---|---|
+| `rule-id` | The rule that matched. Required |
+| `severity` | `critical`, `high`, `medium`, `low` or `informational`. Required |
+| `language` | Language of the scanned file. Required |
+| `file` | Relative path of the file. Required |
+| `line` | Line of the finding, a number. Optional |
+| `recommendation` | Recommendation text. Optional |
+| `context` | `main` for production code, `test` for a test directory or file. `main` when absent |
+| `pqc` | `vulnerable`, `post-quantum`, `hybrid` or `not-flagged`. `not-flagged` when absent |
+| `family` | Algorithm family of a vulnerable finding: `rsa`, `elliptic-curve`, `diffie-hellman`, `dsa`, `elgamal` or `unknown` |
+| `track` | `A` for key exchange or encryption, `B` for signature |
+| `status` | `collectable-today`, `long-lived-forgeable` or `ephemeral-forgeable` |
+| `package-type`, `relation`, `version-spec` | For a dependency finding: the package manager, direct, transitive or unknown, and the version text the manifest wrote |
+
+On an asset component, `torvon:key-size` holds the key size in bits when a rule found one.
+
+## Quantum-vulnerable marks
+
+| Mark | Meaning |
+|---|---|
+| `pqc: vulnerable` | The rule matched use of an algorithm that a sufficiently large quantum computer could break |
+| `pqc: post-quantum`, `pqc: hybrid` | A post-quantum or combined algorithm name was matched. This says nothing about standardization, security or correct use |
+| `pqc: not-flagged` | Not marked, which does not mean not vulnerable |
+| `track: A` | Key exchange or encryption: secrecy is at stake |
+| `track: B` | Signature: authenticity is at stake |
+| `status: collectable-today` | Data protected by it could be recorded now and decrypted later |
+
+`track` and `status` appear only where a rule sets them. A missing `status` does not mean that data is safe from later decryption. See [Limits](/reference/limits) for what this version does not mark.
+
+## Sample
+
+A finding from a small Java example, with the values the tool wrote:
+
+```json
+{
+  "type": "cryptographic-asset",
+  "name": "RSA",
+  "evidence": {
+    "occurrences": [{ "location": "src/main/java/app/Keys.java", "line": 7 }]
+  },
+  "properties": [
+    { "name": "torvon:finding:2:rule-id", "value": "key-pair-generator-java" },
+    { "name": "torvon:finding:2:severity", "value": "high" },
+    { "name": "torvon:finding:2:language", "value": "java" },
+    { "name": "torvon:finding:2:file", "value": "src/main/java/app/Keys.java" },
+    { "name": "torvon:finding:2:line", "value": "7" },
+    { "name": "torvon:finding:2:context", "value": "main" },
+    { "name": "torvon:finding:2:pqc", "value": "vulnerable" },
+    { "name": "torvon:finding:2:family", "value": "rsa" }
+  ]
+}
+```
+
+A finding names the file, the line and the kind of object. It is designed never to carry the key, certificate or secret itself.
+
+## Validate a file
+
+```sh
+torvon validate ./report/torvon.cbom.json
+```
+
+See [Commands](/cli/commands).

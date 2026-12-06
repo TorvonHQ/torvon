@@ -1,0 +1,29 @@
+---
+title: "Detectors and rules"
+description: "The languages and files Torvon Scan reads, and how its detection rules are written as data."
+---
+
+## What is analyzed
+
+- **Source code:** Java, C#, TypeScript and JavaScript. `torvon langs list` prints the ids: `java`, `csharp`, `ts`, `js`.
+- **.NET configuration:** Kestrel endpoints and certificates and `machineKey` in `appsettings*.json`, `web.config` (including `web.*.config`) and `app.config`.
+- **Dependency files:** Maven, Gradle and NuGet, for a built-in list of cryptographic libraries.
+
+Source code in other languages, including Go and Python, is not analyzed. See [Limits](/reference/limits).
+
+`torvon rules list` shows the built-in rules, and `torvon rules list --lang java` limits them to one language.
+
+## How a rule works
+
+Detection uses a tree-sitter parse of the file and rules written as data. Rules are TOML files, one per language, such as `java.toml`, with an optional `<language>-config.toml` for configuration files. They are embedded in the binary when it is built. The tool never reads rules from the scanned repository, the working directory or the network.
+
+- A rule reports what its pattern matches. A pattern that cannot tell a real use from a lookalike does not ship.
+- Every rule states a `pqc` classification, and a `vulnerable` rule states the algorithm `family`.
+- A rule that finds a secret sets `redact`, so the value is withheld from the reports.
+- Every rule has at least one positive and one negative example in the repository's `corpus/` folder, and the tests fail without them.
+
+The rule files are in [`crates/torvon-rules/rules`](https://github.com/TorvonHQ/torvon/tree/main/crates/torvon-rules/rules), and the format is described in the README of that folder.
+
+## What the rules do not measure
+
+Rules favor precision over recall, so a use the rules do not recognize is missed. A clean result is not a proof of safety. What the rules do not see is written down in the [corpus README](https://github.com/TorvonHQ/torvon/blob/main/corpus/README.md), and each CBOM carries a shorter list as `torvon:not-measured` properties. The [Limits](/reference/limits) page summarizes both.

@@ -1,0 +1,76 @@
+---
+title: "Commands"
+description: "The commands of the torvon tool: scan repo, validate, rules list and langs list."
+---
+
+```text
+torvon [OPTIONS] <COMMAND>
+```
+
+| Command | What it does |
+|---|---|
+| `torvon scan repo <PATH>` | Scan a local repository checkout |
+| `torvon validate <FILE>` | Validate a CBOM file against the CycloneDX 1.6 schema and the `torvon:` properties |
+| `torvon rules list` | List the detection rules built into this binary |
+| `torvon langs list` | List the values `--lang` accepts |
+| `torvon help` | Print help for the tool or a command |
+
+## Global options
+
+| Option | Effect |
+|---|---|
+| `--no-color` | Disable ANSI colors. `NO_COLOR` and non-terminal output also turn color off |
+| `-q`, `--quiet` | Print only the requested output and errors |
+| `-h`, `--help` | Print help |
+| `-V`, `--version` | Print the version |
+
+No command makes a network call, and they are designed never to print key or certificate material. `scan repo` writes only the reports you ask for.
+
+## scan repo
+
+Scans a directory and writes the reports you ask for.
+
+```sh
+torvon scan repo ./my-service
+torvon scan repo . --format cbom | jq .
+torvon scan repo . --out ./report --fail-on high --strict
+```
+
+- With one `--format` and no `--out`, the result goes to stdout. With several formats, `--out` is required.
+- Progress and warnings always go to stderr.
+- The scan reads only source files in the [supported languages](/reference/detectors-and-rules), .NET configuration files and dependency files. The summary line on stderr counts what was skipped.
+- Environment variables named `TORVON_*` override the matching options. `TORVON_VERBOSE=1` acts as `--verbose`, and `--quiet` wins over it.
+
+Every option is on [Flags and exit codes](/cli/flags-and-exit-codes).
+
+## validate
+
+Checks a CBOM file against the CycloneDX 1.6 schema and the `torvon:` properties.
+
+```sh
+torvon validate ./report/torvon.cbom.json
+```
+
+- `<FILE>` is a JSON file, or `-` to read standard input.
+- A valid document prints `valid: CycloneDX 1.6` and exits with 0.
+- An invalid document prints each error with its JSON pointer and exits with 2.
+- Validation is offline.
+
+## rules list
+
+Lists the built-in rules: a table on a terminal, tab-separated lines when piped.
+
+```sh
+torvon rules list
+torvon rules list --lang java
+```
+
+`--lang` takes the same values as in `scan repo`. The columns are ID, LANGUAGE, ALGORITHM, SEVERITY and TRACK. An empty column shows `-`. See [Detectors and rules](/reference/detectors-and-rules).
+
+## langs list
+
+Prints the values `--lang` accepts, one per line: `java`, `csharp`, `ts` and `js`.
+
+```sh
+torvon langs list
+```

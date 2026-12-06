@@ -1,0 +1,42 @@
+---
+title: "Limits"
+description: "What Torvon Scan does not analyze, and how it reports files it could not fully read."
+---
+
+No findings does not mean that a repository is safe. The scan reports what its built-in rules recognize, and nothing else.
+
+## What is not analyzed
+
+Among other things, Torvon Scan does not examine:
+
+- source code in other languages, including Go and Python;
+- `package.json` and the npm lock files;
+- committed key, keystore and certificate files;
+- TLS and cryptography settings in Spring, server and infrastructure configuration;
+- cryptography reached through wrappers, reflection or values built at run time;
+- cloud and vault settings, compiled binaries, network traffic and runtime behavior.
+
+The CBOM and the reports carry a longer list, which is not exhaustive either. What the rules of each language do not see is in the [corpus README](https://github.com/TorvonHQ/torvon/blob/main/corpus/README.md), which is the statement of what the rules do not measure.
+
+## Files that are skipped or cut short
+
+The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
+
+| Limit | Default | Option |
+|---|---|---|
+| File size | 2 MiB | `--max-file-size` |
+| Folder depth | 32 levels | `--max-depth` |
+| Time for one file | 5 seconds | `--file-timeout` |
+| Matches kept from one file | 10,000 | `--max-matches` |
+
+Symbolic links and TypeScript declaration files are not analyzed. A file over a limit is only partly analyzed, and a file with syntax errors may be too. Check the summary line and the reports for skipped and incomplete files. With `--strict`, the scan exits with 1 when any source file or folder was not fully analyzed.
+
+## Quantum-vulnerable marks in this version
+
+- C# findings never carry `status`, and neither do TypeScript or JavaScript RSA encryption calls.
+- .NET configuration findings are never marked vulnerable, and dependency entries carry no mark.
+- Post-quantum use is detected in Java only, for the APIs the built-in rules name.
+- A TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked.
+- `publicEncrypt` and similar calls are marked on any receiver.
+
+See [CBOM format](/reference/cbom-format) for the marks.

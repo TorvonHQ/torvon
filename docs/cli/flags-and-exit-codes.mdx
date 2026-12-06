@@ -1,0 +1,50 @@
+---
+title: "Flags and exit codes"
+description: "Every option of torvon scan repo, its default, and what each exit code means."
+---
+
+## scan repo options
+
+```text
+torvon scan repo [OPTIONS] <PATH>
+```
+
+`<PATH>` is the directory to scan, a repository checkout.
+
+| Option | Default | Environment | Effect |
+|---|---|---|---|
+| `-f`, `--format <FORMAT>` | `cbom` | `TORVON_FORMAT` | Output formats. Repeat the option or comma-separate. Values: `cbom`, `json`, `html`, `sarif`, `text` |
+| `-o`, `--out <DIR>` | none | `TORVON_OUT` | Directory for output files, created if missing |
+| `--fail-on <LEVEL>` | `none` | `TORVON_FAIL_ON` | Exit 1 when a finding has at least this severity. Values: `critical`, `high`, `medium`, `low`, `info`, `none` |
+| `-l`, `--lang <LANGS>` | all | `TORVON_LANG` | Restrict the scan to these languages. Values: `java`, `csharp`, `ts`, `js` |
+| `-x`, `--exclude <GLOB>` | none | none | Skip paths matching this glob, in addition to the default excludes |
+| `--no-default-excludes` | off | none | Do not skip `.git`, `node_modules`, `vendor`, `target`, `bin`, `obj` |
+| `--max-file-size <SIZE>` | `2MiB` | none | Skip files larger than this. A source file is listed as incomplete |
+| `--max-depth <N>` | `32` | none | Do not descend deeper than this many directory levels |
+| `--file-timeout <DURATION>` | `5s` | none | Time allowed for parsing and matching one file. The file is reported as incomplete when it is reached |
+| `--max-matches <N>` | `10000` | none | Matches kept from one file. The file is reported as incomplete when it is reached |
+| `--strict` | off | none | Exit 1 when any source file or folder was not fully analyzed |
+| `-v`, `--verbose` | off | `TORVON_VERBOSE=1` | Print the stages of the scan on stderr |
+| `-h`, `--help` | | | Print help |
+
+The global options `--no-color` and `-q`, `--quiet` work with every command.
+
+<Warning>
+`text` is accepted by `--format` but is not delivered yet. Using it ends the run with exit code 2 and the message `--format text: arrives in a later release`. Use `cbom`, `json`, `html` or `sarif`.
+</Warning>
+
+## Severity names
+
+`--fail-on` takes `info` for the lowest level. The CBOM and the JSON report write the same level as `informational`.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | The scan completed and no gate tripped. By default `--fail-on` is `none`, so findings do not change the exit code. Exit 0 is possible with files skipped, partly analyzed, or none analyzed |
+| `1` | A finding is at or above `--fail-on`. With `--strict`, also a source file or folder that was skipped or cut short by a size, depth, time or match limit, or was unreadable |
+| `2` | Usage error, unreadable `PATH`, output error, I/O error or internal failure. For `validate`, also an invalid document |
+
+`torvon validate` exits with 0 when the document is valid, and with 2 otherwise. It never exits with 1.
+
+Use exit code 1 to gate a build, and treat 2 as a failure of the tool run. See [CI](/guides/ci).

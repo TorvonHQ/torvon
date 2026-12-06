@@ -1,0 +1,73 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "colors": {
+    "primary": "#2465E6",
+    "light": "#8FB2FF",
+    "dark": "#1F57CC"
+  },
+  "background": {
+    "decoration": "grid",
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0A0E14"
+    }
+  },
+  "fonts": {
+    "family": "Geist"
+  },
+  "name": "torvon/scan",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": {
+    "light": "/logo/favicon-light.svg",
+    "dark": "/logo/favicon-dark.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/TorvonHQ/torvon"
+      },
+      {
+        "label": "torvon.io",
+        "href": "https://torvon.io"
+      }
+    ]
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": [
+          "index",
+          "quickstart",
+          "installation"
+        ]
+      },
+      {
+        "group": "CLI",
+        "pages": [
+          "cli/commands",
+          "cli/flags-and-exit-codes"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/cbom-format",
+          "reference/detectors-and-rules",
+          "reference/limits"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/ci"
+        ]
+      }
+    ]
+  }
+}
