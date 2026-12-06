@@ -28,7 +28,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: stable
+          toolchain: 1.98.0
           targets: ${{ matrix.target }}
       - name: Install the static C toolchain (Linux)
         if: runner.os == 'Linux'
