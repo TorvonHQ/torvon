@@ -39,6 +39,7 @@ Golden files: `TORVON_BLESS=1 cargo test -p torvon-detect --test golden` and `-p
 
 ## Commits and pull requests
 
+- Never commit or push unless the user asks for it in that message. An earlier approval does not carry over to the next change.
 - Conventional Commits: `<type>(<scope>): <description>`. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Use `feat` and `fix` only for behavior a user of the tool can see.
 - Scope is the crate name without the `torvon-` prefix (`cbom`, `vfs`, `rules`, `detect`, `report`, `scan`, `arch-tests`). Omit it when a change spans crates.
 - Description: imperative, lowercase, no trailing period, 72 characters or fewer. The body explains why.
