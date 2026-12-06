@@ -58,3 +58,5 @@ finally {
     Remove-Item Env:TORVON_VERSION, Env:TORVON_INSTALL_DIR, Env:TORVON_NO_PATH -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }
+# A failed assert throws above. Without this, the exit code of the last fake binary leaks out.
+exit 0
