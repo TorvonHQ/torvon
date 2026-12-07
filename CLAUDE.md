@@ -22,6 +22,10 @@ Crates under `crates/`, lowest layer first:
 - One responsibility per crate, module, file and function. If describing it needs "and", split it. No `utils`, `helpers`, `common`, `manager` or `v2` names.
 - A rule needs at least one positive and one negative example in `corpus/`. What the rules do not measure is listed in `corpus/README.md`.
 
+## Public docs
+
+The public documentation of Torvon Scan is the Mintlify site in `docs/` (navigation in `docs/docs.json`). Document user-facing behavior there; `README.md` stays a short introduction. Where each documented fact comes from is listed in `specs/001-mintlify-docs/contracts/fact-sources.md`.
+
 ## Quality gates
 
 Run `scripts/check.sh` before a commit (`--fast` skips the full test suite). It runs:
