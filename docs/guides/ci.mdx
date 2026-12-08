@@ -1,6 +1,6 @@
 ---
 title: "Use in CI"
-description: "Run Torvon Scan in GitHub Actions or GitLab CI and fail the build on a chosen severity."
+description: "Run Torvon/Scan in GitHub Actions or GitLab CI and fail the build on a chosen severity."
 ---
 
 The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default findings do not change the exit code. Set `--fail-on` to the lowest severity that should fail the job, and add `--strict` if a file the scan could not fully read should fail it too.

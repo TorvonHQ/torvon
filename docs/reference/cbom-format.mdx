@@ -1,6 +1,6 @@
 ---
 title: "CBOM format"
-description: "How Torvon Scan writes its CycloneDX 1.6 CBOM, and every torvon: property it adds."
+description: "How Torvon/Scan writes its CycloneDX 1.6 CBOM, and every torvon: property it adds."
 ---
 
 The `cbom` format is a CycloneDX 1.6 document. Each cryptographic asset the scan found is a component of type `cryptographic-asset`, with its file and line under `evidence.occurrences`. Torvon adds its own data as `properties` whose names start with `torvon:`. `torvon validate` checks both the schema and these properties.
