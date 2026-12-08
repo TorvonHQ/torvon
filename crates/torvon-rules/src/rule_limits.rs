@@ -14,6 +14,9 @@ pub(crate) const MAX_ID_CHARS: usize = 80;
 /// Longest free-text field (recommendation, one reference, one context word), in characters.
 pub const MAX_TEXT_CHARS: usize = 4096;
 
+/// Longest rule title, in characters: a list of alerts shows it on one line.
+pub(crate) const MAX_TITLE_CHARS: usize = 80;
+
 /// Longest pattern expression, in characters. A rule that names many classes or algorithms
 /// in one regular expression needs room; rule files are build input, not user input.
 pub(crate) const MAX_PATTERN_CHARS: usize = 16_384;

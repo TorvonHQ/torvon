@@ -5,14 +5,29 @@ mod report_fixture;
 
 use report_fixture::{build, content, empty_rules, seed, FindingSeed, TOOL};
 use serde_json::Value;
-use torvon_cbom::{IncompleteEntry, IncompleteReason, Severity};
+use torvon_cbom::{
+    Context, IncompleteEntry, IncompleteReason, LibraryFinding, Location, PackageType, Relation,
+    Severity,
+};
 use torvon_detect::ScanSummary;
-use torvon_report::{Report, ReportInput, Reporter, SarifReporter, MAX_SARIF_RESULTS};
+use torvon_report::{
+    Report, ReportInput, Reporter, SarifReporter, MAX_LISTED_FINDINGS, MAX_SARIF_RESULTS,
+};
+use torvon_rules::{
+    ContextWords, Language, LoadedRuleSet, Pattern, Rule, Severity as RuleSeverity,
+};
 
 const SCHEMA: &str = include_str!("../schemas/sarif-structure.schema.json");
 
 fn render(report: &Report) -> String {
-    SarifReporter.render(report).expect("renders")
+    SarifReporter::default().render(report).expect("renders")
+}
+
+fn run_with_inventory(report: &Report) -> Value {
+    let reporter = SarifReporter {
+        include_inventory: true,
+    };
+    parse(&reporter.render(report).expect("renders"))["runs"][0].clone()
 }
 
 fn parse(text: &str) -> Value {
@@ -152,7 +167,7 @@ fn severities_map_to_error_warning_and_note() {
         seed("R", Severity::Informational, "go", "e.go", 1),
     ];
     let report = build(&content(&items), &ScanSummary::default(), &empty_rules());
-    let results = run_of(&report)["results"].clone();
+    let results = run_with_inventory(&report)["results"].clone();
     let levels: Vec<&str> = results
         .as_array()
         .expect("array")
@@ -164,7 +179,7 @@ fn severities_map_to_error_warning_and_note() {
 }
 
 #[test]
-fn an_unknown_line_or_key_size_is_left_out_not_invented() {
+fn an_unknown_line_points_to_line_one_and_an_unknown_key_size_is_left_out() {
     let mut data = content(&[seed("R", Severity::Low, "go", "a.go", 1)]);
     data.findings[0].location.line = None;
     data.assets[0].key_size = None;
@@ -174,9 +189,10 @@ fn an_unknown_line_or_key_size_is_left_out_not_invented() {
         &empty_rules(),
     )));
     let result = &document["runs"][0]["results"][0];
-    assert!(result["locations"][0]["physicalLocation"]
-        .get("region")
-        .is_none());
+    assert_eq!(
+        result["locations"][0]["physicalLocation"]["region"]["startLine"],
+        1
+    );
     assert!(result["properties"].get("key_size").is_none());
     assert_eq!(schema_errors(&document), Vec::<String>::new());
 }
@@ -235,7 +251,7 @@ fn a_skipped_file_an_incomplete_file_or_a_left_out_finding_makes_the_run_partial
     assert_eq!(run["properties"]["incomplete_files"], 5);
 
     let mut report = sample();
-    report.coverage.findings_left_out = 3;
+    report.above_informational_left_out = 3;
     let run = run_of(&report);
     assert_eq!(run["invocations"][0]["executionSuccessful"], false);
     assert_eq!(run["properties"]["findings_left_out"], 3);
@@ -411,8 +427,197 @@ fn findings_left_out_by_the_model_add_to_those_left_out_by_the_sarif_limit() {
         &ScanSummary::default(),
         &empty_rules(),
     );
-    report.coverage.findings_left_out = 5;
+    report.above_informational_left_out = 5;
     assert_eq!(run_of(&report)["properties"]["findings_left_out"], 7);
+}
+
+#[test]
+fn a_rule_has_the_security_severity_of_its_severity_and_the_security_tag() {
+    for (severity, score) in [
+        (Severity::Critical, "9.5"),
+        (Severity::High, "8.0"),
+        (Severity::Medium, "5.5"),
+        (Severity::Low, "2.0"),
+    ] {
+        let data = content(&[seed("R", severity, "go", "a.go", 1)]);
+        let run = run_of(&build(&data, &ScanSummary::default(), &empty_rules()));
+        let properties = &run["tool"]["driver"]["rules"][0]["properties"];
+        assert_eq!(properties["security-severity"], score);
+        assert_eq!(properties["tags"], serde_json::json!(["security"]));
+    }
+}
+
+#[test]
+fn a_rule_with_several_severities_shows_the_highest() {
+    let rules = run_of(&sample())["tool"]["driver"]["rules"].clone();
+    assert_eq!(rules[1]["id"], "JAVA-RSA");
+    assert_eq!(rules[1]["properties"]["security-severity"], "8.0");
+}
+
+#[test]
+fn only_a_quantum_vulnerable_rule_is_tagged_pqc_vulnerable() {
+    let mut data = content(&[seed("R", Severity::High, "go", "a.go", 1)]);
+    data.findings[0].pqc = torvon_cbom::Pqc::Vulnerable;
+    data.findings[0].family = Some(torvon_cbom::Family::Rsa);
+    let document = parse(&render(&build(
+        &data,
+        &ScanSummary::default(),
+        &empty_rules(),
+    )));
+    assert_eq!(
+        document["runs"][0]["tool"]["driver"]["rules"][0]["properties"]["tags"],
+        serde_json::json!(["security", "pqc-vulnerable"])
+    );
+    assert_eq!(schema_errors(&document), Vec::<String>::new());
+}
+
+#[test]
+fn the_driver_states_a_semantic_version_and_an_information_address() {
+    let driver = run_of(&sample())["tool"]["driver"].clone();
+    assert_eq!(driver["semanticVersion"], driver["version"]);
+    assert_eq!(
+        driver["informationUri"],
+        "https://github.com/TorvonHQ/torvon"
+    );
+    let unversioned = run_of(&hostile_report())["tool"]["driver"].clone();
+    assert_eq!(unversioned.get("semanticVersion"), None);
+}
+
+fn official_schema_errors(document: &Value) -> Vec<String> {
+    let schema: Value =
+        serde_json::from_str(include_str!("../schemas/sarif-2.1.0.schema.json")).expect("JSON");
+    let validator = jsonschema::validator_for(&schema).expect("schema compiles");
+    validator
+        .iter_errors(document)
+        .map(|error| error.to_string())
+        .collect()
+}
+
+#[test]
+fn the_output_validates_against_the_official_sarif_schema() {
+    for report in [sample(), hostile_report()] {
+        let errors = official_schema_errors(&parse(&render(&report)));
+        assert_eq!(errors, Vec::<String>::new());
+    }
+}
+
+/// An informational finding and a declared library, the two kinds of inventory entry.
+fn inventory_report() -> Report {
+    let mut data = content(&[seed("I", Severity::Informational, "go", "i.go", 1)]);
+    data.libraries = vec![LibraryFinding {
+        rule_id: "lib-alpha".to_string(),
+        package_type: PackageType::Npm,
+        package: "alpha".to_string(),
+        resolved_version: None,
+        version_spec: Some("^1.0".to_string()),
+        relation: Relation::Direct,
+        location: Location::new("package.json", Some(4)),
+        recommendation: "Review it.".to_string(),
+        context: Context::Main,
+    }];
+    build(&data, &ScanSummary::default(), &empty_rules())
+}
+
+#[test]
+fn the_output_with_inventory_validates_against_the_official_sarif_schema() {
+    let reporter = SarifReporter {
+        include_inventory: true,
+    };
+    let document = parse(&reporter.render(&inventory_report()).expect("renders"));
+    let results = document["runs"][0]["results"].as_array().map(Vec::len);
+    assert_eq!(results, Some(2));
+    assert_eq!(official_schema_errors(&document), Vec::<String>::new());
+}
+
+fn titled_rules(id: &str, title: &str) -> LoadedRuleSet {
+    let pattern = Pattern::Regex {
+        expression: "x".to_string(),
+        context: ContextWords::default(),
+    };
+    let mut rule = Rule::new(id, Language::Go, pattern, RuleSeverity::High, "fix");
+    rule.title = Some(title.to_string());
+    LoadedRuleSet::new(vec![rule])
+}
+
+#[test]
+fn the_title_of_a_rule_is_its_short_description_and_the_recommendation_stays() {
+    let data = content(&[
+        seed("R", Severity::High, "go", "a.go", 1),
+        seed("S", Severity::Low, "go", "b.go", 1),
+    ]);
+    let rules = titled_rules("R", "Short name");
+    let run = run_of(&build(&data, &ScanSummary::default(), &rules));
+    let descriptors = &run["tool"]["driver"]["rules"];
+    assert_eq!(descriptors[0]["shortDescription"]["text"], "Short name");
+    assert_eq!(descriptors[0]["fullDescription"]["text"], "fix R");
+    assert_eq!(descriptors[0]["help"]["text"], "fix R");
+    assert_eq!(descriptors[1]["shortDescription"]["text"], "fix S");
+}
+
+fn informational(count: usize) -> Vec<FindingSeed> {
+    (0..count)
+        .map(|_| seed("I", Severity::Informational, "go", "i.go", 1))
+        .collect()
+}
+
+#[test]
+fn by_default_inventory_is_not_listed_and_does_not_make_the_run_partial() {
+    let report = build(
+        &content(&informational(3)),
+        &ScanSummary::default(),
+        &empty_rules(),
+    );
+    let run = run_of(&report);
+    assert_eq!(run["results"], serde_json::json!([]));
+    assert_eq!(run["tool"]["driver"]["rules"], serde_json::json!([]));
+    assert_eq!(run["invocations"][0]["executionSuccessful"], true);
+    assert_eq!(run["properties"]["findings_left_out"], 0);
+}
+
+#[test]
+fn with_inventory_an_informational_finding_is_a_note_without_a_security_severity() {
+    let report = build(
+        &content(&informational(1)),
+        &ScanSummary::default(),
+        &empty_rules(),
+    );
+    let run = run_with_inventory(&report);
+    assert_eq!(run["results"][0]["level"], "note");
+    let properties = &run["tool"]["driver"]["rules"][0]["properties"];
+    assert_eq!(properties["tags"], serde_json::json!(["security"]));
+    assert_eq!(properties.get("security-severity"), None);
+}
+
+#[test]
+fn the_result_limit_applies_after_the_inventory_is_left_out() {
+    let mut items = informational(5);
+    items.extend(many(MAX_SARIF_RESULTS));
+    let report = build(&content(&items), &ScanSummary::default(), &empty_rules());
+    let run = run_of(&report);
+    assert_eq!(run["properties"]["findings_left_out"], 0);
+    assert_eq!(
+        run["results"].as_array().map(Vec::len),
+        Some(MAX_SARIF_RESULTS)
+    );
+    assert_eq!(
+        run_with_inventory(&report)["properties"]["findings_left_out"],
+        5
+    );
+}
+
+#[test]
+fn inventory_cut_by_the_model_limit_is_not_a_left_out_alert() {
+    let mut items = informational(MAX_LISTED_FINDINGS);
+    items.extend(many(1));
+    let report = build(&content(&items), &ScanSummary::default(), &empty_rules());
+    let run = run_of(&report);
+    assert_eq!(run["properties"]["findings_left_out"], 0);
+    assert_eq!(run["invocations"][0]["executionSuccessful"], true);
+    // One beyond the model limit, and what the result limit cuts of those it kept.
+    assert_eq!(
+        run_with_inventory(&report)["properties"]["findings_left_out"],
+        MAX_LISTED_FINDINGS - MAX_SARIF_RESULTS + 1
+    );
 }
 
 #[test]

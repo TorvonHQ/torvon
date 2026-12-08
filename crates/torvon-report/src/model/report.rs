@@ -1,5 +1,10 @@
 //! The report: one model every format renders.
 
+use std::collections::BTreeMap;
+
+use torvon_cbom::{CbomContent, Severity};
+use torvon_rules::RuleSet;
+
 use super::coverage::Coverage;
 use super::findings::{sorted, FindingView, MAX_LISTED_FINDINGS};
 use super::groups::{group, Group};
@@ -27,6 +32,10 @@ pub struct Report {
     pub groups: Vec<Group>,
     /// What the scan covered and did not measure.
     pub coverage: Coverage,
+    /// The title of each rule that has one, by rule id.
+    pub rule_titles: BTreeMap<String, String>,
+    /// Findings above informational that are not listed.
+    pub above_informational_left_out: u32,
 }
 
 impl Report {
@@ -49,6 +58,7 @@ impl Report {
             input.rules,
             u32::try_from(left_out).unwrap_or(u32::MAX),
         );
+        let above_informational_left_out = above_informational_left_out(input.content, &findings);
         Ok(Self {
             tool: input.tool.to_string(),
             summary: Summary::of(input.content),
@@ -57,6 +67,34 @@ impl Report {
             libraries,
             groups,
             coverage,
+            rule_titles: rule_titles(input.rules),
+            above_informational_left_out,
         })
     }
+}
+
+fn rule_titles(rules: &dyn RuleSet) -> BTreeMap<String, String> {
+    rules
+        .rules()
+        .iter()
+        .filter_map(|rule| Some((rule.id.clone(), rule.title.clone()?)))
+        .collect()
+}
+
+/// Whether a severity is above the inventory level.
+pub(crate) fn above_informational(severity: Severity) -> bool {
+    severity != Severity::Informational
+}
+
+fn above_informational_left_out(content: &CbomContent, listed: &[FindingView]) -> u32 {
+    let found = content
+        .findings
+        .iter()
+        .filter(|finding| above_informational(finding.severity))
+        .count();
+    let kept = listed
+        .iter()
+        .filter(|finding| above_informational(finding.severity))
+        .count();
+    u32::try_from(found.saturating_sub(kept)).unwrap_or(u32::MAX)
 }

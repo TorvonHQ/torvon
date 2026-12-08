@@ -12,8 +12,9 @@ pub(super) struct RunStatus {
 }
 
 impl RunStatus {
-    /// `listed_out` is what the SARIF limit left out on top of what the model already left out.
-    pub(super) fn of(coverage: &Coverage, listed_out: usize) -> Self {
+    /// `model_out` is what the report model left out of the entries this run lists, and
+    /// `listed_out` what the SARIF limit left out on top of it.
+    pub(super) fn of(coverage: &Coverage, model_out: u32, listed_out: usize) -> Self {
         Self {
             skipped_files: coverage
                 .skipped
@@ -22,8 +23,7 @@ impl RunStatus {
                 .fold(0_u64, |sum, (_, count)| sum.saturating_add(*count)),
             incomplete_files: (coverage.incomplete.len() as u64)
                 .saturating_add(u64::from(coverage.incomplete_more)),
-            findings_left_out: u64::from(coverage.findings_left_out)
-                .saturating_add(listed_out as u64),
+            findings_left_out: u64::from(model_out).saturating_add(listed_out as u64),
         }
     }
 

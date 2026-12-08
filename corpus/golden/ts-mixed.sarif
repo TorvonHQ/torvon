@@ -309,62 +309,11 @@
             "severity": "medium"
           },
           "ruleId": "digest-weak-ts"
-        },
-        {
-          "level": "note",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/tls.ts"
-                },
-                "region": {
-                  "startLine": 3
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
-          },
-          "properties": {
-            "asset": "protocol",
-            "context": "main",
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "informational"
-          },
-          "ruleId": "tls-recognized-ts"
-        },
-        {
-          "level": "note",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/tls.ts"
-                },
-                "region": {
-                  "startLine": 4
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
-          },
-          "properties": {
-            "asset": "protocol",
-            "context": "main",
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "informational"
-          },
-          "ruleId": "tls-recognized-ts"
         }
       ],
       "tool": {
         "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
           "name": "torvon",
           "rules": [
             {
@@ -378,8 +327,14 @@
                 "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
               },
               "id": "digest-weak-ts",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+                "text": "Weak hash algorithm"
               }
             },
             {
@@ -393,8 +348,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -408,8 +369,14 @@
                 "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
               },
               "id": "hardcoded-protocol-choice-ts",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+                "text": "Protocol version fixed in code"
               }
             },
             {
@@ -423,8 +390,15 @@
                 "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "id": "jwt-asymmetric-algorithm-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "Quantum-vulnerable token signature algorithm"
               }
             },
             {
@@ -438,8 +412,15 @@
                 "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "key-pair-generator-quantum-vulnerable-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "Quantum-vulnerable key pair generation"
               }
             },
             {
@@ -453,26 +434,18 @@
                 "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
               },
               "id": "legacy-tls-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later."
-              }
-            },
-            {
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "fullDescription": {
-                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
-              },
-              "help": {
-                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
-              },
-              "id": "tls-recognized-ts",
-              "shortDescription": {
-                "text": "A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory."
+                "text": "Legacy SSL or TLS protocol requested"
               }
             }
           ],
+          "semanticVersion": "0.1.0",
           "version": "0.0.0"
         }
       }

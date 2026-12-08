@@ -19,6 +19,7 @@ pub use groups::{Group, GroupLocation};
 pub use input::ReportInput;
 pub use libraries::LibraryView;
 pub use pqc::{PqcSummary, PQC_LIMIT};
+pub(crate) use report::above_informational;
 pub use report::Report;
 pub use summary::{SeverityCounts, Summary};
 pub use torvon_detect::NOT_MEASURED;

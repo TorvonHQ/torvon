@@ -12,6 +12,8 @@ The loader in `torvon-rules` checks the format, the fields and the limits. The s
 
 A rule for a configuration file keeps its examples as `positive-NN.json` or `positive-NN.config` (the grammar's extensions); the test harness runs them under a synthetic file name (`appsettings.json`, `web.config`). A rule that finds a secret sets `redact = true`, so no value reaches any output. Rule files are checked against the sonar-cryptography catalogue as `corpus/ATTRIBUTION.md` records.
 
+A rule that can report above `info` states `title`: at most 80 characters, the short name an alert shows in code scanning. It is true of everything the rule matches, so it names no single algorithm when the rule matches several. A repository test fails without it.
+
 Every rule states `pqc`, and a `vulnerable` rule states `family`. A rule is `vulnerable` only when its match proves it.
 
 ## Known libraries

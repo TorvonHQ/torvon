@@ -10,18 +10,21 @@ use torvon_cbom::Pqc;
 use crate::rule::{Language, Rule, Severity, Status, Track};
 use crate::rule_check::{example_fault, id_fault};
 use crate::rule_consistency::faults;
-use crate::rule_limits::{MAX_ID_CHARS, MAX_LIST_ITEMS, MAX_PATTERN_CHARS, MAX_TEXT_CHARS};
+use crate::rule_limits::{
+    MAX_ID_CHARS, MAX_LIST_ITEMS, MAX_PATTERN_CHARS, MAX_TEXT_CHARS, MAX_TITLE_CHARS,
+};
 use crate::rule_problem::{echo, ProblemKind, RuleProblem};
 use crate::rule_text::RawRule;
 use crate::text_enum::TextValue;
 
-const RULE_FIELDS: [&str; 22] = [
+const RULE_FIELDS: [&str; 23] = [
     "id",
     "language",
     "grammar",
     "pattern",
     "severity",
     "recommendation",
+    "title",
     "positive",
     "negative",
     "algorithm",
@@ -88,6 +91,7 @@ impl Reader<'_> {
         let severity = self.choice::<Severity>(table, "severity", Presence::Required);
         let pattern = self.pattern(table);
         let recommendation = self.recommendation(table);
+        let title = self.title(table);
         let positive = self.examples(table, "positive", |_| None);
         let negative = self.examples(table, "negative", |_| None);
         let algorithm = self.text(table, "algorithm", MAX_ID_CHARS, Presence::Optional);
@@ -107,6 +111,7 @@ impl Reader<'_> {
             pattern: pattern?,
             severity: severity?,
             recommendation: recommendation?,
+            title,
             positive: positive?,
             negative: negative?,
             algorithm,
@@ -293,6 +298,16 @@ impl Reader<'_> {
             }
         }
         sound.then_some(list)
+    }
+
+    /// The optional title, trimmed; an empty one is a defect, not an absent one.
+    fn title(&mut self, table: &Table) -> Option<String> {
+        let text = self.text(table, "title", MAX_TITLE_CHARS, Presence::Optional)?;
+        if text.trim().is_empty() {
+            self.flag("title", ProblemKind::BadValue, "must not be empty");
+            return None;
+        }
+        Some(text.trim().to_string())
     }
 
     pub(crate) fn recommendation(&mut self, table: &Table) -> Option<String> {

@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use regex::RegexBuilder;
 use toml_samples::{file_of, valid_rule};
 use torvon_rules::{
-    builtin_rules, load_rules, Language, Library, Pattern, ProblemKind, Rule, RuleSet,
+    builtin_rules, load_rules, Language, Library, Pattern, ProblemKind, Rule, RuleSet, Severity,
     REGEX_NEST_LIMIT, SCANNER_REGEX_SIZE_LIMIT,
 };
 
@@ -29,6 +29,26 @@ const LOAD_BUDGET_DEBUG: Duration = Duration::from_secs(1);
 
 fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// A rule that can report above `info` becomes an alert in `torvon.sarif`, where its title is
+/// the only text of the list.
+#[test]
+fn every_rule_that_can_report_above_info_has_a_title() {
+    let set = builtin_rules().expect("the built-in rules are valid");
+    let untitled: Vec<&str> = set
+        .rules()
+        .iter()
+        .filter(|rule| {
+            rule.severity != Severity::Info
+                || rule
+                    .severity_by_key_size
+                    .is_some_and(|band| band.severity != Severity::Info)
+        })
+        .filter(|rule| rule.title.is_none())
+        .map(|rule| rule.id.as_str())
+        .collect();
+    assert_eq!(untitled, Vec::<&str>::new());
 }
 
 /// One message per violation found in `rules`.

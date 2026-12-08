@@ -23,6 +23,7 @@ torvon scan repo [OPTIONS] <PATH>
 | `--max-depth <N>` | `32` | none | Do not descend deeper than this many directory levels |
 | `--file-timeout <DURATION>` | `5s` | none | Time allowed for parsing and matching one file. The file is reported as incomplete when it is reached |
 | `--max-matches <N>` | `10000` | none | Matches kept from one file. The file is reported as incomplete when it is reached |
+| `--sarif-inventory` | off | none | Also list informational findings and declared libraries in the SARIF file. See [CI](/guides/ci#sarif-and-code-scanning) |
 | `--strict` | off | none | Exit 1 when any source file or folder was not fully analyzed |
 | `-v`, `--verbose` | off | `TORVON_VERBOSE=1` | Print the stages of the scan on stderr |
 | `-h`, `--help` | | | Print help |

@@ -14,11 +14,25 @@ Say what you ran, what you expected and what happened, with the output of `torvo
 
 ## Pull requests
 
-- Fork the repository and branch from `main`.
+- Fork the repository and branch from `main`, naming the branch as [Branch names](#branch-names) says.
 - The title follows [Conventional Commits](https://www.conventionalcommits.org/): it becomes the commit on `main` and decides the next version.
 - A new or changed rule needs at least one positive and one negative example in `corpus/`.
 - No network access and no telemetry. Findings, reports and errors never contain key or certificate material.
 - `scripts/check.sh` passes.
+
+## Branch names
+
+`<type>/NNN-short-name`, in lowercase with hyphens, for example `feature/002-sarif-code-scanning`. `NNN` is the number of the spec in `specs/`; a change without a spec leaves it out, for example `docs/exclude-examples`.
+
+| Type | For |
+|---|---|
+| `feature` | new behavior |
+| `bugfix` | a fix that ships with the next release |
+| `hotfix` | an urgent fix to a released version |
+| `docs` | documentation only |
+| `chore` | build, CI, dependencies, refactoring and tests |
+
+Branches created by tools (release-plz, Dependabot) keep their own names.
 
 ## Documentation site
 

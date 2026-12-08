@@ -6,6 +6,7 @@ schema = 1
 
 [[rule]]
 id = "hardcoded-protocol-choice-java"
+title = "Protocol version fixed in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-protocol-choice"
@@ -30,6 +31,7 @@ context_any = ["SSLContext"]
 
 [[rule]]
 id = "hardcoded-ciphersuite-choice-java"
+title = "Cipher suite list fixed in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-ciphersuite-choice"
@@ -51,6 +53,7 @@ context_any = ["TLS_", "SSL_"]
 
 [[rule]]
 id = "hardcoded-certificate-java"
+title = "Certificate embedded in source code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-certificate"
@@ -70,6 +73,7 @@ context_any = ["CERTIFICATE"]
 
 [[rule]]
 id = "hardcoded-private-key-java"
+title = "Private key embedded in source code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-private-key"
@@ -89,6 +93,7 @@ context_any = ["PRIVATE KEY"]
 
 [[rule]]
 id = "protocol-or-ciphersuites-set-on-ssl-object-java"
+title = "Protocols or cipher suites set on an SSL object in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
@@ -137,6 +142,7 @@ context_any = ["setEnabledProtocols", "setEnabledCipherSuites", "setProtocols", 
 
 [[rule]]
 id = "hardcoded-algorithm-choice-java"
+title = "Algorithm name fixed in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-choice"
@@ -162,6 +168,7 @@ context_any = ["Signature", "Cipher", "MessageDigest", "KeyPairGenerator", "KeyA
 
 [[rule]]
 id = "hardcoded-algorithm-parameter-java"
+title = "Algorithm parameter fixed in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
@@ -185,6 +192,7 @@ context_any = ["RSAKeyGenParameterSpec", "ECGenParameterSpec", "GCMParameterSpec
 
 [[rule]]
 id = "hardcoded-key-length-java"
+title = "Key length fixed in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
@@ -232,6 +240,7 @@ context_any = ["KeyPairGenerator", "KeyGenerator"]
 
 [[rule]]
 id = "security-context-set-as-system-default-java"
+title = "TLS context replaced as the system default"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "security-context-set-as-system-default"
@@ -255,6 +264,7 @@ context_any = ["setDefault"]
 
 [[rule]]
 id = "security-properties-edited-in-code-java"
+title = "Java security properties edited in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "security-properties-edited-in-code"
@@ -281,6 +291,7 @@ context_any = ["setProperty"]
 
 [[rule]]
 id = "security-providers-edited-in-code-java"
+title = "Security provider list edited in code"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "security-providers-edited-in-code"
@@ -305,6 +316,7 @@ context_any = ["addProvider", "removeProvider", "insertProviderAt"]
 
 [[rule]]
 id = "hardcoded-provider-name-java"
+title = "Security provider fixed by name"
 language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-provider-name"
@@ -330,6 +342,7 @@ context_any = ["getInstance"]
 
 [[rule]]
 id = "cipher-legacy-java"
+title = "Legacy encryption algorithm"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -354,6 +367,7 @@ context_any = ["Cipher"]
 
 [[rule]]
 id = "cipher-rsa-java"
+title = "Quantum-vulnerable RSA encryption"
 language = "java"
 pqc = "vulnerable"
 family = "rsa"
@@ -381,6 +395,7 @@ context_any = ["Cipher"]
 
 [[rule]]
 id = "cipher-elgamal-ecies-java"
+title = "Quantum-vulnerable ElGamal or integrated encryption (IES)"
 language = "java"
 pqc = "vulnerable"
 family = { elgamal = 'ElGamal(/.*|with.*)?', elliptic-curve = 'ECIES(/.*|with.*)?' }
@@ -432,6 +447,7 @@ context_any = ["Cipher"]
 
 [[rule]]
 id = "digest-weak-java"
+title = "Weak hash algorithm"
 language = "java"
 pqc = "not-flagged"
 severity = "medium"
@@ -480,6 +496,7 @@ context_any = ["MessageDigest"]
 
 [[rule]]
 id = "mac-weak-java"
+title = "MAC built on a broken hash"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -504,6 +521,7 @@ context_any = ["Mac"]
 
 [[rule]]
 id = "mac-sha1-java"
+title = "HMAC with SHA-1"
 language = "java"
 pqc = "not-flagged"
 severity = "low"
@@ -552,6 +570,7 @@ context_any = ["Mac"]
 
 [[rule]]
 id = "signature-weak-hash-java"
+title = "Signature with a weak hash"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = '.*with(RSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?' }
@@ -578,6 +597,7 @@ context_any = ["Signature"]
 
 [[rule]]
 id = "signature-quantum-vulnerable-java"
+title = "Quantum-vulnerable signature scheme"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = '.*withRSA(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|RSA', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|Ed25519|Ed448|EdDSA|ECDSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?|DSA' }
@@ -628,6 +648,7 @@ context_any = ["Signature"]
 
 [[rule]]
 id = "key-agreement-java"
+title = "Quantum-vulnerable key agreement"
 language = "java"
 pqc = "vulnerable"
 family = { elliptic-curve = 'ECDH|ECDHC|ECMQV|XDH|X25519|X448|ECDHwith.*', diffie-hellman = 'DH|DiffieHellman|DHwith.*' }
@@ -655,6 +676,7 @@ context_any = ["KeyAgreement"]
 
 [[rule]]
 id = "kem-quantum-vulnerable-java"
+title = "Quantum-vulnerable key encapsulation"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA-KEM', elliptic-curve = 'ECIES-KEM' }
@@ -706,6 +728,7 @@ context_any = ["KEM"]
 
 [[rule]]
 id = "key-pair-generator-java"
+title = "Quantum-vulnerable key pair generation"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA|RSASSA-PSS', elliptic-curve = 'EC|Ed25519|Ed448|EdDSA|X25519|X448|XDH', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
@@ -755,6 +778,7 @@ context_any = ["KeyPairGenerator"]
 
 [[rule]]
 id = "key-factory-java"
+title = "Quantum-vulnerable key factory"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA|RSASSA-PSS', elliptic-curve = 'EC|Ed25519|Ed448|EdDSA|X25519|X448|XDH', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
@@ -804,6 +828,7 @@ context_any = ["KeyFactory"]
 
 [[rule]]
 id = "key-generator-legacy-java"
+title = "Key generation for a legacy algorithm"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -852,6 +877,7 @@ context_any = ["KeyGenerator"]
 
 [[rule]]
 id = "secret-key-factory-legacy-java"
+title = "Secret key factory for a legacy algorithm"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -900,6 +926,7 @@ context_any = ["SecretKeyFactory"]
 
 [[rule]]
 id = "secure-random-sha1-java"
+title = "SHA-1 based random generator"
 language = "java"
 pqc = "not-flagged"
 severity = "low"
@@ -948,6 +975,7 @@ context_any = ["SecureRandom"]
 
 [[rule]]
 id = "algorithm-parameters-quantum-vulnerable-java"
+title = "Parameters for a quantum-vulnerable algorithm"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSASSA-PSS|OAEP', elliptic-curve = 'EC', dsa = 'DSA', diffie-hellman = 'DH|DiffieHellman', elgamal = 'ElGamal' }
@@ -997,6 +1025,7 @@ context_any = ["AlgorithmParameterGenerator", "AlgorithmParameters"]
 
 [[rule]]
 id = "legacy-tls-java"
+title = "Legacy SSL, TLS or DTLS protocol requested"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -1043,6 +1072,7 @@ context_any = ["SSLContext"]
 
 [[rule]]
 id = "rsa-key-size-java"
+title = "RSA key generation parameters set in code"
 language = "java"
 pqc = "vulnerable"
 family = "rsa"
@@ -1066,6 +1096,7 @@ context_any = ["RSAKeyGenParameterSpec"]
 
 [[rule]]
 id = "dh-key-size-java"
+title = "Diffie-Hellman parameter generation set up in code"
 language = "java"
 pqc = "vulnerable"
 family = "diffie-hellman"
@@ -1091,6 +1122,7 @@ context_any = ["DHGenParameterSpec"]
 
 [[rule]]
 id = "elliptic-curve-java"
+title = "Quantum-vulnerable elliptic curve"
 language = "java"
 pqc = "vulnerable"
 family = "elliptic-curve"
@@ -1134,6 +1166,7 @@ context_any = ["GCMParameterSpec", "IvParameterSpec", "MGF1ParameterSpec", "PSSP
 
 [[rule]]
 id = "key-spec-legacy-java"
+title = "DES or Triple DES key specification"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -1154,6 +1187,7 @@ context_any = ["DESKeySpec", "DESedeKeySpec"]
 
 [[rule]]
 id = "key-spec-quantum-vulnerable-java"
+title = "Quantum-vulnerable key specification"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA.*', elliptic-curve = 'EC.*', dsa = 'DSA.*', diffie-hellman = 'DH.*' }
@@ -1195,6 +1229,7 @@ context_any = ["PBEKeySpec", "KeyParameter"]
 
 [[rule]]
 id = "secret-key-spec-legacy-java"
+title = "Secret key built for a legacy algorithm"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -1239,6 +1274,7 @@ context_any = ["SecretKeySpec"]
 
 [[rule]]
 id = "hardcoded-secret-key-java"
+title = "Secret key written in source code"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -1266,6 +1302,7 @@ context_any = ["SecretKeySpec", "KeyParameter", "DESKeySpec", "DESedeKeySpec"]
 
 [[rule]]
 id = "jwt-asymmetric-algorithm-java"
+title = "Quantum-vulnerable token signature algorithm"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
@@ -1290,6 +1327,7 @@ context_any = ["SignatureAlgorithm", "JWSAlgorithm"]
 
 [[rule]]
 id = "bc-digest-weak-java"
+title = "Weak hash through Bouncy Castle"
 language = "java"
 pqc = "not-flagged"
 severity = "medium"
@@ -1330,6 +1368,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-engine-legacy-java"
+title = "Legacy algorithm through Bouncy Castle"
 language = "java"
 pqc = "not-flagged"
 severity = "high"
@@ -1370,6 +1409,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-engine-quantum-vulnerable-java"
+title = "Quantum-vulnerable Bouncy Castle asymmetric engine or KEM"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA.*', elliptic-curve = 'SM2Engine|ECIESKEM.*|ECIESKeyEncapsulation', elgamal = 'ElGamalEngine' }
@@ -1391,6 +1431,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-signer-quantum-vulnerable-java"
+title = "Quantum-vulnerable Bouncy Castle signer"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSA.*', elliptic-curve = 'ECDSASigner|ECNRSigner|ECGOST.*|DSTU4145Signer|SM2Signer|Ed.*|ECCSISigner|BIP340Signer|BLSSigner', dsa = 'DSASigner' }
@@ -1413,6 +1454,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-agreement-quantum-vulnerable-java"
+title = "Quantum-vulnerable Bouncy Castle key agreement"
 language = "java"
 pqc = "vulnerable"
 family = { elliptic-curve = 'EC.*|X25519Agreement|X448Agreement|XDH.*|SM2KeyExchange', diffie-hellman = 'DH(Basic|Unified)?Agreement' }
@@ -1436,6 +1478,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-key-pair-generator-quantum-vulnerable-java"
+title = "Quantum-vulnerable Bouncy Castle key or parameter generation"
 language = "java"
 pqc = "vulnerable"
 family = { rsa = 'RSAKeyPairGenerator', elliptic-curve = '(EC|ECCSI|Ed25519|Ed448|X25519|X448|DSTU4145|SM2|BLS)KeyPairGenerator', dsa = 'DSA(KeyPairGenerator|ParametersGenerator)', diffie-hellman = 'DH(Basic)?KeyPairGenerator|DHParametersGenerator', elgamal = 'ElGamal.*' }
@@ -1557,6 +1600,7 @@ context_any = ["org.bouncycastle"]
 
 [[rule]]
 id = "bc-rsa-key-size-java"
+title = "RSA key generation parameters set in code"
 language = "java"
 pqc = "vulnerable"
 family = "rsa"

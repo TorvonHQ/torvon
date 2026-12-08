@@ -180,6 +180,7 @@
       ],
       "tool": {
         "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
           "name": "torvon",
           "rules": [
             {
@@ -193,8 +194,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -208,8 +215,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -223,8 +236,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -238,8 +257,15 @@
                 "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
               },
               "id": "key-generator-quantum-vulnerable-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+                "text": "Quantum-vulnerable asymmetric key"
               }
             },
             {
@@ -253,11 +279,19 @@
                 "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "key-pair-generator-quantum-vulnerable-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "Quantum-vulnerable key pair generation"
               }
             }
           ],
+          "semanticVersion": "0.1.0",
           "version": "0.0.0"
         }
       }

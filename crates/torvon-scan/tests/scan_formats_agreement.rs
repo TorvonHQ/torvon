@@ -115,7 +115,12 @@ fn check(case: &str) {
     let from_sarif = sarif_rows(&json(&out, "torvon.sarif"), &languages);
     assert!(!from_json.is_empty(), "{case} has findings to compare");
     assert_eq!(from_cbom, from_json, "{case}: CBOM and findings JSON");
-    assert_eq!(from_sarif, from_json, "{case}: SARIF and findings JSON");
+    let alerting: Vec<Row> = from_json
+        .iter()
+        .filter(|row| row.1 != "informational")
+        .cloned()
+        .collect();
+    assert_eq!(from_sarif, alerting, "{case}: SARIF and findings JSON");
 
     let summary = &findings["summary"];
     assert_eq!(summary["findings"], from_json.len(), "{case}");

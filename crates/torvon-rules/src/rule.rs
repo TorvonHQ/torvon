@@ -146,6 +146,8 @@ pub struct Rule {
     pub severity: Severity,
     /// What to do instead.
     pub recommendation: String,
+    /// Short name of what the rule finds, the title of an alert; absent on inventory rules.
+    pub title: Option<String>,
     /// Corpus cases, relative to the corpus root, that must trigger the rule.
     pub positive: Vec<String>,
     /// Corpus cases, relative to the corpus root, that must not trigger it.
@@ -201,6 +203,7 @@ impl Rule {
             pattern,
             severity,
             recommendation: recommendation.to_string(),
+            title: None,
             positive: Vec::new(),
             negative: Vec::new(),
             algorithm: None,

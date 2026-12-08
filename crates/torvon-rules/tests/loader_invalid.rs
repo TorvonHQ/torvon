@@ -61,6 +61,25 @@ fn a_missing_pattern_and_its_parts_are_reported() {
 }
 
 #[test]
+fn a_title_must_hold_one_to_eighty_characters() {
+    let with_title = |title: &str| {
+        with_change(
+            "language = \"java\"\n",
+            &format!("language = \"java\"\ntitle = \"{title}\"\n"),
+        )
+    };
+    assert!(load(&with_title(&"x".repeat(80))).is_ok());
+    assert_problem(
+        &problems_of(&with_title("  ")),
+        BadValue,
+        RULE,
+        Some("title"),
+    );
+    let long = with_title(&"x".repeat(81));
+    assert_problem(&problems_of(&long), OverLimit, RULE, Some("title"));
+}
+
+#[test]
 fn an_unknown_field_is_refused() {
     let problems = problems_of(&with_change(
         "language = \"java\"\n",
