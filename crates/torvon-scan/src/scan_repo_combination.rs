@@ -46,6 +46,7 @@ mod tests {
             max_depth: 32,
             file_timeout: "5s".to_string(),
             max_matches: 10_000,
+            sarif_inventory: false,
             strict: false,
             verbose: false,
         }

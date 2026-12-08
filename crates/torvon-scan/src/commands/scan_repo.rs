@@ -48,7 +48,11 @@ pub fn run(args: &ScanRepoArgs, quiet: bool, rules: &dyn RuleSet) -> Result<Exit
         env!("CARGO_PKG_VERSION"),
     )?;
     let tool = version_line::tool_line(rules.catalogue_len());
-    let rendered = report_render::render_all(&args.format, &outcome, &stamp, rules, &tool)?;
+    let requested = report_render::Requested {
+        formats: &args.format,
+        sarif_inventory: args.sarif_inventory,
+    };
+    let rendered = report_render::render_all(requested, &outcome, &stamp, rules, &tool)?;
     for name in report_destination::deliver(&rendered, args.out.as_deref(), &mut io::stdout())? {
         progress.output_written(name);
     }

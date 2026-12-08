@@ -7,6 +7,7 @@ schema = 1
 
 [[rule]]
 id = "hardcoded-key-length-ts"
+title = "Key length fixed in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
@@ -36,6 +37,7 @@ context_any = ["generateKeyPair"]
 
 [[rule]]
 id = "digest-weak-ts"
+title = "Weak hash algorithm"
 language = "ts"
 pqc = "not-flagged"
 severity = "medium"
@@ -58,6 +60,7 @@ context_any = ["createHash"]
 
 [[rule]]
 id = "legacy-tls-ts"
+title = "Legacy SSL or TLS protocol requested"
 language = "ts"
 pqc = "not-flagged"
 severity = "high"
@@ -79,6 +82,7 @@ context_any = ["tls", "https", "http2", "secureProtocol"]
 
 [[rule]]
 id = "jwt-asymmetric-algorithm-ts"
+title = "Quantum-vulnerable token signature algorithm"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
@@ -104,6 +108,7 @@ context_any = ["jsonwebtoken", "jose", "jwt", "jws"]
 
 [[rule]]
 id = "hardcoded-protocol-choice-ts"
+title = "Protocol version fixed in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-protocol-choice"
@@ -126,6 +131,7 @@ context_any = ["tls", "https", "http2", "secureProtocol"]
 
 [[rule]]
 id = "hardcoded-ciphersuite-choice-ts"
+title = "Cipher suite list fixed in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-ciphersuite-choice"
@@ -148,6 +154,7 @@ context_any = ["tls", "https", "http2"]
 
 [[rule]]
 id = "protocol-or-ciphersuites-set-on-ssl-object-ts"
+title = "Protocol or cipher suites set on a TLS server in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
@@ -175,6 +182,7 @@ context_any = ["setSecureContext", "addContext"]
 
 [[rule]]
 id = "security-context-set-as-system-default-ts"
+title = "Process-wide TLS default set in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "security-context-set-as-system-default"
@@ -199,6 +207,7 @@ context_any = ["DEFAULT_MIN_VERSION", "DEFAULT_MAX_VERSION", "DEFAULT_CIPHERS"]
 
 [[rule]]
 id = "hardcoded-certificate-ts"
+title = "Certificate embedded in source code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-certificate"
@@ -218,6 +227,7 @@ context_any = ["CERTIFICATE"]
 
 [[rule]]
 id = "hardcoded-private-key-ts"
+title = "Private key embedded in source code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-private-key"
@@ -237,6 +247,7 @@ context_any = ["PRIVATE KEY"]
 
 [[rule]]
 id = "hardcoded-algorithm-choice-ts"
+title = "Algorithm name fixed in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-choice"
@@ -260,6 +271,7 @@ context_any = ["createHash", "createHmac", "createSign", "createVerify", "create
 
 [[rule]]
 id = "hardcoded-algorithm-parameter-ts"
+title = "Algorithm parameter fixed in code"
 language = "ts"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
@@ -289,6 +301,7 @@ context_any = ["generateKeyPair"]
 
 [[rule]]
 id = "key-pair-generator-quantum-vulnerable-ts"
+title = "Quantum-vulnerable key pair generation"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'rsa|rsa-pss', elliptic-curve = 'ec|ed25519|ed448|x25519|x448', dsa = 'dsa', diffie-hellman = 'dh' }
@@ -312,6 +325,7 @@ context_any = ["generateKeyPair"]
 
 [[rule]]
 id = "elliptic-curve-ts"
+title = "Quantum-vulnerable elliptic curve"
 language = "ts"
 pqc = "vulnerable"
 family = "elliptic-curve"
@@ -340,6 +354,7 @@ context_any = ["createECDH", "namedCurve"]
 
 [[rule]]
 id = "dh-key-size-ts"
+title = "Diffie-Hellman parameters created in code"
 language = "ts"
 pqc = "vulnerable"
 family = "diffie-hellman"
@@ -365,6 +380,7 @@ context_any = ["createDiffieHellman"]
 
 [[rule]]
 id = "key-agreement-ts"
+title = "Quantum-vulnerable key agreement"
 language = "ts"
 pqc = "vulnerable"
 family = "unknown"
@@ -389,6 +405,7 @@ context_any = ["createDiffieHellmanGroup", "getDiffieHellman", "diffieHellman"]
 
 [[rule]]
 id = "signature-weak-hash-ts"
+title = "Signature with a weak hash"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
@@ -420,6 +437,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "signature-key-type-weak-hash-ts"
+title = "Signature with a weak hash"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
@@ -450,6 +468,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "signature-bare-weak-hash-ts"
+title = "Weak hash named in a sign or verify call"
 language = "ts"
 pqc = "not-flagged"
 severity = "high"
@@ -478,6 +497,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "signature-quantum-vulnerable-ts"
+title = "Quantum-vulnerable signature scheme"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
@@ -509,6 +529,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "signature-key-type-quantum-vulnerable-ts"
+title = "Quantum-vulnerable signature scheme"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'RSA-.*|.*WithRSAEncryption|RSASSA-PSS|RSA', elliptic-curve = 'ecdsa.*|Ed25519|Ed448', dsa = 'DSA.*|dsaWithSHA1' }
@@ -539,6 +560,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "signature-bare-hash-ts"
+title = "Sign or verify call that names only a hash"
 language = "ts"
 pqc = "not-flagged"
 severity = "high"
@@ -567,6 +589,7 @@ context_any = ["createSign", "createVerify", "crypto"]
 
 [[rule]]
 id = "cipher-rsa-ts"
+title = "Quantum-vulnerable RSA encryption"
 language = "ts"
 pqc = "vulnerable"
 family = "rsa"
@@ -590,6 +613,7 @@ context_any = ["publicEncrypt", "privateDecrypt", "privateEncrypt", "publicDecry
 
 [[rule]]
 id = "cipher-legacy-ts"
+title = "Legacy encryption algorithm"
 language = "ts"
 pqc = "not-flagged"
 severity = "high"
@@ -656,6 +680,7 @@ context_any = ["createHash"]
 
 [[rule]]
 id = "mac-weak-ts"
+title = "MAC built on a broken hash"
 language = "ts"
 pqc = "not-flagged"
 severity = "high"
@@ -678,6 +703,7 @@ context_any = ["createHmac"]
 
 [[rule]]
 id = "mac-sha1-ts"
+title = "HMAC with SHA-1"
 language = "ts"
 pqc = "not-flagged"
 severity = "low"
@@ -722,6 +748,7 @@ context_any = ["createHmac"]
 
 [[rule]]
 id = "webcrypto-key-quantum-vulnerable-ts"
+title = "Quantum-vulnerable Web Crypto algorithm"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = 'RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP', elliptic-curve = 'ECDSA|ECDH|Ed25519|X25519' }
@@ -750,6 +777,7 @@ context_any = ["subtle"]
 
 [[rule]]
 id = "webcrypto-digest-weak-ts"
+title = "Weak hash through Web Crypto"
 language = "ts"
 pqc = "not-flagged"
 severity = "medium"
@@ -827,6 +855,7 @@ context_any = ["tls", "https", "http2"]
 
 [[rule]]
 id = "jose-asymmetric-algorithm-ts"
+title = "Quantum-vulnerable token signature algorithm"
 language = "ts"
 pqc = "vulnerable"
 family = { rsa = '(RS|PS)(256|384|512)', elliptic-curve = 'ES(256|384|512)|ES256K|EdDSA' }
@@ -876,6 +905,7 @@ context_any = ["jsonwebtoken", "jose", "jwt", "jws"]
 # which the Node rule holds. It matches `<x>.rsa.generateKeyPair` in a file that names `forge`.
 [[rule]]
 id = "forge-rsa-key-size-ts"
+title = "RSA key size written in code"
 language = "ts"
 pqc = "vulnerable"
 family = "rsa"
@@ -905,6 +935,7 @@ context_any = ["forge"]
 
 [[rule]]
 id = "forge-digest-weak-ts"
+title = "Weak hash through node-forge"
 language = "ts"
 pqc = "not-flagged"
 severity = "medium"

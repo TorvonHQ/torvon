@@ -130,7 +130,10 @@ fn a_result_with_nothing_found_still_shows_the_pqc_section_and_its_limit() {
 
 #[test]
 fn sarif_tags_the_results() {
-    let text = SarifReporter.render(&report()).expect("renders");
+    let inventory = SarifReporter {
+        include_inventory: true,
+    };
+    let text = inventory.render(&report()).expect("renders");
     let document: Value = serde_json::from_str(&text).expect("json");
     let results = document["runs"][0]["results"].as_array().expect("results");
     assert_eq!(results[0]["properties"]["tags"][0], "pqc-vulnerable");

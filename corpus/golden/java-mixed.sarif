@@ -171,36 +171,11 @@
             "severity": "high"
           },
           "ruleId": "hardcoded-key-length-java"
-        },
-        {
-          "level": "note",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/main/java/app/Client.java"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "TLSv1.2: Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
-          },
-          "properties": {
-            "asset": "protocol",
-            "context": "main",
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "informational"
-          },
-          "ruleId": "tls-recognized-java"
         }
       ],
       "tool": {
         "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
           "name": "torvon",
           "rules": [
             {
@@ -214,8 +189,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -229,8 +210,14 @@
                 "text": "A private key is embedded in a source file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
               },
               "id": "hardcoded-private-key-java",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A private key is embedded in a source file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+                "text": "Private key embedded in source code"
               }
             },
             {
@@ -244,8 +231,14 @@
                 "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
               },
               "id": "hardcoded-protocol-choice-java",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release."
+                "text": "Protocol version fixed in code"
               }
             },
             {
@@ -259,26 +252,19 @@
                 "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "key-pair-generator-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
-              }
-            },
-            {
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "fullDescription": {
-                "text": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
-              },
-              "help": {
-                "text": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
-              },
-              "id": "tls-recognized-java",
-              "shortDescription": {
-                "text": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+                "text": "Quantum-vulnerable key pair generation"
               }
             }
           ],
+          "semanticVersion": "0.1.0",
           "version": "0.0.0"
         }
       }

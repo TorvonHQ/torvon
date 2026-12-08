@@ -114,9 +114,18 @@ fn a_report_with_only_libraries_shows_them_and_no_findings_table() {
     assert!(!page.contains("No finding was raised"));
 }
 
+const INVENTORY: SarifReporter = SarifReporter {
+    include_inventory: true,
+};
+
 #[test]
-fn sarif_reports_each_library_as_a_note_with_its_rule() {
-    let document = json(&SarifReporter, &mixed());
+fn sarif_reports_each_library_as_a_note_with_its_rule_when_asked() {
+    let default = json(&SarifReporter::default(), &mixed());
+    assert_eq!(
+        default["runs"][0]["results"].as_array().map(Vec::len),
+        Some(1)
+    );
+    let document = json(&INVENTORY, &mixed());
     let run = &document["runs"][0];
     let results = run["results"].as_array().expect("results");
     assert_eq!(results.len(), 3);
@@ -145,7 +154,7 @@ fn no_format_says_a_library_is_used_or_vulnerable() {
         .find("aria-label=\"Declared libraries\"")
         .expect("section")..];
     let section = &section[..section.find("</section>").expect("end")];
-    let sarif = json(&SarifReporter, &only)["runs"][0]["results"].to_string();
+    let sarif = json(&INVENTORY, &only)["runs"][0]["results"].to_string();
     for text in [section.to_lowercase(), sarif.to_lowercase()] {
         assert!(!text.contains("used"), "{text}");
         assert!(!text.contains("vulnerab"), "{text}");

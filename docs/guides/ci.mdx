@@ -25,6 +25,18 @@ The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default find
     ./torvon scan repo "$GITHUB_WORKSPACE" --format cbom,sarif --out "$GITHUB_WORKSPACE/report" --fail-on high
 ```
 
+## SARIF and code scanning
+
+`torvon.sarif` is a SARIF 2.1.0 file for tools such as GitHub code scanning. It lists the findings with severity `critical`, `high`, `medium` or `low`. The rule of each of these findings has a short title and a security severity. Every rule has the tag `security`; a rule for a quantum-vulnerable algorithm also has the tag `pqc-vulnerable`.
+
+By default the file leaves out the inventory: findings with severity `informational`, including post-quantum and hybrid uses, and declared libraries. They are in the CBOM, JSON and HTML outputs. To list them in the SARIF file too, as notes, add `--sarif-inventory`. Their rules have no short title and no security severity.
+
+```sh
+torvon scan repo . --format sarif --out report --sarif-inventory
+```
+
+Paths in the file are relative to the folder you scan. Scan the repository root, so that each alert points to the right file. The file holds at most 25,000 results and says how many were left out.
+
 ## GitLab CI
 
 ```yaml

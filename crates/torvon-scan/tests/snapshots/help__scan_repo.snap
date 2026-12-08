@@ -27,6 +27,8 @@ Options:
                                  incomplete when reached) [default: 5s]
       --max-matches <N>          Matches kept from one file (the file is reported as incomplete when
                                  reached) [default: 10000]
+      --sarif-inventory          Also list informational findings and declared libraries in the
+                                 SARIF file
       --strict                   Exit 1 when any source file or folder was not fully analyzed
   -v, --verbose                  Print the stages of the scan (rules, files, progress, outputs) on
                                  stderr

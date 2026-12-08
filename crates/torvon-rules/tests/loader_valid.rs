@@ -33,6 +33,18 @@ context_any = ["KeyPairGenerator"]
 "#;
 
 #[test]
+fn a_title_is_read_and_is_optional() {
+    let titled = FULL_RULE.replace(
+        "language = \"java\"\n",
+        "language = \"java\"\ntitle = \" Fixed key length \"\n",
+    );
+    let set = load(&titled).expect("valid");
+    assert_eq!(set.rules()[0].title.as_deref(), Some("Fixed key length"));
+    let set = load(FULL_RULE).expect("valid");
+    assert_eq!(set.rules()[0].title, None);
+}
+
+#[test]
 fn a_rule_with_every_field_loads_intact() {
     let set = load(FULL_RULE).expect("valid");
     assert_eq!(set.len(), 1);

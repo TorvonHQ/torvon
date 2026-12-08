@@ -7,6 +7,7 @@ schema = 1
 
 [[rule]]
 id = "hardcoded-key-length-csharp"
+title = "Key length fixed in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
@@ -47,6 +48,7 @@ context_any = ["RSA", "DSA", "KeySize"]
 
 [[rule]]
 id = "digest-weak-csharp"
+title = "Weak hash algorithm"
 language = "csharp"
 pqc = "not-flagged"
 severity = "medium"
@@ -78,6 +80,7 @@ context_any = ["MD5", "SHA1", "RIPEMD160"]
 
 [[rule]]
 id = "legacy-tls-csharp"
+title = "Legacy SSL or TLS protocol requested"
 language = "csharp"
 pqc = "not-flagged"
 severity = "high"
@@ -99,6 +102,7 @@ context_any = ["SslProtocols", "SecurityProtocolType"]
 
 [[rule]]
 id = "jwt-asymmetric-algorithm-csharp"
+title = "Quantum-vulnerable token signature algorithm"
 language = "csharp"
 pqc = "vulnerable"
 family = { rsa = 'Rsa.*|(RS|PS)(256|384|512)', elliptic-curve = 'Ecdsa.*|ES(256|384|512)|ES256K|EdDSA' }
@@ -129,6 +133,7 @@ context_any = ["SecurityAlgorithms", "SigningCredentials"]
 
 [[rule]]
 id = "hardcoded-protocol-choice-csharp"
+title = "Protocol version fixed in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-protocol-choice"
@@ -161,6 +166,7 @@ context_any = ["SslProtocols", "SecurityProtocol"]
 
 [[rule]]
 id = "hardcoded-ciphersuite-choice-csharp"
+title = "Cipher suite list fixed in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-ciphersuite-choice"
@@ -184,6 +190,7 @@ context_any = ["CipherSuitesPolicy"]
 
 [[rule]]
 id = "protocol-or-ciphersuites-set-on-ssl-object-csharp"
+title = "Protocol set in a call that authenticates an SSL stream"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "protocol-or-ciphersuites-set-on-ssl-object"
@@ -208,6 +215,7 @@ context_any = ["AuthenticateAsClient", "AuthenticateAsServer"]
 
 [[rule]]
 id = "security-context-set-as-system-default-csharp"
+title = "Process-wide TLS default set in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "security-context-set-as-system-default"
@@ -232,6 +240,7 @@ context_any = ["ServicePointManager"]
 
 [[rule]]
 id = "hardcoded-certificate-csharp"
+title = "Certificate embedded in source code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-certificate"
@@ -251,6 +260,7 @@ context_any = ["CERTIFICATE"]
 
 [[rule]]
 id = "hardcoded-private-key-csharp"
+title = "Private key embedded in source code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-private-key"
@@ -270,6 +280,7 @@ context_any = ["PRIVATE KEY"]
 
 [[rule]]
 id = "hardcoded-algorithm-choice-csharp"
+title = "Algorithm name fixed in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-choice"
@@ -296,6 +307,7 @@ context_any = ["HashAlgorithm", "SymmetricAlgorithm", "AsymmetricAlgorithm", "Cr
 
 [[rule]]
 id = "hardcoded-algorithm-parameter-csharp"
+title = "RSA public exponent fixed in code"
 language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
@@ -325,6 +337,7 @@ context_any = ["RSAParameters"]
 
 [[rule]]
 id = "key-generator-quantum-vulnerable-csharp"
+title = "Quantum-vulnerable asymmetric key"
 language = "csharp"
 pqc = "vulnerable"
 family = { rsa = 'RSA.*', elliptic-curve = 'EC.*', dsa = 'DSA.*' }
@@ -353,6 +366,7 @@ context_any = ["RSA", "DSA", "ECDsa", "ECDiffieHellman"]
 
 [[rule]]
 id = "elliptic-curve-csharp"
+title = "Quantum-vulnerable elliptic curve"
 language = "csharp"
 pqc = "vulnerable"
 family = "elliptic-curve"
@@ -388,6 +402,7 @@ context_any = ["ECCurve"]
 
 [[rule]]
 id = "signature-quantum-vulnerable-csharp"
+title = "Quantum-vulnerable signature scheme"
 language = "csharp"
 pqc = "vulnerable"
 family = "unknown"
@@ -413,6 +428,7 @@ context_any = ["SignData", "SignHash", "VerifyData", "VerifyHash"]
 
 [[rule]]
 id = "signature-weak-hash-csharp"
+title = "Signature with a weak hash"
 language = "csharp"
 pqc = "vulnerable"
 family = "unknown"
@@ -442,6 +458,7 @@ context_any = ["SignData", "SignHash", "VerifyData", "VerifyHash"]
 
 [[rule]]
 id = "cipher-rsa-csharp"
+title = "Quantum-vulnerable RSA encryption"
 language = "csharp"
 pqc = "vulnerable"
 family = "rsa"
@@ -498,6 +515,7 @@ context_any = ["SHA256", "SHA384", "SHA512", "SHA3_"]
 
 [[rule]]
 id = "mac-weak-csharp"
+title = "MAC built on a broken hash"
 language = "csharp"
 pqc = "not-flagged"
 severity = "high"
@@ -525,6 +543,7 @@ context_any = ["HMACMD5"]
 
 [[rule]]
 id = "mac-sha1-csharp"
+title = "HMAC with SHA-1"
 language = "csharp"
 pqc = "not-flagged"
 severity = "low"
@@ -579,6 +598,7 @@ context_any = ["HMACSHA256", "HMACSHA384", "HMACSHA512", "HMACSHA3_"]
 
 [[rule]]
 id = "cipher-legacy-csharp"
+title = "Legacy encryption algorithm"
 language = "csharp"
 pqc = "not-flagged"
 severity = "high"
@@ -735,6 +755,7 @@ context_any = ["UseCryptographicAlgorithms"]
 
 [[rule]]
 id = "certificate-password-literal-csharp"
+title = "Certificate password written in code"
 language = "csharp"
 pqc = "not-flagged"
 severity = "high"

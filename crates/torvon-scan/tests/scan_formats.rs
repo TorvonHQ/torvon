@@ -48,9 +48,41 @@ fn sarif_alone_goes_to_stdout_with_the_tool_version_of_this_build() {
     let driver = &document["runs"][0]["tool"]["driver"];
     assert_eq!(driver["name"], "torvon");
     assert_eq!(driver["version"], env!("CARGO_PKG_VERSION"));
+}
+
+fn sarif_results(extra: &[&str]) -> Vec<Value> {
+    let path = tree("java-mixed");
+    let mut args = vec![text(&path), "--format", "sarif"];
+    args.extend_from_slice(extra);
+    let output = scan(&args);
+    assert_eq!(output.status.code(), Some(0));
+    let document: Value = serde_json::from_slice(&output.stdout).expect("JSON");
+    document["runs"][0]["results"]
+        .as_array()
+        .expect("array")
+        .clone()
+}
+
+#[test]
+fn sarif_lists_the_inventory_only_when_asked() {
+    let alerts = sarif_results(&[]);
+    assert!(alerts
+        .iter()
+        .all(|result| result["properties"]["severity"] != "informational"));
+    let all = sarif_results(&["--sarif-inventory"]);
+    assert_eq!(all.len(), 6);
+    assert!(alerts.len() < all.len());
+}
+
+#[test]
+fn the_sarif_inventory_flag_changes_no_other_format() {
+    let path = tree("java-mixed");
+    let (plain, _) = scan_to_dir(&path, "json", &[]);
+    let (asked, output) = scan_to_dir(&path, "json", &["--sarif-inventory"]);
+    assert_eq!(output.status.code(), Some(0));
     assert_eq!(
-        document["runs"][0]["results"].as_array().map(Vec::len),
-        Some(6)
+        written(&plain, "torvon.findings.json"),
+        written(&asked, "torvon.findings.json")
     );
 }
 
@@ -189,7 +221,8 @@ fn the_written_findings_document_and_sarif_agree_with_the_stderr_summary() {
         .filter_map(|result| result["level"].as_str())
         .collect();
     assert_eq!(levels.iter().filter(|level| **level == "error").count(), 5);
-    assert_eq!(levels.iter().filter(|level| **level == "note").count(), 1);
+    // The one informational finding is inventory, which the SARIF leaves out by default.
+    assert_eq!(levels.len(), 5);
     let cbom = written(&out, "torvon.cbom.json");
     let page = written(&out, "torvon-report.html");
     for finding in findings["findings"].as_array().expect("array") {

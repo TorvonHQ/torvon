@@ -16,6 +16,7 @@ schema = 1
 
 [[rule]]
 id = "legacy-tls-config-csharp"
+title = "Legacy SSL or TLS protocol set for the web server"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "json"
@@ -96,6 +97,7 @@ context_any = ["Certificate"]
 
 [[rule]]
 id = "certificate-password-config-csharp"
+title = "Certificate password written in a configuration file"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "json"
@@ -130,6 +132,7 @@ context_any = ["Password"]
 
 [[rule]]
 id = "machine-key-validation-weak-csharp"
+title = "machineKey validation with MD5"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "xml"
@@ -160,6 +163,7 @@ context_any = ["machineKey"]
 
 [[rule]]
 id = "machine-key-validation-3des-csharp"
+title = "machineKey validation with 3DES"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "xml"
@@ -190,6 +194,7 @@ context_any = ["machineKey"]
 
 [[rule]]
 id = "machine-key-validation-sha1-csharp"
+title = "machineKey validation with SHA-1"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "xml"
@@ -220,6 +225,7 @@ context_any = ["machineKey"]
 
 [[rule]]
 id = "machine-key-decryption-legacy-csharp"
+title = "machineKey decryption with DES or Triple DES"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "xml"
@@ -310,6 +316,7 @@ context_any = ["machineKey"]
 
 [[rule]]
 id = "machine-key-literal-config-csharp"
+title = "machineKey key written in a configuration file"
 language = "csharp"
 pqc = "not-flagged"
 grammar = "xml"

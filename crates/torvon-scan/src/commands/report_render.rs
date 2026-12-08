@@ -33,12 +33,17 @@ fn file_of(format: Format) -> Option<OutputFile> {
 }
 
 /// The reporter of a file; the CBOM has its own writer in `torvon-cbom`.
-fn reporter_of(file: OutputFile) -> Option<&'static dyn Reporter> {
+fn reporter_of(file: OutputFile, sarif_inventory: bool) -> Option<&'static dyn Reporter> {
     match file {
         OutputFile::CbomJson => None,
         OutputFile::FindingsJson => Some(&FindingsJsonReporter),
         OutputFile::ReportHtml => Some(&HtmlReporter),
-        OutputFile::Sarif => Some(&SarifReporter),
+        OutputFile::Sarif if sarif_inventory => Some(&SarifReporter {
+            include_inventory: true,
+        }),
+        OutputFile::Sarif => Some(&SarifReporter {
+            include_inventory: false,
+        }),
     }
 }
 
@@ -53,8 +58,9 @@ fn render_one(
     outcome: &ScanOutcome,
     stamp: &BuildStamp,
     report: Option<&Report>,
+    requested: Requested<'_>,
 ) -> Result<RenderedFile, CliError> {
-    let text = match (reporter_of(file), report) {
+    let text = match (reporter_of(file, requested.sarif_inventory), report) {
         (Some(reporter), Some(report)) => reporter.render(report).map_err(scan_error)?,
         (Some(_), None) => return Err(scan_error("the report was not built")),
         (None, _) => to_cbom_json(&outcome.content, stamp).map_err(scan_error)?,
@@ -62,10 +68,19 @@ fn render_one(
     Ok(RenderedFile { file, text })
 }
 
+/// What the command line asked to be written.
+#[derive(Debug, Clone, Copy)]
+pub struct Requested<'a> {
+    /// The formats, as given, repeats included.
+    pub formats: &'a [Format],
+    /// Whether the SARIF file lists the inventory too.
+    pub sarif_inventory: bool,
+}
+
 /// Every distinct requested format as its file content, in the fixed order of the output list.
 /// The report model is built only when a format other than the CBOM asks for it.
 pub fn render_all(
-    formats: &[Format],
+    requested: Requested<'_>,
     outcome: &ScanOutcome,
     stamp: &BuildStamp,
     rules: &dyn RuleSet,
@@ -73,9 +88,14 @@ pub fn render_all(
 ) -> Result<Vec<RenderedFile>, CliError> {
     let wanted: Vec<OutputFile> = OutputFile::ALL
         .into_iter()
-        .filter(|file| formats.iter().any(|format| file_of(*format) == Some(*file)))
+        .filter(|file| {
+            requested
+                .formats
+                .iter()
+                .any(|format| file_of(*format) == Some(*file))
+        })
         .collect();
-    let report = if wanted.iter().any(|file| reporter_of(*file).is_some()) {
+    let report = if wanted.iter().any(|file| *file != OutputFile::CbomJson) {
         let input = ReportInput {
             content: &outcome.content,
             summary: &outcome.summary,
@@ -88,7 +108,7 @@ pub fn render_all(
     };
     wanted
         .into_iter()
-        .map(|file| render_one(file, outcome, stamp, report.as_ref()))
+        .map(|file| render_one(file, outcome, stamp, report.as_ref(), requested))
         .collect()
 }
 
@@ -105,7 +125,10 @@ mod tests {
             assert!(file_of(format).is_some());
         }
         for file in OutputFile::ALL {
-            assert_eq!(reporter_of(file).is_none(), file == OutputFile::CbomJson);
+            assert_eq!(
+                reporter_of(file, false).is_none(),
+                file == OutputFile::CbomJson
+            );
         }
     }
 }

@@ -6,6 +6,8 @@ use std::path::PathBuf;
 
 /// Options of `scan repo`.
 #[derive(Debug, Clone, Args)]
+// Each bool is an independent command line flag.
+#[allow(clippy::struct_excessive_bools)]
 pub struct ScanRepoArgs {
     /// Directory to scan (a repository checkout).
     #[arg(value_name = "PATH")]
@@ -71,6 +73,10 @@ pub struct ScanRepoArgs {
     /// Matches kept from one file (the file is reported as incomplete when reached).
     #[arg(long, value_name = "N", default_value_t = 10_000)]
     pub max_matches: u32,
+
+    /// Also list informational findings and declared libraries in the SARIF file.
+    #[arg(long)]
+    pub sarif_inventory: bool,
 
     /// Exit 1 when any source file or folder was not fully analyzed.
     #[arg(long)]

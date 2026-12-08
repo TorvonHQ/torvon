@@ -17,15 +17,11 @@ pub(super) const fn level(severity: Severity) -> &'static str {
 }
 
 pub(super) fn location(file: &str, line: Option<u32>) -> Value {
-    let mut place = Map::new();
-    place.insert(
-        "artifactLocation".to_string(),
-        json!({ "uri": percent_encoded(file) }),
-    );
-    if let Some(line) = line {
-        place.insert("region".to_string(), json!({ "startLine": line }));
-    }
-    json!({ "physicalLocation": Value::Object(place) })
+    json!({ "physicalLocation": {
+        "artifactLocation": { "uri": percent_encoded(file) },
+        // Code scanning needs a line; an entry with no known line points to the first.
+        "region": { "startLine": line.unwrap_or(1) },
+    } })
 }
 
 fn properties(finding: &FindingView) -> Value {

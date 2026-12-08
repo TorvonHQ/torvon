@@ -11,12 +11,25 @@ use torvon_rules::{builtin_rules, RuleSet};
 
 const SNAPSHOT: &str = "tests/snapshots/previous_rules.txt";
 
-/// FNV-1a over the debug text of a rule, without the field that did not exist then. An escaped
+/// The debug text without the `title` field, added later: one line when absent, three when set.
+fn without_title(text: &str) -> impl Iterator<Item = &str> {
+    let mut inside = false;
+    text.lines().filter(move |line| {
+        let line = line.trim();
+        if inside {
+            inside = line != "),";
+            return false;
+        }
+        inside = line == "title: Some(";
+        !inside && line != "title: None,"
+    })
+}
+
+/// FNV-1a over the debug text of a rule, without the fields that did not exist then. An escaped
 /// CRLF in a multi-line pattern counts as LF, so a rule file checked out with CRLF hashes like
 /// its LF form.
 fn fingerprint(text: &str) -> u64 {
-    text.replace("\\r\\n", "\\n")
-        .lines()
+    without_title(&text.replace("\\r\\n", "\\n"))
         .filter(|line| line.trim() != "grammar: None,")
         .flat_map(|line| line.bytes().chain(std::iter::once(b'\n')))
         .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {

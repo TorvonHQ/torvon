@@ -426,53 +426,13 @@
             "severity": "medium"
           },
           "ruleId": "digest-weak-csharp"
-        },
-        {
-          "level": "note",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/Hash.cs"
-                },
-                "region": {
-                  "startLine": 15
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "SHA256: A current hash is in use. No action is needed; it is listed for the inventory."
-          },
-          "properties": {
-            "asset": "algorithm",
-            "context": "main",
-            "pqc": "not-flagged",
-            "primitive": "hash",
-            "severity": "informational"
-          },
-          "ruleId": "digest-recognized-csharp"
         }
       ],
       "tool": {
         "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
           "name": "torvon",
           "rules": [
-            {
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "fullDescription": {
-                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
-              },
-              "help": {
-                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
-              },
-              "id": "digest-recognized-csharp",
-              "shortDescription": {
-                "text": "A current hash is in use. No action is needed; it is listed for the inventory."
-              }
-            },
             {
               "defaultConfiguration": {
                 "level": "warning"
@@ -484,8 +444,14 @@
                 "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
               },
               "id": "digest-weak-csharp",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+                "text": "Weak hash algorithm"
               }
             },
             {
@@ -499,8 +465,14 @@
                 "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-key-length-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "Key length fixed in code"
               }
             },
             {
@@ -514,8 +486,14 @@
                 "text": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
               },
               "id": "hardcoded-protocol-choice-csharp",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A protocol version is chosen in code. Leave the choice to the operating system (SslProtocols.None) or read it from configuration so it can change without a new release."
+                "text": "Protocol version fixed in code"
               }
             },
             {
@@ -529,8 +507,15 @@
                 "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "id": "jwt-asymmetric-algorithm-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "Quantum-vulnerable token signature algorithm"
               }
             },
             {
@@ -544,8 +529,15 @@
                 "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
               },
               "id": "key-generator-quantum-vulnerable-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+                "text": "Quantum-vulnerable asymmetric key"
               }
             },
             {
@@ -559,8 +551,14 @@
                 "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
               },
               "id": "legacy-tls-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
               "shortDescription": {
-                "text": "A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system."
+                "text": "Legacy SSL or TLS protocol requested"
               }
             },
             {
@@ -574,11 +572,19 @@
                 "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
               },
               "id": "signature-weak-hash-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
               "shortDescription": {
-                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+                "text": "Signature with a weak hash"
               }
             }
           ],
+          "semanticVersion": "0.1.0",
           "version": "0.0.0"
         }
       }
