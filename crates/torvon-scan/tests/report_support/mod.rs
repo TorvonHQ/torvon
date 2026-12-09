@@ -95,4 +95,8 @@ pub fn without_revision(content: &str) -> String {
             &format!("\"version\": \"{version}\""),
             "\"version\": \"0.0.0\"",
         )
+        .replace(
+            &format!("\"semanticVersion\": \"{version}\""),
+            "\"semanticVersion\": \"0.0.0\"",
+        )
 }
