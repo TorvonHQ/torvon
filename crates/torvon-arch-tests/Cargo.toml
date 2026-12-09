@@ -9,4 +9,4 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-cargo_metadata = "0.19"
+cargo_metadata = "0.23"
