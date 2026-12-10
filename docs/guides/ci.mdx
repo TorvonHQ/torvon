@@ -13,6 +13,66 @@ The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default find
 
 ## GitHub Actions
 
+Use [Torvon/Scan Action](https://github.com/TorvonHQ/scan-action). Create `.github/workflows/torvon.yml`:
+
+```yaml
+name: torvon
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write # upload findings to code scanning
+  pull-requests: read # annotate changed files first
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: TorvonHQ/scan-action@v1
+```
+
+The action writes the number of findings with severity `critical`, `high`, `medium` or `low` to the job summary, annotates some of the affected lines (GitHub limits how many) and uploads the SARIF report to code scanning when the repository and run allow it. Informational findings, including post-quantum uses, and declared libraries are not counted or shown there. They are in the CBOM; set `upload-artifacts: true` to keep it. A pull request from a fork gets a read-only token, so the upload is skipped there. Private repositories may also need `actions: read` for the upload.
+
+`@v1` follows the latest `v1` release of the action. To run only action code you have reviewed, pin it to a full commit SHA: `TorvonHQ/scan-action@<commit-sha>`. This does not pin the Torvon Scan binary, which is downloaded from the release named by `version`. Its checksum comes from the same release, so it detects a damaged download, not a compromised release.
+
+It runs on Linux and Windows x86_64 runners. macOS and ARM64 runners are not supported.
+
+### Fail the job
+
+By default findings do not fail the job. Set `fail-on` to the lowest severity that should:
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    fail-on: high
+```
+
+`fail-on` looks at every finding in the scanned folder, including old ones, so on an existing codebase it can fail from the first run. With `info`, the job can also fail on findings that the job summary does not show.
+
+### Inputs
+
+All inputs are optional.
+
+| Input | Default | What it does |
+|---|---|---|
+| `path` | `.` | Folder to scan, inside the workspace |
+| `fail-on` | `none` | Fail on a finding at or above `critical`, `high`, `medium`, `low` or `info` |
+| `version` | set by the action release | [Torvon Scan release](https://github.com/TorvonHQ/torvon/releases) to run |
+| `upload-sarif` | `true` | Upload findings to code scanning |
+| `category` | empty | Code scanning category. Set it when the action runs more than once in a job |
+| `upload-artifacts` | `false` | Store the CBOM and SARIF files as workflow artifacts |
+| `artifact-name` | empty | Artifact name. Empty generates a unique one |
+
+The [action's README](https://github.com/TorvonHQ/scan-action#readme) lists the outputs and covers monorepos and troubleshooting.
+
+### Run the command yourself
+
+To pass flags the action has no input for, such as `--strict` or `--sarif-inventory`, download the binary in a step:
+
 ```yaml
 - name: Scan for cryptography
   run: |
@@ -57,3 +117,5 @@ torvon:
 ## Keep the reports private
 
 Reports name files and lines of your code. Decide who may read them before you store them as artifacts.
+
+The GitHub Action also shows findings in annotations and the job log, which anyone who can see the run can read, and uploads them to code scanning unless you set `upload-sarif: false`. On a public repository, other people can download workflow artifacts.

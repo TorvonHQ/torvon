@@ -130,18 +130,28 @@ torvon langs list            # accepted languages
 
 ## Use in CI
 
-GitHub Actions:
+GitHub Actions, with [Torvon/Scan Action](https://github.com/TorvonHQ/scan-action):
 
 ```yaml
-- name: Scan for cryptography
-  run: |
-    base=https://github.com/TorvonHQ/torvon/releases/latest/download
-    cd "$RUNNER_TEMP"
-    curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz"
-    curl -fsSLO "$base/SHA256SUMS"
-    sha256sum -c SHA256SUMS --ignore-missing
-    tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
-    ./torvon scan repo "$GITHUB_WORKSPACE" --format cbom,sarif --out "$GITHUB_WORKSPACE/report" --fail-on high
+name: torvon
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write # upload findings to code scanning
+  pull-requests: read # annotate changed files first
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: TorvonHQ/scan-action@v1
+        with:
+          fail-on: high
 ```
 
 GitLab CI:
@@ -161,7 +171,7 @@ torvon:
     paths: [report]
 ```
 
-Reports name files and lines of your code. Decide who may read them before you store them.
+Reports name files and lines of your code. Decide who may read them before you store them. The action also shows findings in annotations and the job log.
 
 ## Build from source
 
