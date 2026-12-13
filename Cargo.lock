@@ -1239,14 +1239,14 @@ checksum = "7d56353a2a665ad0f41a421187180aab746c8c325620617ad883a99a1cbe66d2"
 
 [[package]]
 name = "torvon-arch-tests"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cargo_metadata",
 ]
 
 [[package]]
 name = "torvon-cbom"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jsonschema",
  "serde_json",
@@ -1257,7 +1257,7 @@ dependencies = [
 
 [[package]]
 name = "torvon-detect"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rayon",
  "regex",
@@ -1278,7 +1278,7 @@ dependencies = [
 
 [[package]]
 name = "torvon-report"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jsonschema",
  "serde_json",
@@ -1289,7 +1289,7 @@ dependencies = [
 
 [[package]]
 name = "torvon-rules"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "regex",
  "regex-syntax",
@@ -1299,7 +1299,7 @@ dependencies = [
 
 [[package]]
 name = "torvon-scan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -1316,7 +1316,7 @@ dependencies = [
 
 [[package]]
 name = "torvon-vfs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "globset",
  "ignore",
