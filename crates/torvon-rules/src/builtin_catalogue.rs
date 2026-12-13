@@ -22,6 +22,10 @@ const FILES: &[(&str, &str)] = &[
         include_str!("../rules/libraries-dotnet.toml"),
     ),
     (
+        "libraries-npm.toml",
+        include_str!("../rules/libraries-npm.toml"),
+    ),
+    (
         "csharp-config.toml",
         include_str!("../rules/csharp-config.toml"),
     ),

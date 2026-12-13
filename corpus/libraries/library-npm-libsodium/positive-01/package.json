@@ -1,0 +1,12 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "libsodium-wrappers": "^1.0.0",
+    "libsodium-wrappers-sumo": "^1.0.0",
+    "libsodium": "^1.0.0",
+    "libsodium-sumo": "^1.0.0",
+    "express": "^4.19.0"
+  }
+}

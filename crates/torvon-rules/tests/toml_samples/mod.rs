@@ -77,6 +77,38 @@ kind = "regex"
 expression = '''-----BEGIN[ A-Z]*PRIVATE KEY-----'''
 "#;
 
+/// A TypeScript query rule whose findings take track, status and primitive by algorithm name,
+/// in the id `key-sample-ts`.
+pub const VARIANT_RULE: &str = r#"[[rule]]
+id = "key-sample-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = 'rsa|rsa-pss|x25519'
+recommendation = "Plan the migration of this key."
+positive = ["ts/key-sample-ts/positive-01.ts"]
+negative = ["ts/key-sample-ts/negative-01.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''(call_expression arguments: (arguments (string) @algorithm)) @finding'''
+context_any = ["generateKeyPair"]
+
+[[rule.by_algorithm]]
+match = 'rsa-pss'
+track = "B"
+primitive = "signature"
+
+[[rule.by_algorithm]]
+match = 'x25519'
+track = "A"
+status = "collectable"
+primitive = "key-agree"
+"#;
+
 /// A file with the schema line followed by the given rules.
 pub fn file_of(rules: &[String]) -> String {
     let mut text = String::from("schema = 1\n\n");

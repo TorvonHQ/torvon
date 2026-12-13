@@ -5,9 +5,12 @@ mod toml_samples;
 
 use toml_samples::{
     assert_problem, changed, file_of, problems_of, valid_rule, EXTENDED_RULE, SECRET_RULE,
+    VARIANT_RULE,
 };
 use torvon_rules::load_rules;
-use torvon_rules::ProblemKind::{BadValue, Inconsistent, MissingField, UnknownField};
+use torvon_rules::ProblemKind::{
+    BadPattern, BadValue, Inconsistent, MissingField, OverLimit, UnknownField,
+};
 
 const EXTENDED: &str = "hardcoded-key-length-java";
 const SECRET: &str = "hardcoded-private-key-java";
@@ -328,4 +331,149 @@ fn a_rule_in_a_file_named_for_another_language_is_refused() {
     let problems = load_rules(&[("go.toml", text.as_bytes())])
         .expect_err("a Java rule in go.toml must be refused");
     assert_problem(&problems, BadValue, "sample-rule", Some("language"));
+}
+
+const VARIANT: &str = "key-sample-ts";
+const LAST_ENTRY: &str = "[[rule.by_algorithm]]
+match = 'x25519'
+track = \"A\"
+status = \"collectable\"
+primitive = \"key-agree\"
+";
+const CONTEXT: &str = "context_any = [\"generateKeyPair\"]";
+
+fn variant_with(from: &str, to: &str) -> String {
+    changed(VARIANT_RULE, from, to)
+}
+
+fn with_last_entry(entry: &str) -> String {
+    variant_with(LAST_ENTRY, entry)
+}
+
+fn refused_entry(entry: &str, kind: torvon_rules::ProblemKind, field: &str) {
+    assert_problem(
+        &problems_of(&with_last_entry(entry)),
+        kind,
+        VARIANT,
+        Some(field),
+    );
+}
+
+#[test]
+fn a_per_algorithm_entry_needs_known_keys_a_match_and_a_value() {
+    let unknown = format!("{LAST_ENTRY}weight = 2\n");
+    refused_entry(&unknown, UnknownField, "by_algorithm.weight");
+    let no_match = LAST_ENTRY.replace("match = 'x25519'\n", "");
+    refused_entry(&no_match, MissingField, "by_algorithm.match");
+    refused_entry(
+        "[[rule.by_algorithm]]\nmatch = 'x25519'\n",
+        MissingField,
+        "by_algorithm",
+    );
+}
+
+#[test]
+fn a_per_algorithm_match_must_compile_and_fit() {
+    let broken = LAST_ENTRY.replace("'x25519'", "'('");
+    refused_entry(&broken, BadPattern, "by_algorithm.match");
+    let long = LAST_ENTRY.replace("'x25519'", &format!("'{}'", "a".repeat(16_385)));
+    refused_entry(&long, OverLimit, "by_algorithm.match");
+}
+
+#[test]
+fn per_algorithm_entries_need_a_captured_algorithm() {
+    let fixed = variant_with("(string) @algorithm", "(string) @name").replacen(
+        "primitive = \"unknown\"\n",
+        "primitive = \"unknown\"\nalgorithm = \"RSA\"\n",
+        1,
+    );
+    assert_problem(
+        &problems_of(&fixed),
+        Inconsistent,
+        VARIANT,
+        Some("by_algorithm"),
+    );
+}
+
+#[test]
+fn a_per_algorithm_track_and_status_must_agree() {
+    let no_track = "[[rule.by_algorithm]]\nmatch = 'x25519'\nstatus = \"collectable\"\n";
+    refused_entry(no_track, Inconsistent, "by_algorithm");
+    let b_collectable = LAST_ENTRY.replace("track = \"A\"", "track = \"B\"");
+    refused_entry(&b_collectable, Inconsistent, "by_algorithm");
+}
+
+#[test]
+fn a_per_algorithm_track_or_status_must_suit_the_mark() {
+    let marked = |pqc: &str, entry: &str| {
+        let rule = VARIANT_RULE
+            .replace(
+                "pqc = \"vulnerable\"\nfamily = \"rsa\"\n",
+                &format!("pqc = \"{pqc}\"\n"),
+            )
+            .replace(LAST_ENTRY, entry);
+        file_of(&[rule])
+    };
+    let track_only = "[[rule.by_algorithm]]\nmatch = 'x25519'\ntrack = \"A\"\n";
+    let not_flagged = marked("not-flagged", track_only);
+    assert_problem(
+        &problems_of(&not_flagged),
+        Inconsistent,
+        VARIANT,
+        Some("by_algorithm"),
+    );
+    let post_quantum = marked("post-quantum", LAST_ENTRY);
+    assert_problem(
+        &problems_of(&post_quantum),
+        Inconsistent,
+        VARIANT,
+        Some("by_algorithm"),
+    );
+}
+
+#[test]
+fn a_per_algorithm_primitive_needs_an_algorithm_asset() {
+    let protocol = variant_with(
+        "asset = \"algorithm\"\nprimitive = \"unknown\"\n",
+        "asset = \"protocol\"\n",
+    );
+    assert_problem(
+        &problems_of(&protocol),
+        BadValue,
+        VARIANT,
+        Some("by_algorithm"),
+    );
+}
+
+#[test]
+fn a_rule_has_at_most_thirty_two_per_algorithm_entries() {
+    let many = "[[rule.by_algorithm]]\nmatch = 'x'\ntrack = \"B\"\n".repeat(32);
+    refused_entry(&format!("{LAST_ENTRY}{many}"), OverLimit, "by_algorithm");
+}
+
+#[test]
+fn imports_belong_to_typescript_and_javascript_rules() {
+    let java = extended_with(
+        "context_all = [\"java.security\"]",
+        "context_all = [\"java.security\"]\nimports = [\"node-forge\"]",
+    );
+    assert_problem(
+        &problems_of(&java),
+        Inconsistent,
+        EXTENDED,
+        Some("pattern.imports"),
+    );
+}
+
+#[test]
+fn imports_must_be_npm_package_names() {
+    for list in ["[]", "[\"not a name\"]", "[\"@scope\"]", "[\"a/b\"]", "[1]"] {
+        let text = variant_with(CONTEXT, &format!("{CONTEXT}\nimports = {list}"));
+        assert_problem(
+            &problems_of(&text),
+            BadValue,
+            VARIANT,
+            Some("pattern.imports"),
+        );
+    }
 }

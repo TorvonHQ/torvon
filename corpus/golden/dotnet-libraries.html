@@ -127,7 +127,7 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <a href="#section-1">Summary</a>
 <a href="#section-2">Coverage</a>
 <a href="#section-5">Libraries<span class="count">3</span></a>
-<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-204</span>
+<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-290</span>
 </nav>
 <main>
 <p class="notice"><span>No source file was analyzed.</span> Dependency manifests were read. Libraries from the built-in list that they declare, or that a lock file lists, are shown below. This is not an analysis of source code. Source files may have been skipped or excluded; see the skipped counters under Coverage.</p>
@@ -189,8 +189,8 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <tbody>
 <tr><td class="mono">java</td><td class="n">67</td><td class="n">0</td><td class="n">0</td></tr>
 <tr><td class="mono">csharp</td><td class="n">39</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="mono">ts</td><td class="n">38</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="mono">js</td><td class="n">38</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">ts</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">js</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
 </tbody>
 </table>
 </div>
@@ -225,20 +225,20 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li>Network traffic</li>
 <li>Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables</li>
 <li>Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python</li>
-<li>Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read</li>
+<li>Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read</li>
 <li>Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off</li>
 <li>Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve</li>
 <li>Cryptographic APIs and libraries that no built-in rule covers</li>
-<li>Post-quantum algorithms in languages other than Java</li>
+<li>Post-quantum algorithms in languages other than Java, TypeScript and JavaScript</li>
 <li>Committed key, keystore and certificate files</li>
 <li>TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files</li>
 <li>Libraries that are not in the built-in list</li>
 <li>Whether the code calls a declared library</li>
 <li>Dependency files of Go, Python and other languages</li>
-<li>package.json and the TypeScript and JavaScript lock files</li>
+<li>yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit</li>
 <li>Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names</li>
 <li>Computed or unusual declarations in Maven, Gradle and .NET project files</li>
-<li>Transitive dependencies, except those listed in packages.lock.json</li>
+<li>Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json</li>
 </ul>
 </div>
 </div>

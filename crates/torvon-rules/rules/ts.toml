@@ -91,7 +91,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''((RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["ts/jwt-asymmetric-algorithm-ts/positive-01.ts", "ts/jwt-asymmetric-algorithm-ts/positive-02.ts", "ts/jwt-asymmetric-algorithm-ts/positive-03.ts", "ts/jwt-asymmetric-algorithm-ts/positive-04.ts", "ts/jwt-asymmetric-algorithm-ts/positive-05.tsx", "ts/jwt-asymmetric-algorithm-ts/positive-06.ts"]
 negative = ["ts/jwt-asymmetric-algorithm-ts/negative-01.ts", "ts/jwt-asymmetric-algorithm-ts/negative-02.ts", "ts/jwt-asymmetric-algorithm-ts/negative-03.ts", "ts/jwt-asymmetric-algorithm-ts/negative-04.ts", "ts/jwt-asymmetric-algorithm-ts/negative-05.ts", "ts/jwt-asymmetric-algorithm-ts/negative-06.tsx"]
 
@@ -309,8 +309,8 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(rsa|rsa-pss|dsa|dh|ec|ed25519|ed448|x25519|x448)'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
-positive = ["ts/key-pair-generator-quantum-vulnerable-ts/positive-01.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-02.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-03.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-04.tsx"]
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["ts/key-pair-generator-quantum-vulnerable-ts/positive-01.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-02.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-03.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-04.tsx", "ts/key-pair-generator-quantum-vulnerable-ts/positive-05.ts", "ts/key-pair-generator-quantum-vulnerable-ts/positive-06.ts"]
 negative = ["ts/key-pair-generator-quantum-vulnerable-ts/negative-01.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-02.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-03.ts", "ts/key-pair-generator-quantum-vulnerable-ts/negative-04.tsx"]
 
 [rule.pattern]
@@ -323,6 +323,916 @@ expression = '''
 '''
 context_any = ["generateKeyPair"]
 
+[[rule.by_algorithm]]
+match = 'rsa-pss|dsa|ed25519|ed448'
+track = "B"
+primitive = "signature"
+
+[[rule.by_algorithm]]
+match = 'x25519|x448|dh'
+track = "A"
+status = "collectable"
+primitive = "key-agree"
+
+[[rule]]
+id = "key-pair-generator-post-quantum-ts"
+language = "ts"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(ml-kem-(512|768|1024)|ml-dsa-(44|65|87)|slh-dsa-(sha2|shake)-(128|192|256)[fs])'''
+track = "B"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/key-pair-generator-post-quantum-ts/positive-01.ts", "ts/key-pair-generator-post-quantum-ts/positive-02.ts", "ts/key-pair-generator-post-quantum-ts/positive-03.ts", "ts/key-pair-generator-post-quantum-ts/positive-04.tsx"]
+negative = ["ts/key-pair-generator-post-quantum-ts/negative-01.ts", "ts/key-pair-generator-post-quantum-ts/negative-02.ts", "ts/key-pair-generator-post-quantum-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#any-of? @method "generateKeyPair" "generateKeyPairSync")) @finding
+'''
+context_any = ["generateKeyPair"]
+
+[[rule.by_algorithm]]
+match = 'ml-kem-.*'
+track = "A"
+primitive = "kem"
+
+[[rule]]
+id = "kem-operation-ts"
+language = "ts"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm = "unspecified"
+recommendation = "A key encapsulation is in use. Whether it is post-quantum depends on the key it is given, which this rule does not resolve: an ml-kem key is post-quantum, an rsa, ec, x25519 or x448 key is not."
+positive = ["ts/kem-operation-ts/positive-01.ts", "ts/kem-operation-ts/positive-02.ts", "ts/kem-operation-ts/positive-03.tsx"]
+negative = ["ts/kem-operation-ts/negative-01.ts", "ts/kem-operation-ts/negative-02.ts", "ts/kem-operation-ts/negative-03.tsx", "ts/kem-operation-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression object: (identifier) @receiver @import_receiver property: (property_identifier) @method))
+  (call_expression
+    function: (identifier) @method @import_receiver)
+] @finding
+  (#eq? @receiver "crypto")
+  (#any-of? @method "encapsulate" "decapsulate"))
+'''
+context_any = ["encapsulate", "decapsulate"]
+imports = ["crypto"]
+
+[[rule]]
+id = "webcrypto-post-quantum-ts"
+language = "ts"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(ML-KEM-(512|768|1024)|ML-DSA-(44|65|87))'''
+track = "B"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/webcrypto-post-quantum-ts/positive-01.ts", "ts/webcrypto-post-quantum-ts/positive-02.ts", "ts/webcrypto-post-quantum-ts/positive-03.ts", "ts/webcrypto-post-quantum-ts/positive-04.tsx", "ts/webcrypto-post-quantum-ts/positive-05.ts"]
+negative = ["ts/webcrypto-post-quantum-ts/negative-01.ts", "ts/webcrypto-post-quantum-ts/negative-02.ts", "ts/webcrypto-post-quantum-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (object
+    (pair
+      key: [(property_identifier) (string)] @option
+      value: (_) @algorithm) @finding)
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @method)
+    arguments: (arguments . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @import_method)
+    arguments: (arguments . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @unwrap_method)
+    arguments: (arguments . (_) . (_) . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+]
+  (#any-of? @option "name" "\"name\"" "'name'")
+  (#eq? @subtle "subtle")
+  (#any-of? @method "generateKey" "sign" "verify" "encapsulateBits" "encapsulateKey" "decapsulateBits" "decapsulateKey")
+  (#eq? @import_method "importKey")
+  (#eq? @unwrap_method "unwrapKey"))
+'''
+context_any = ["subtle.", ".subtle"]
+
+[[rule.by_algorithm]]
+match = 'ML-KEM-.*'
+track = "A"
+primitive = "kem"
+
+[[rule]]
+id = "webcrypto-hybrid-ts"
+language = "ts"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm_match = '''(MLKEM768-P256|MLKEM768-X25519|MLKEM1024-P384)'''
+track = "A"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/webcrypto-hybrid-ts/positive-01.ts", "ts/webcrypto-hybrid-ts/positive-02.ts", "ts/webcrypto-hybrid-ts/positive-03.tsx", "ts/webcrypto-hybrid-ts/positive-04.ts"]
+negative = ["ts/webcrypto-hybrid-ts/negative-01.ts", "ts/webcrypto-hybrid-ts/negative-02.ts", "ts/webcrypto-hybrid-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (object
+    (pair
+      key: [(property_identifier) (string)] @option
+      value: (_) @algorithm) @finding)
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @method)
+    arguments: (arguments . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @import_method)
+    arguments: (arguments . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @unwrap_method)
+    arguments: (arguments . (_) . (_) . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+]
+  (#any-of? @option "name" "\"name\"" "'name'")
+  (#eq? @subtle "subtle")
+  (#any-of? @method "generateKey" "sign" "verify" "encapsulateBits" "encapsulateKey" "decapsulateBits" "decapsulateKey")
+  (#eq? @import_method "importKey")
+  (#eq? @unwrap_method "unwrapKey"))
+'''
+context_any = ["subtle.", ".subtle"]
+
+[[rule]]
+id = "noble-post-quantum-ts"
+language = "ts"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(ml_kem(512|768|1024)|ml_dsa(44|65|87)|slh_dsa_(sha2|shake)_(128|192|256)[fs])'''
+track = "B"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/noble-post-quantum-ts/positive-01.ts", "ts/noble-post-quantum-ts/positive-02.ts", "ts/noble-post-quantum-ts/positive-03.ts", "ts/noble-post-quantum-ts/positive-04.tsx"]
+negative = ["ts/noble-post-quantum-ts/negative-01.ts", "ts/noble-post-quantum-ts/negative-02.ts", "ts/noble-post-quantum-ts/negative-03.tsx", "ts/noble-post-quantum-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (identifier) @algorithm @import_receiver
+    property: (property_identifier) @method)
+  (#any-of? @method "keygen" "encapsulate" "decapsulate" "sign" "verify")) @finding
+'''
+context_any = ["@noble/post-quantum"]
+imports = ["@noble/post-quantum"]
+
+[[rule.by_algorithm]]
+match = 'ml_kem.*'
+track = "A"
+primitive = "kem"
+
+[[rule]]
+id = "noble-post-quantum-hybrid-ts"
+language = "ts"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm_match = '''(ml_kem768_x25519|ml_kem768_p256|ml_kem1024_p384|KitchenSink_ml_kem768_x25519|QSF_ml_kem768_p256|QSF_ml_kem1024_p384)'''
+track = "A"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/noble-post-quantum-hybrid-ts/positive-01.ts", "ts/noble-post-quantum-hybrid-ts/positive-02.ts", "ts/noble-post-quantum-hybrid-ts/positive-03.tsx"]
+negative = ["ts/noble-post-quantum-hybrid-ts/negative-01.ts", "ts/noble-post-quantum-hybrid-ts/negative-02.ts", "ts/noble-post-quantum-hybrid-ts/negative-03.tsx", "ts/noble-post-quantum-hybrid-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (identifier) @algorithm @import_receiver
+    property: (property_identifier) @method)
+  (#any-of? @method "keygen" "encapsulate" "decapsulate" "sign" "verify")) @finding
+'''
+context_any = ["@noble/post-quantum"]
+imports = ["@noble/post-quantum"]
+
+[[rule]]
+id = "forge-ed25519-ts"
+title = "Quantum-vulnerable Ed25519 use in node-forge"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "Ed25519"
+track = "B"
+recommendation = "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/forge-ed25519-ts/positive-01.ts", "ts/forge-ed25519-ts/positive-02.ts", "ts/forge-ed25519-ts/positive-03.tsx"]
+negative = ["ts/forge-ed25519-ts/negative-01.ts", "ts/forge-ed25519-ts/negative-02.ts", "ts/forge-ed25519-ts/negative-03.tsx", "ts/forge-ed25519-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (member_expression property: (property_identifier) @namespace)
+    property: (property_identifier) @method)
+  (#eq? @namespace "ed25519")
+  (#any-of? @method "generateKeyPair" "sign" "verify")) @finding
+'''
+context_any = ["forge"]
+imports = ["node-forge"]
+
+[[rule]]
+id = "forge-rsa-signature-ts"
+title = "Quantum-vulnerable RSA signature in node-forge"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "RSA"
+track = "B"
+recommendation = "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+positive = ["ts/forge-rsa-signature-ts/positive-01.ts", "ts/forge-rsa-signature-ts/positive-02.ts", "ts/forge-rsa-signature-ts/positive-03.tsx"]
+negative = ["ts/forge-rsa-signature-ts/negative-01.ts", "ts/forge-rsa-signature-ts/negative-02.ts", "ts/forge-rsa-signature-ts/negative-03.tsx", "ts/forge-rsa-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  (#any-of? @method "sign" "verify")
+  (#not-match? @holder "^(ed25519|subtle)$")) @finding
+'''
+context_any = ["forge"]
+imports = ["node-forge"]
+
+[[rule]]
+id = "forge-rsa-encryption-ts"
+title = "Quantum-vulnerable RSA encryption in node-forge"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+track = "A"
+status = "collectable"
+recommendation = "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+positive = ["ts/forge-rsa-encryption-ts/positive-01.ts", "ts/forge-rsa-encryption-ts/positive-02.ts", "ts/forge-rsa-encryption-ts/positive-03.tsx"]
+negative = ["ts/forge-rsa-encryption-ts/negative-01.ts", "ts/forge-rsa-encryption-ts/negative-02.ts", "ts/forge-rsa-encryption-ts/negative-03.tsx", "ts/forge-rsa-encryption-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  (#any-of? @method "encrypt" "decrypt")
+  (#not-match? @holder "^(aes|AES|des|DES|rc2|RC2|cipher|decipher|subtle)$")) @finding
+'''
+context_any = ["forge"]
+imports = ["node-forge"]
+
+[[rule]]
+id = "elliptic-key-ts"
+title = "Quantum-vulnerable elliptic key in elliptic"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''secp256k1|p192|p224|p256|p384|p521|curve25519|ed25519'''
+recommendation = "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["ts/elliptic-key-ts/positive-01.ts", "ts/elliptic-key-ts/positive-02.ts", "ts/elliptic-key-ts/positive-03.tsx"]
+negative = ["ts/elliptic-key-ts/negative-01.ts", "ts/elliptic-key-ts/negative-02.ts", "ts/elliptic-key-ts/negative-03.tsx", "ts/elliptic-key-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(new_expression
+  arguments: (arguments . [(string) (identifier)] @algorithm)) @finding
+'''
+context_any = ["elliptic"]
+imports = ["elliptic"]
+
+[[rule.by_algorithm]]
+match = 'ed25519'
+track = "B"
+primitive = "signature"
+
+[[rule]]
+id = "elliptic-signature-ts"
+title = "Quantum-vulnerable elliptic signature in elliptic"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "EC"
+track = "B"
+recommendation = "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/elliptic-signature-ts/positive-01.ts", "ts/elliptic-signature-ts/positive-02.ts", "ts/elliptic-signature-ts/positive-03.tsx"]
+negative = ["ts/elliptic-signature-ts/negative-01.ts", "ts/elliptic-signature-ts/negative-02.ts", "ts/elliptic-signature-ts/negative-03.tsx", "ts/elliptic-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @holder "subtle")) @finding
+'''
+context_any = ["elliptic"]
+imports = ["elliptic"]
+
+[[rule]]
+id = "elliptic-key-agreement-ts"
+title = "Quantum-vulnerable elliptic key agreement in elliptic"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "ECDH"
+track = "A"
+status = "collectable"
+recommendation = "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/elliptic-key-agreement-ts/positive-01.ts", "ts/elliptic-key-agreement-ts/positive-02.ts", "ts/elliptic-key-agreement-ts/positive-03.tsx"]
+negative = ["ts/elliptic-key-agreement-ts/negative-01.ts", "ts/elliptic-key-agreement-ts/negative-02.ts", "ts/elliptic-key-agreement-ts/negative-03.tsx", "ts/elliptic-key-agreement-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  arguments: (arguments . [(identifier) (member_expression) (call_expression)])
+  (#any-of? @method "derive")) @finding
+'''
+context_any = ["elliptic"]
+imports = ["elliptic"]
+
+[[rule]]
+id = "noble-curves-signature-ts"
+title = "Quantum-vulnerable elliptic signature in @noble/curves"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''secp256k1|secp256r1|secp384r1|secp521r1|p256|p384|p521|ed25519|ed25519ph|ed25519ctx|ed448|ed448ph|schnorr'''
+track = "B"
+recommendation = "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/noble-curves-signature-ts/positive-01.ts", "ts/noble-curves-signature-ts/positive-02.ts", "ts/noble-curves-signature-ts/positive-03.tsx"]
+negative = ["ts/noble-curves-signature-ts/negative-01.ts", "ts/noble-curves-signature-ts/negative-02.ts", "ts/noble-curves-signature-ts/negative-03.tsx", "ts/noble-curves-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (identifier) @algorithm @import_receiver
+    property: (property_identifier) @method)
+  (#any-of? @method "sign" "verify")) @finding
+'''
+context_any = ["@noble/curves"]
+imports = ["@noble/curves"]
+
+[[rule]]
+id = "noble-curves-key-agreement-ts"
+title = "Quantum-vulnerable elliptic key agreement in @noble/curves"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm_match = '''secp256k1|secp256r1|secp384r1|secp521r1|p256|p384|p521|ed25519|ed25519ph|ed25519ctx|ed448|ed448ph|schnorr|x25519|x448'''
+track = "A"
+status = "collectable"
+recommendation = "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/noble-curves-key-agreement-ts/positive-01.ts", "ts/noble-curves-key-agreement-ts/positive-02.ts", "ts/noble-curves-key-agreement-ts/positive-03.tsx"]
+negative = ["ts/noble-curves-key-agreement-ts/negative-01.ts", "ts/noble-curves-key-agreement-ts/negative-02.ts", "ts/noble-curves-key-agreement-ts/negative-03.tsx", "ts/noble-curves-key-agreement-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: (identifier) @algorithm @import_receiver
+    property: (property_identifier) @method)
+  (#any-of? @method "getSharedSecret")) @finding
+'''
+context_any = ["@noble/curves"]
+imports = ["@noble/curves"]
+
+[[rule]]
+id = "noble-curves-key-generation-ts"
+title = "Quantum-vulnerable elliptic key in @noble/curves"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''secp256k1|secp256r1|secp384r1|secp521r1|p256|p384|p521|ed25519|ed25519ph|ed25519ctx|ed448|ed448ph|schnorr|x25519|x448|bls12_381'''
+recommendation = "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["ts/noble-curves-key-generation-ts/positive-01.ts", "ts/noble-curves-key-generation-ts/positive-02.ts", "ts/noble-curves-key-generation-ts/positive-03.tsx"]
+negative = ["ts/noble-curves-key-generation-ts/negative-01.ts", "ts/noble-curves-key-generation-ts/negative-02.ts", "ts/noble-curves-key-generation-ts/negative-03.tsx", "ts/noble-curves-key-generation-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression
+      object: (identifier) @algorithm @import_receiver
+      property: (property_identifier) @method))
+  (call_expression
+    function: (member_expression
+      object: (member_expression
+        object: (identifier) @algorithm @import_receiver
+        property: (property_identifier) @utils)
+      property: (property_identifier) @generator))
+] @finding
+  (#eq? @method "keygen")
+  (#eq? @utils "utils")
+  (#any-of? @generator "randomSecretKey" "randomPrivateKey"))
+'''
+context_any = ["@noble/curves"]
+imports = ["@noble/curves"]
+
+[[rule.by_algorithm]]
+match = 'ed.*'
+track = "B"
+primitive = "signature"
+
+[[rule.by_algorithm]]
+match = 'x.*'
+track = "A"
+status = "collectable"
+primitive = "key-agree"
+
+[[rule]]
+id = "nacl-signature-ts"
+title = "Quantum-vulnerable Ed25519 signature in tweetnacl"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "Ed25519"
+track = "B"
+recommendation = "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/nacl-signature-ts/positive-01.ts", "ts/nacl-signature-ts/positive-02.ts", "ts/nacl-signature-ts/positive-03.tsx"]
+negative = ["ts/nacl-signature-ts/negative-01.ts", "ts/nacl-signature-ts/negative-02.ts", "ts/nacl-signature-ts/negative-03.tsx", "ts/nacl-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @group)
+    (member_expression object: (member_expression object: (identifier) @import_receiver property: (property_identifier) @group))
+    (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver property: (property_identifier) @group)))
+  ]
+  (#any-of? @group "sign")
+  (#not-eq? @import_receiver "subtle")) @finding
+'''
+context_any = ["tweetnacl"]
+imports = ["tweetnacl", "tweetnacl-ts"]
+
+[[rule]]
+id = "nacl-key-agreement-ts"
+title = "Quantum-vulnerable X25519 key agreement in tweetnacl"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "X25519"
+track = "A"
+status = "collectable"
+recommendation = "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/nacl-key-agreement-ts/positive-01.ts", "ts/nacl-key-agreement-ts/positive-02.ts", "ts/nacl-key-agreement-ts/positive-03.tsx"]
+negative = ["ts/nacl-key-agreement-ts/negative-01.ts", "ts/nacl-key-agreement-ts/negative-02.ts", "ts/nacl-key-agreement-ts/negative-03.tsx", "ts/nacl-key-agreement-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @group)
+    (member_expression object: (member_expression object: (identifier) @import_receiver property: (property_identifier) @group))
+    (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver property: (property_identifier) @group)))
+  ]
+  (#any-of? @group "box" "scalarMult")
+  (#not-eq? @import_receiver "subtle")) @finding
+'''
+context_any = ["tweetnacl"]
+imports = ["tweetnacl", "tweetnacl-ts"]
+
+[[rule]]
+id = "sodium-signature-ts"
+title = "Quantum-vulnerable Ed25519 signature in libsodium"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "Ed25519"
+track = "B"
+recommendation = "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/sodium-signature-ts/positive-01.ts", "ts/sodium-signature-ts/positive-02.ts", "ts/sodium-signature-ts/positive-03.tsx"]
+negative = ["ts/sodium-signature-ts/negative-01.ts", "ts/sodium-signature-ts/negative-02.ts", "ts/sodium-signature-ts/negative-03.tsx", "ts/sodium-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @method)
+    (identifier) @method
+  ]
+  (#match? @method "^crypto_sign")) @finding
+'''
+context_any = ["crypto_sign"]
+imports = ["libsodium-wrappers", "libsodium-wrappers-sumo"]
+
+[[rule]]
+id = "sodium-key-agreement-ts"
+title = "Quantum-vulnerable X25519 key agreement in libsodium"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "X25519"
+track = "A"
+status = "collectable"
+recommendation = "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/sodium-key-agreement-ts/positive-01.ts", "ts/sodium-key-agreement-ts/positive-02.ts", "ts/sodium-key-agreement-ts/positive-03.tsx"]
+negative = ["ts/sodium-key-agreement-ts/negative-01.ts", "ts/sodium-key-agreement-ts/negative-02.ts", "ts/sodium-key-agreement-ts/negative-03.tsx", "ts/sodium-key-agreement-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @method)
+    (identifier) @method
+  ]
+  (#match? @method "^(crypto_box(_.*)?|crypto_scalarmult|crypto_scalarmult_base|crypto_kx_.*)$")) @finding
+'''
+context_any = ["crypto_box", "crypto_scalarmult", "crypto_kx"]
+imports = ["libsodium-wrappers", "libsodium-wrappers-sumo"]
+
+[[rule]]
+id = "sodium-kem-hybrid-ts"
+language = "ts"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm = "X-Wing"
+track = "A"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/sodium-kem-hybrid-ts/positive-01.ts", "ts/sodium-kem-hybrid-ts/positive-02.ts", "ts/sodium-kem-hybrid-ts/positive-03.tsx"]
+negative = ["ts/sodium-kem-hybrid-ts/negative-01.ts", "ts/sodium-kem-hybrid-ts/negative-02.ts", "ts/sodium-kem-hybrid-ts/negative-03.tsx", "ts/sodium-kem-hybrid-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @method)
+    (identifier) @method
+  ]
+  (#any-of? @method "crypto_kem_keypair" "crypto_kem_seed_keypair" "crypto_kem_enc" "crypto_kem_dec")) @finding
+'''
+context_any = ["crypto_kem"]
+imports = ["libsodium-wrappers", "libsodium-wrappers-sumo"]
+
+[[rule]]
+id = "sodium-kem-post-quantum-ts"
+language = "ts"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm = "ML-KEM-768"
+track = "A"
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["ts/sodium-kem-post-quantum-ts/positive-01.ts", "ts/sodium-kem-post-quantum-ts/positive-02.ts", "ts/sodium-kem-post-quantum-ts/positive-03.tsx"]
+negative = ["ts/sodium-kem-post-quantum-ts/negative-01.ts", "ts/sodium-kem-post-quantum-ts/negative-02.ts", "ts/sodium-kem-post-quantum-ts/negative-03.tsx", "ts/sodium-kem-post-quantum-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [
+    (member_expression object: (identifier) @import_receiver property: (property_identifier) @method)
+    (identifier) @method
+  ]
+  (#match? @method "^crypto_kem_mlkem768_")) @finding
+'''
+context_any = ["crypto_kem_mlkem768"]
+imports = ["libsodium-wrappers", "libsodium-wrappers-sumo"]
+
+[[rule]]
+id = "node-rsa-key-ts"
+title = "Quantum-vulnerable RSA key in node-rsa"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "RSA"
+recommendation = "An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+positive = ["ts/node-rsa-key-ts/positive-01.ts", "ts/node-rsa-key-ts/positive-02.ts", "ts/node-rsa-key-ts/positive-03.tsx"]
+negative = ["ts/node-rsa-key-ts/negative-01.ts", "ts/node-rsa-key-ts/negative-02.ts", "ts/node-rsa-key-ts/negative-03.tsx", "ts/node-rsa-key-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(new_expression
+  constructor: (identifier) @class @import_receiver
+  (#match? @class "^(Node)?(RSA|Rsa|rsa)$")) @finding
+'''
+context_any = ["node-rsa"]
+imports = ["node-rsa"]
+
+[[rule]]
+id = "node-rsa-signature-ts"
+title = "Quantum-vulnerable RSA signature in node-rsa"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "RSA"
+track = "B"
+recommendation = "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+positive = ["ts/node-rsa-signature-ts/positive-01.ts", "ts/node-rsa-signature-ts/positive-02.ts", "ts/node-rsa-signature-ts/positive-03.tsx"]
+negative = ["ts/node-rsa-signature-ts/negative-01.ts", "ts/node-rsa-signature-ts/negative-02.ts", "ts/node-rsa-signature-ts/negative-03.tsx", "ts/node-rsa-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  (#any-of? @method "sign" "verify")
+  (#not-eq? @holder "subtle")) @finding
+'''
+context_any = ["node-rsa"]
+imports = ["node-rsa"]
+
+[[rule]]
+id = "node-rsa-encryption-ts"
+title = "Quantum-vulnerable RSA encryption in node-rsa"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+track = "A"
+status = "collectable"
+recommendation = "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+positive = ["ts/node-rsa-encryption-ts/positive-01.ts", "ts/node-rsa-encryption-ts/positive-02.ts", "ts/node-rsa-encryption-ts/positive-03.tsx"]
+negative = ["ts/node-rsa-encryption-ts/negative-01.ts", "ts/node-rsa-encryption-ts/negative-02.ts", "ts/node-rsa-encryption-ts/negative-03.tsx", "ts/node-rsa-encryption-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression
+    object: [
+      (identifier) @import_receiver @holder
+      (member_expression object: (identifier) @import_receiver property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (identifier) @import_receiver) property: (property_identifier) @holder)
+      (member_expression object: (member_expression object: (member_expression object: (identifier) @import_receiver)) property: (property_identifier) @holder)
+    ]
+    property: (property_identifier) @method)
+  (#any-of? @method "encrypt" "decrypt")
+  (#not-match? @holder "^(aes|AES|des|DES|rc2|RC2|cipher|decipher|subtle)$")) @finding
+'''
+context_any = ["node-rsa"]
+imports = ["node-rsa"]
+
+[[rule]]
+id = "jsrsasign-key-ts"
+title = "Quantum-vulnerable key pair in jsrsasign"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA', elliptic-curve = 'EC' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''RSA|EC'''
+recommendation = "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+positive = ["ts/jsrsasign-key-ts/positive-01.ts", "ts/jsrsasign-key-ts/positive-02.ts", "ts/jsrsasign-key-ts/positive-03.tsx"]
+negative = ["ts/jsrsasign-key-ts/negative-01.ts", "ts/jsrsasign-key-ts/negative-02.ts", "ts/jsrsasign-key-ts/negative-03.tsx", "ts/jsrsasign-key-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: (member_expression property: (property_identifier) @method)
+  arguments: (arguments . [(string) (identifier)] @algorithm)
+  (#eq? @method "generateKeypair")) @finding
+'''
+context_any = ["jsrsasign"]
+imports = ["jsrsasign"]
+
+[[rule]]
+id = "jsrsasign-signature-ts"
+title = "Quantum-vulnerable signature in jsrsasign"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = '.*with(RSA|RSAandMGF1)', elliptic-curve = '.*withECDSA', dsa = '.*withDSA' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''(MD5|SHA1?|SHA224|SHA256|SHA384|SHA512|RIPEMD160)with(RSA|ECDSA|RSAandMGF1|DSA)'''
+track = "B"
+recommendation = "A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature."
+positive = ["ts/jsrsasign-signature-ts/positive-01.ts", "ts/jsrsasign-signature-ts/positive-02.ts", "ts/jsrsasign-signature-ts/positive-03.tsx"]
+negative = ["ts/jsrsasign-signature-ts/negative-01.ts", "ts/jsrsasign-signature-ts/negative-02.ts", "ts/jsrsasign-signature-ts/negative-03.tsx", "ts/jsrsasign-signature-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(new_expression
+  constructor: [(identifier) @class (member_expression property: (property_identifier) @class)]
+  arguments: (arguments . (object (pair key: [(property_identifier) (string)] @option value: (_) @algorithm)))
+  (#eq? @class "Signature")
+  (#any-of? @option "alg" "\"alg\"" "'alg'")) @finding
+'''
+context_any = ["jsrsasign"]
+imports = ["jsrsasign"]
+
+[[rule]]
+id = "openpgp-key-ts"
+title = "Quantum-vulnerable OpenPGP key"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'rsa', elliptic-curve = 'ecc|curve25519|curve448' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''rsa|ecc|curve25519|curve448'''
+recommendation = "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+positive = ["ts/openpgp-key-ts/positive-01.ts", "ts/openpgp-key-ts/positive-02.ts", "ts/openpgp-key-ts/positive-03.tsx"]
+negative = ["ts/openpgp-key-ts/negative-01.ts", "ts/openpgp-key-ts/negative-02.ts", "ts/openpgp-key-ts/negative-03.tsx", "ts/openpgp-key-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (object (pair key: [(property_identifier) (string)] @option value: (_) @algorithm)))
+  (#eq? @method "generateKey")
+  (#any-of? @option "type" "\"type\"" "'type'")) @finding
+'''
+context_any = ["openpgp"]
+imports = ["openpgp"]
+
+[[rule]]
+id = "ssh2-key-ts"
+title = "Quantum-vulnerable ECDSA key in ssh2"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''ecdsa'''
+recommendation = "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+positive = ["ts/ssh2-key-ts/positive-01.ts", "ts/ssh2-key-ts/positive-02.ts", "ts/ssh2-key-ts/positive-03.tsx"]
+negative = ["ts/ssh2-key-ts/negative-01.ts", "ts/ssh2-key-ts/negative-02.ts", "ts/ssh2-key-ts/negative-03.tsx", "ts/ssh2-key-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . [(string) (identifier)] @algorithm)
+  (#any-of? @method "generateKeyPair" "generateKeyPairSync")) @finding
+'''
+context_any = ["ssh2"]
+imports = ["ssh2"]
+
+[[rule]]
+id = "selfsigned-certificate-ts"
+title = "Quantum-vulnerable self-signed certificate"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'rsa', elliptic-curve = 'ec' }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "RSA"
+algorithm_match = '''rsa|ec'''
+track = "B"
+recommendation = "A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature."
+positive = ["ts/selfsigned-certificate-ts/positive-01.ts", "ts/selfsigned-certificate-ts/positive-02.ts", "ts/selfsigned-certificate-ts/positive-03.tsx"]
+negative = ["ts/selfsigned-certificate-ts/negative-01.ts", "ts/selfsigned-certificate-ts/negative-02.ts", "ts/selfsigned-certificate-ts/negative-03.tsx", "ts/selfsigned-certificate-ts/negative-04.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (call_expression
+    function: (member_expression
+      object: (identifier) @import_receiver
+      property: (property_identifier) @method)
+    arguments: (arguments (object (pair key: [(property_identifier) (string)] @option value: (_) @algorithm))))
+  (call_expression
+    function: (member_expression
+      object: (identifier) @import_receiver
+      property: (property_identifier) @method)
+    arguments: (arguments) @arguments)
+] @finding
+  (#eq? @method "generate")
+  (#match? @import_receiver "(?i)selfsigned|cert|pem")
+  (#any-of? @option "keyType" "\"keyType\"" "'keyType'"))
+'''
+context_any = ["selfsigned"]
+imports = ["selfsigned"]
+
 [[rule]]
 id = "elliptic-curve-ts"
 title = "Quantum-vulnerable elliptic curve"
@@ -334,23 +1244,44 @@ asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''((secp|sect)\d+[rk][12]|prime\d+v[123]|brainpoolP\d+[rt]1|[PKB]-\d+|X25519|X448|Ed25519|Ed448|curve25519|curve448|FRP256v1|SM2P256V1)'''
 recommendation = "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
-positive = ["ts/elliptic-curve-ts/positive-01.ts", "ts/elliptic-curve-ts/positive-02.ts", "ts/elliptic-curve-ts/positive-03.ts", "ts/elliptic-curve-ts/positive-04.tsx"]
-negative = ["ts/elliptic-curve-ts/negative-01.ts", "ts/elliptic-curve-ts/negative-02.ts", "ts/elliptic-curve-ts/negative-03.ts", "ts/elliptic-curve-ts/negative-04.tsx"]
+positive = ["ts/elliptic-curve-ts/positive-01.ts", "ts/elliptic-curve-ts/positive-02.ts", "ts/elliptic-curve-ts/positive-03.tsx"]
+negative = ["ts/elliptic-curve-ts/negative-01.ts", "ts/elliptic-curve-ts/negative-02.ts", "ts/elliptic-curve-ts/negative-03.tsx"]
 
 [rule.pattern]
 kind = "query"
 expression = '''
-([
-  (call_expression
-    function: [(member_expression property: (property_identifier) @name) (identifier) @name]
-    arguments: (arguments . (_) @algorithm))
-  (pair
-    key: [(property_identifier) (string)] @name
-    value: (_) @algorithm)
-] @finding
-  (#any-of? @name "createECDH" "namedCurve" "\"namedCurve\"" "'namedCurve'"))
+(pair
+  key: [(property_identifier) (string)] @name
+  value: (_) @algorithm
+  (#any-of? @name "namedCurve" "\"namedCurve\"" "'namedCurve'")) @finding
 '''
-context_any = ["createECDH", "namedCurve"]
+context_any = ["namedCurve"]
+
+[[rule]]
+id = "ecdh-key-agreement-ts"
+title = "Quantum-vulnerable ECDH key agreement"
+language = "ts"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+track = "A"
+status = "collectable"
+algorithm_match = '''((secp|sect)\d+[rk][12]|prime\d+v[123]|brainpoolP\d+[rt]1|[PKB]-\d+|FRP256v1|SM2P256V1)'''
+recommendation = "An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+positive = ["ts/ecdh-key-agreement-ts/positive-01.ts", "ts/ecdh-key-agreement-ts/positive-02.ts", "ts/ecdh-key-agreement-ts/positive-03.tsx"]
+negative = ["ts/ecdh-key-agreement-ts/negative-01.ts", "ts/ecdh-key-agreement-ts/negative-02.ts", "ts/ecdh-key-agreement-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  arguments: (arguments . (_) @algorithm)
+  (#eq? @method "createECDH")) @finding
+'''
+context_any = ["createECDH"]
 
 [[rule]]
 id = "dh-key-size-ts"
@@ -390,7 +1321,7 @@ primitive = "key-agree"
 algorithm = "DH"
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["ts/key-agreement-ts/positive-01.ts", "ts/key-agreement-ts/positive-02.ts", "ts/key-agreement-ts/positive-03.ts", "ts/key-agreement-ts/positive-04.tsx"]
 negative = ["ts/key-agreement-ts/negative-01.ts", "ts/key-agreement-ts/negative-02.ts", "ts/key-agreement-ts/negative-03.ts", "ts/key-agreement-ts/negative-04.tsx"]
 
@@ -506,7 +1437,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''((RSA-)?(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))(WithRSAEncryption)?|ecdsa-with-SHA(224|256|384|512)|Ed25519|Ed448|RSASSA-PSS|ECDSA|DSA|RSA)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["ts/signature-quantum-vulnerable-ts/positive-01.ts", "ts/signature-quantum-vulnerable-ts/positive-02.ts", "ts/signature-quantum-vulnerable-ts/positive-03.ts", "ts/signature-quantum-vulnerable-ts/positive-04.tsx"]
 negative = ["ts/signature-quantum-vulnerable-ts/negative-01.ts", "ts/signature-quantum-vulnerable-ts/negative-02.ts", "ts/signature-quantum-vulnerable-ts/negative-03.ts", "ts/signature-quantum-vulnerable-ts/negative-04.tsx"]
 
@@ -538,7 +1469,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '((RSA-)(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))(WithRSAEncryption)?|(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512))WithRSAEncryption|ecdsa-with-SHA(224|256|384|512)|Ed25519|Ed448|RSASSA-PSS|ECDSA|DSA|RSA)'
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["ts/signature-key-type-quantum-vulnerable-ts/positive-01.ts", "ts/signature-key-type-quantum-vulnerable-ts/positive-02.ts", "ts/signature-key-type-quantum-vulnerable-ts/positive-03.tsx"]
 negative = ["ts/signature-key-type-quantum-vulnerable-ts/negative-01.ts", "ts/signature-key-type-quantum-vulnerable-ts/negative-02.ts", "ts/signature-key-type-quantum-vulnerable-ts/negative-03.tsx"]
 
@@ -554,7 +1485,8 @@ expression = '''
     arguments: (arguments . (_) @algorithm))
 ] @finding
   (#any-of? @method "sign" "verify")
-  (#not-eq? @_receiver "crypto"))
+  (#not-eq? @_receiver "crypto")
+  (#not-match? @_receiver "(^|\\.)subtle$"))
 '''
 context_any = ["createSign", "createVerify", "crypto"]
 
@@ -598,18 +1530,43 @@ asset = "algorithm"
 primitive = "pke"
 algorithm = "RSA"
 track = "A"
+status = "collectable"
 recommendation = "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme."
-positive = ["ts/cipher-rsa-ts/positive-01.ts", "ts/cipher-rsa-ts/positive-02.ts", "ts/cipher-rsa-ts/positive-03.ts", "ts/cipher-rsa-ts/positive-04.tsx"]
-negative = ["ts/cipher-rsa-ts/negative-01.ts", "ts/cipher-rsa-ts/negative-02.ts", "ts/cipher-rsa-ts/negative-03.ts", "ts/cipher-rsa-ts/negative-04.tsx"]
+positive = ["ts/cipher-rsa-ts/positive-01.ts", "ts/cipher-rsa-ts/positive-02.ts", "ts/cipher-rsa-ts/positive-03.tsx"]
+negative = ["ts/cipher-rsa-ts/negative-01.ts", "ts/cipher-rsa-ts/negative-02.ts", "ts/cipher-rsa-ts/negative-03.ts", "ts/cipher-rsa-ts/negative-04.tsx", "ts/cipher-rsa-ts/negative-05.ts"]
 
 [rule.pattern]
 kind = "query"
 expression = '''
 (call_expression
   function: [(member_expression property: (property_identifier) @method) (identifier) @method]
-  (#any-of? @method "publicEncrypt" "privateDecrypt" "privateEncrypt" "publicDecrypt")) @finding
+  (#any-of? @method "publicEncrypt" "privateDecrypt")) @finding
 '''
-context_any = ["publicEncrypt", "privateDecrypt", "privateEncrypt", "publicDecrypt"]
+context_any = ["publicEncrypt", "privateDecrypt"]
+
+[[rule]]
+id = "rsa-private-key-operation-ts"
+title = "Quantum-vulnerable RSA private-key operation"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "pke"
+algorithm = "RSA"
+track = "A"
+recommendation = "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme."
+positive = ["ts/rsa-private-key-operation-ts/positive-01.ts", "ts/rsa-private-key-operation-ts/positive-02.ts", "ts/rsa-private-key-operation-ts/positive-03.tsx"]
+negative = ["ts/rsa-private-key-operation-ts/negative-01.ts", "ts/rsa-private-key-operation-ts/negative-02.ts", "ts/rsa-private-key-operation-ts/negative-03.tsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(call_expression
+  function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+  (#any-of? @method "privateEncrypt" "publicDecrypt")) @finding
+'''
+context_any = ["privateEncrypt", "publicDecrypt"]
 
 [[rule]]
 id = "cipher-legacy-ts"
@@ -642,7 +1599,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''(aes|aes128|aes192|aes256|chacha20|chacha20-poly1305|camellia|aria|sm4|seed)(-[a-z0-9]+)*'''
-recommendation = "A current cipher is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/cipher-recognized-ts/positive-01.ts", "ts/cipher-recognized-ts/positive-02.ts", "ts/cipher-recognized-ts/positive-03.ts", "ts/cipher-recognized-ts/positive-04.tsx"]
 negative = ["ts/cipher-recognized-ts/negative-01.ts", "ts/cipher-recognized-ts/negative-02.ts", "ts/cipher-recognized-ts/negative-03.ts", "ts/cipher-recognized-ts/negative-04.tsx"]
 
@@ -664,7 +1621,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "hash"
 algorithm_match = '''(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512)|SHAKE(128|256)|BLAKE2B512|BLAKE2S256|SM3)'''
-recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current hash is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/digest-recognized-ts/positive-01.ts", "ts/digest-recognized-ts/positive-02.ts", "ts/digest-recognized-ts/positive-03.ts", "ts/digest-recognized-ts/positive-04.tsx"]
 negative = ["ts/digest-recognized-ts/negative-01.ts", "ts/digest-recognized-ts/negative-02.ts", "ts/digest-recognized-ts/negative-03.ts", "ts/digest-recognized-ts/negative-04.tsx"]
 
@@ -732,7 +1689,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "mac"
 algorithm_match = '''(SHA-?(224|256|384|512)|SHA512-(224|256)|SHA3-(224|256|384|512)|BLAKE2B512|BLAKE2S256|SM3)'''
-recommendation = "A current MAC is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current MAC is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/mac-recognized-ts/positive-01.ts", "ts/mac-recognized-ts/positive-02.ts", "ts/mac-recognized-ts/positive-03.ts", "ts/mac-recognized-ts/positive-04.tsx"]
 negative = ["ts/mac-recognized-ts/negative-01.ts", "ts/mac-recognized-ts/negative-02.ts", "ts/mac-recognized-ts/negative-03.ts", "ts/mac-recognized-ts/negative-04.tsx"]
 
@@ -751,29 +1708,84 @@ id = "webcrypto-key-quantum-vulnerable-ts"
 title = "Quantum-vulnerable Web Crypto algorithm"
 language = "ts"
 pqc = "vulnerable"
-family = { rsa = 'RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP', elliptic-curve = 'ECDSA|ECDH|Ed25519|X25519' }
+family = { rsa = 'RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP', elliptic-curve = 'ECDSA|ECDH|Ed25519|Ed448|X25519|X448' }
 severity = "high"
 asset = "algorithm"
 primitive = "unknown"
-algorithm_match = '''(RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|X25519)'''
-recommendation = "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
-positive = ["ts/webcrypto-key-quantum-vulnerable-ts/positive-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-04.tsx"]
-negative = ["ts/webcrypto-key-quantum-vulnerable-ts/negative-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-04.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-05.tsx"]
+algorithm_match = '''(RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|Ed448|X25519|X448)'''
+recommendation = "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+positive = ["ts/webcrypto-key-quantum-vulnerable-ts/positive-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-04.tsx", "ts/webcrypto-key-quantum-vulnerable-ts/positive-05.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-06.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-07.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-08.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-09.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-10.ts", "ts/webcrypto-key-quantum-vulnerable-ts/positive-11.tsx", "ts/webcrypto-key-quantum-vulnerable-ts/positive-12.ts"]
+negative = ["ts/webcrypto-key-quantum-vulnerable-ts/negative-01.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-02.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-03.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-04.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-05.tsx", "ts/webcrypto-key-quantum-vulnerable-ts/negative-06.ts", "ts/webcrypto-key-quantum-vulnerable-ts/negative-07.tsx"]
 
 [rule.pattern]
 kind = "query"
 expression = '''
-(object
-  (pair
-    key: [(property_identifier) (string)] @option
-    value: (_) @algorithm) @finding
-  (pair
-    key: [(property_identifier) (string)] @size_option
-    value: [(number) (identifier) (parenthesized_expression)] @key_size_maybe)?
+([
+  (object
+    (pair
+      key: [(property_identifier) (string)] @option
+      value: (_) @algorithm) @finding
+    (pair
+      key: [(property_identifier) (string)] @size_option
+      value: [(number) (identifier) (parenthesized_expression)] @key_size_maybe))
+  (object
+    (pair
+      key: [(property_identifier) (string)] @size_option
+      value: [(number) (identifier) (parenthesized_expression)] @key_size_maybe)
+    (pair
+      key: [(property_identifier) (string)] @option
+      value: (_) @algorithm) @finding)
+  (object
+    (pair
+      key: [(property_identifier) (string)] @option
+      value: (_) @algorithm) @finding) @object
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @method)
+    arguments: (arguments . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @import_method)
+    arguments: (arguments . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @wrap_method)
+    arguments: (arguments . (_) . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+  (call_expression
+    function: (member_expression
+      object: [(member_expression property: (property_identifier) @subtle) (identifier) @subtle]
+      property: (property_identifier) @unwrap_method)
+    arguments: (arguments . (_) . (_) . (_) . (_) . [(string) (identifier)] @algorithm @finding))
+]
   (#any-of? @option "name" "\"name\"" "'name'")
-  (#any-of? @size_option "modulusLength" "\"modulusLength\"" "'modulusLength'"))
+  (#any-of? @size_option "modulusLength" "\"modulusLength\"" "'modulusLength'")
+  (#eq? @subtle "subtle")
+  (#any-of? @method "generateKey" "sign" "verify" "encrypt" "decrypt" "deriveBits" "deriveKey")
+  (#eq? @import_method "importKey")
+  (#any-of? @wrap_method "wrapKey" "unwrapKey")
+  (#eq? @unwrap_method "unwrapKey"))
 '''
-context_any = ["subtle"]
+context_any = ["subtle.", ".subtle"]
+
+[[rule.by_algorithm]]
+match = 'RSA-OAEP'
+track = "A"
+status = "collectable"
+primitive = "pke"
+
+[[rule.by_algorithm]]
+match = 'ECDH|X25519|X448'
+track = "A"
+status = "collectable"
+primitive = "key-agree"
+
+[[rule.by_algorithm]]
+match = 'RSASSA-PKCS1-v1_5|RSA-PSS|ECDSA|Ed25519|Ed448'
+track = "B"
+primitive = "signature"
 
 [[rule]]
 id = "webcrypto-digest-weak-ts"
@@ -811,7 +1823,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(AES-(GCM|CBC|CTR|KW)|HMAC|PBKDF2|HKDF|SHA-(256|384|512))'''
-recommendation = "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/webcrypto-recognized-ts/positive-01.ts", "ts/webcrypto-recognized-ts/positive-02.ts", "ts/webcrypto-recognized-ts/positive-03.ts", "ts/webcrypto-recognized-ts/positive-04.tsx"]
 negative = ["ts/webcrypto-recognized-ts/negative-01.ts", "ts/webcrypto-recognized-ts/negative-02.ts", "ts/webcrypto-recognized-ts/negative-03.ts", "ts/webcrypto-recognized-ts/negative-04.ts", "ts/webcrypto-recognized-ts/negative-05.tsx"]
 
@@ -864,7 +1876,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''((RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["ts/jose-asymmetric-algorithm-ts/positive-01.ts", "ts/jose-asymmetric-algorithm-ts/positive-02.ts", "ts/jose-asymmetric-algorithm-ts/positive-03.ts", "ts/jose-asymmetric-algorithm-ts/positive-04.tsx"]
 negative = ["ts/jose-asymmetric-algorithm-ts/negative-01.ts", "ts/jose-asymmetric-algorithm-ts/negative-02.ts", "ts/jose-asymmetric-algorithm-ts/negative-03.ts", "ts/jose-asymmetric-algorithm-ts/negative-04.tsx"]
 
@@ -879,6 +1891,51 @@ expression = '''
 context_any = ["jose"]
 
 [[rule]]
+id = "jwe-key-management-ts"
+title = "Quantum-vulnerable token key management algorithm"
+language = "ts"
+pqc = "vulnerable"
+family = { rsa = 'RSA1_5|RSA-OAEP.*', elliptic-curve = 'ECDH-ES.*' }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm_match = '''(RSA1_5|RSA-OAEP(-256|-384|-512)?|ECDH-ES(\+A(128|192|256)KW)?)'''
+track = "A"
+status = "collectable"
+recommendation = "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+positive = ["ts/jwe-key-management-ts/positive-01.ts", "ts/jwe-key-management-ts/positive-02.ts", "ts/jwe-key-management-ts/positive-03.ts", "ts/jwe-key-management-ts/positive-04.ts", "ts/jwe-key-management-ts/positive-05.ts", "ts/jwe-key-management-ts/positive-06.ts", "ts/jwe-key-management-ts/positive-07.tsx", "ts/jwe-key-management-ts/positive-08.ts"]
+negative = ["ts/jwe-key-management-ts/negative-01.ts", "ts/jwe-key-management-ts/negative-02.ts", "ts/jwe-key-management-ts/negative-03.ts", "ts/jwe-key-management-ts/negative-04.tsx", "ts/jwe-key-management-ts/negative-05.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+([
+  (pair
+    key: [(property_identifier) (string)] @option
+    value: [(string) @algorithm (identifier) @algorithm (binary_expression) @algorithm (parenthesized_expression) @algorithm
+            (array [(string) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)])
+  (call_expression
+    function: [(member_expression property: (property_identifier) @import_method) (identifier) @import_method]
+    arguments: (arguments . (_) . [(string) (identifier)] @algorithm))
+  (call_expression
+    function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+    arguments: (arguments . [(string) (identifier)] @algorithm))
+] @finding
+  (#any-of? @option "alg" "keyManagementAlgorithms" "\"alg\"" "'alg'" "\"keyManagementAlgorithms\"" "'keyManagementAlgorithms'")
+  (#any-of? @import_method "importSPKI" "importPKCS8" "importX509" "importJWK")
+  (#eq? @method "generateKeyPair"))
+'''
+context_any = ["jose", "jwt", "jwe", "JWE"]
+
+[[rule.by_algorithm]]
+match = 'RSA.*'
+primitive = "pke"
+
+[[rule.by_algorithm]]
+match = 'ECDH-ES.*'
+primitive = "key-agree"
+
+[[rule]]
 id = "jwt-symmetric-recognized-ts"
 language = "ts"
 pqc = "not-flagged"
@@ -886,7 +1943,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "mac"
 algorithm_match = '''HS(256|384|512)'''
-recommendation = "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+recommendation = "A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/jwt-symmetric-recognized-ts/positive-01.ts", "ts/jwt-symmetric-recognized-ts/positive-02.ts", "ts/jwt-symmetric-recognized-ts/positive-03.ts", "ts/jwt-symmetric-recognized-ts/positive-04.tsx"]
 negative = ["ts/jwt-symmetric-recognized-ts/negative-01.ts", "ts/jwt-symmetric-recognized-ts/negative-02.ts", "ts/jwt-symmetric-recognized-ts/negative-03.ts", "ts/jwt-symmetric-recognized-ts/negative-04.tsx"]
 
@@ -912,7 +1969,7 @@ family = "rsa"
 severity = "high"
 asset = "algorithm"
 primitive = "unknown"
-algorithm = "unspecified"
+algorithm = "RSA"
 recommendation = "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
 positive = ["ts/forge-rsa-key-size-ts/positive-01.ts", "ts/forge-rsa-key-size-ts/positive-02.ts", "ts/forge-rsa-key-size-ts/positive-03.tsx"]
 negative = ["ts/forge-rsa-key-size-ts/negative-01.ts", "ts/forge-rsa-key-size-ts/negative-02.ts", "ts/forge-rsa-key-size-ts/negative-03.ts", "ts/forge-rsa-key-size-ts/negative-04.tsx"]
@@ -932,6 +1989,7 @@ expression = '''
   (#any-of? @option "bits" "\"bits\"" "'bits'")) @finding
 '''
 context_any = ["forge"]
+imports = ["node-forge"]
 
 [[rule]]
 id = "forge-digest-weak-ts"
@@ -967,7 +2025,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "hash"
 algorithm_match = '''(sha224|sha256|sha384|sha512)'''
-recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current hash is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["ts/forge-recognized-ts/positive-01.ts", "ts/forge-recognized-ts/positive-02.ts", "ts/forge-recognized-ts/positive-03.tsx"]
 negative = ["ts/forge-recognized-ts/negative-01.ts", "ts/forge-recognized-ts/negative-02.ts", "ts/forge-recognized-ts/negative-03.ts", "ts/forge-recognized-ts/negative-04.tsx"]
 

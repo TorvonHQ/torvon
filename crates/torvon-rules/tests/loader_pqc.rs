@@ -85,3 +85,25 @@ fn an_anti_pattern_rule_is_not_flagged() {
     let text = with_pqc("pqc = \"post-quantum\"\nanti_pattern = \"hardcoded-protocol-choice\"\n");
     assert_problem(&problems_of(&text), Inconsistent, RULE, Some("pqc"));
 }
+
+#[test]
+fn a_track_is_allowed_on_post_quantum_and_hybrid_rules() {
+    for (pqc, track) in [
+        ("post-quantum", "A"),
+        ("hybrid", "A"),
+        ("post-quantum", "B"),
+    ] {
+        let text = with_pqc(&format!("pqc = \"{pqc}\"\ntrack = \"{track}\"\n"));
+        assert!(load(&text).is_ok(), "{pqc} with track {track} must load");
+    }
+}
+
+#[test]
+fn a_status_still_needs_vulnerable() {
+    for pqc in ["post-quantum", "hybrid"] {
+        let text = with_pqc(&format!(
+            "pqc = \"{pqc}\"\ntrack = \"A\"\nstatus = \"collectable\"\n"
+        ));
+        assert_problem(&problems_of(&text), Inconsistent, RULE, Some("status"));
+    }
+}

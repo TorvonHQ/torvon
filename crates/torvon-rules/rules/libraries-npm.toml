@@ -1,0 +1,201 @@
+schema = 1
+
+# Known crypto libraries of npm.
+
+[[library]]
+id = "library-npm-jsonwebtoken"
+package-type = "npm"
+name = "jsonwebtoken"
+packages = ["jsonwebtoken"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-jsonwebtoken/positive-01/package.json"]
+negative = ["libraries/library-npm-jsonwebtoken/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-jose"
+package-type = "npm"
+name = "jose"
+packages = ["jose", "jose-browser-runtime", "jose-node-cjs-runtime", "jose-node-esm-runtime"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-jose/positive-01/package.json"]
+negative = ["libraries/library-npm-jose/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-node-jose"
+package-type = "npm"
+name = "node-jose"
+packages = ["node-jose"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-node-jose/positive-01/package.json"]
+negative = ["libraries/library-npm-node-jose/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-fast-jwt"
+package-type = "npm"
+name = "fast-jwt"
+packages = ["fast-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-fast-jwt/positive-01/package.json"]
+negative = ["libraries/library-npm-fast-jwt/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-express-jwt"
+package-type = "npm"
+name = "express-jwt"
+packages = ["express-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-express-jwt/positive-01/package.json"]
+negative = ["libraries/library-npm-express-jwt/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-passport-jwt"
+package-type = "npm"
+name = "passport-jwt"
+packages = ["passport-jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-passport-jwt/positive-01/package.json"]
+negative = ["libraries/library-npm-passport-jwt/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-jwks-rsa"
+package-type = "npm"
+name = "jwks-rsa"
+packages = ["jwks-rsa"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-jwks-rsa/positive-01/package.json"]
+negative = ["libraries/library-npm-jwks-rsa/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-nestjs-jwt"
+package-type = "npm"
+name = "@nestjs/jwt"
+packages = ["@nestjs/jwt"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-nestjs-jwt/positive-01/package.json"]
+negative = ["libraries/library-npm-nestjs-jwt/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-node-forge"
+package-type = "npm"
+name = "node-forge"
+packages = ["node-forge"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-node-forge/positive-01/package.json"]
+negative = ["libraries/library-npm-node-forge/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-elliptic"
+package-type = "npm"
+name = "elliptic"
+packages = ["elliptic"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-elliptic/positive-01/package.json"]
+negative = ["libraries/library-npm-elliptic/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-noble-curves"
+package-type = "npm"
+name = "noble-curves"
+packages = ["@noble/curves", "@noble/ed25519", "@noble/secp256k1", "@noble/bls12-381"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-noble-curves/positive-01/package.json"]
+negative = ["libraries/library-npm-noble-curves/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-noble-post-quantum"
+package-type = "npm"
+name = "noble-post-quantum"
+packages = ["@noble/post-quantum"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-noble-post-quantum/positive-01/package.json"]
+negative = ["libraries/library-npm-noble-post-quantum/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-tweetnacl"
+package-type = "npm"
+name = "TweetNaCl.js"
+packages = ["tweetnacl", "tweetnacl-ts"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-tweetnacl/positive-01/package.json"]
+negative = ["libraries/library-npm-tweetnacl/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-libsodium"
+package-type = "npm"
+name = "libsodium.js"
+packages = ["libsodium-wrappers", "libsodium-wrappers-sumo", "libsodium", "libsodium-sumo"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-libsodium/positive-01/package.json"]
+negative = ["libraries/library-npm-libsodium/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-node-rsa"
+package-type = "npm"
+name = "node-rsa"
+packages = ["node-rsa"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-node-rsa/positive-01/package.json"]
+negative = ["libraries/library-npm-node-rsa/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-jsrsasign"
+package-type = "npm"
+name = "jsrsasign"
+packages = ["jsrsasign"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-jsrsasign/positive-01/package.json"]
+negative = ["libraries/library-npm-jsrsasign/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-openpgp"
+package-type = "npm"
+name = "OpenPGP.js"
+packages = ["openpgp"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-openpgp/positive-01/package.json"]
+negative = ["libraries/library-npm-openpgp/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-ssh2"
+package-type = "npm"
+name = "ssh2"
+packages = ["ssh2"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-ssh2/positive-01/package.json"]
+negative = ["libraries/library-npm-ssh2/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-selfsigned"
+package-type = "npm"
+name = "selfsigned"
+packages = ["selfsigned"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-selfsigned/positive-01/package.json"]
+negative = ["libraries/library-npm-selfsigned/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-peculiar"
+package-type = "npm"
+name = "Peculiar Ventures webcrypto and x509"
+packages = ["@peculiar/webcrypto", "@peculiar/x509"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-peculiar/positive-01/package.json"]
+negative = ["libraries/library-npm-peculiar/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-pkijs"
+package-type = "npm"
+name = "PKI.js"
+packages = ["pkijs"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-pkijs/positive-01/package.json"]
+negative = ["libraries/library-npm-pkijs/negative-01/package.json"]
+
+[[library]]
+id = "library-npm-secp256k1"
+package-type = "npm"
+name = "secp256k1-node"
+packages = ["secp256k1"]
+recommendation = "Record where the code calls this library and with which algorithms and key sizes."
+positive = ["libraries/library-npm-secp256k1/positive-01/package.json"]
+negative = ["libraries/library-npm-secp256k1/negative-01/package.json"]

@@ -10,7 +10,7 @@ No findings does not mean that a repository is safe. The scan reports what its b
 Among other things, Torvon Scan does not examine:
 
 - source code in other languages, including Go and Python;
-- `package.json` and the npm lock files;
+- `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
 - committed key, keystore and certificate files;
 - TLS and cryptography settings in Spring, server and infrastructure configuration;
 - cryptography reached through wrappers, reflection or values built at run time;
@@ -33,10 +33,11 @@ Symbolic links and TypeScript declaration files are not analyzed. A file over a 
 
 ## Quantum-vulnerable marks in this version
 
-- C# findings never carry `status`, and neither do TypeScript or JavaScript RSA encryption calls.
+- C# findings never carry `status`.
 - .NET configuration findings are never marked vulnerable, and dependency entries carry no mark.
-- Post-quantum use is detected in Java only, for the APIs the built-in rules name.
+- Post-quantum use is detected in Java, TypeScript and JavaScript, for the APIs the built-in rules name.
 - A TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked.
 - `publicEncrypt` and similar calls are marked on any receiver.
+- Third-party JavaScript library calls (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned) are found only in a file that imports the library, and a method of the same name on a local object of another API in that file may be reported as that library's. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not.
 
 See [CBOM format](/reference/cbom-format) for the marks.

@@ -2,6 +2,7 @@
 
 use torvon_cbom::{AssetKind, Pqc, Primitive};
 
+use crate::algorithm_variant::AlgorithmVariant;
 use crate::anti_pattern::AntiPattern;
 use crate::config_grammar::ConfigGrammar;
 use crate::family_rule::FamilyRule;
@@ -158,6 +159,8 @@ pub struct Rule {
     /// match the whole name, compared without regard to case. The name is the literal, or the
     /// constant or concatenation of literals it resolves to in the same file.
     pub algorithm_match: Option<String>,
+    /// Track, status or primitive per algorithm name, over the rule's own; first match wins.
+    pub by_algorithm: Vec<AlgorithmVariant>,
     /// Quantum threat track, when there is one.
     pub track: Option<Track>,
     /// Collectable or forgeable, when stated.
@@ -176,6 +179,8 @@ pub struct Rule {
     pub primitive: Option<Primitive>,
     /// The files the rule runs on.
     pub files: FileScope,
+    /// npm packages a file must import before the rule runs on it; empty means no condition.
+    pub imports: Vec<String>,
     /// Where a regular expression looks.
     pub search: SearchScope,
     /// True for a rule whose matches are secrets: a finding carries no captured text.
@@ -208,6 +213,7 @@ impl Rule {
             negative: Vec::new(),
             algorithm: None,
             algorithm_match: None,
+            by_algorithm: Vec::new(),
             track: None,
             status: None,
             pqc: Pqc::NotFlagged,
@@ -217,6 +223,7 @@ impl Rule {
             asset: AssetKind::Algorithm,
             primitive: Some(Primitive::Unknown),
             files: FileScope::default_for(language),
+            imports: Vec::new(),
             search: SearchScope::Code,
             redact: false,
             severity_by_key_size: None,

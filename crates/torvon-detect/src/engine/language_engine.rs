@@ -12,8 +12,9 @@ use tree_sitter::Query;
 
 use super::engine_error::EngineError;
 use super::family_resolver::FamilyResolver;
-use super::query_rule::{self, ALGORITHM, FINDING, KEY_SIZE, KEY_SIZE_MAYBE};
+use super::query_rule::{self, ALGORITHM, FINDING, IMPORT_RECEIVER, KEY_SIZE, KEY_SIZE_MAYBE};
 use super::rule_context::ContextCheck;
+use super::variant_resolver::VariantResolver;
 use super::whole_name::whole_name_regex;
 use crate::language::{grammar, helper_patterns, SourceLanguage};
 
@@ -40,6 +41,8 @@ pub struct CompiledRule {
     pub algorithm_filter: Option<Regex>,
     /// Decides the family of its findings.
     pub family_resolver: FamilyResolver,
+    /// Decides the track, status and primitive of its findings.
+    pub variant_resolver: VariantResolver,
 }
 
 /// The capture slots of the combined query, by index.
@@ -63,6 +66,33 @@ pub struct CaptureSlots {
     pub assigned: Option<u32>,
     /// Every declared name, with or without a usable initializer.
     pub declared: Option<u32>,
+    /// The root name of a call's receiver, for a rule that requires an import.
+    pub import_receiver: Option<u32>,
+    /// The module an import names.
+    pub import_source: Option<u32>,
+    /// The local name an import binds.
+    pub import_binding: Option<u32>,
+}
+
+impl CaptureSlots {
+    /// The slot of each capture name the engine reads, in `query`.
+    fn of(query: &Query) -> Self {
+        let slot = |name: &str| query.capture_index_for_name(name);
+        Self {
+            finding: slot(FINDING),
+            key_size: slot(KEY_SIZE),
+            key_size_maybe: slot(KEY_SIZE_MAYBE),
+            algorithm: slot(ALGORITHM),
+            comment: slot("comment"),
+            const_name: slot("const_name"),
+            const_value: slot("const_value"),
+            assigned: slot("assigned"),
+            declared: slot("declared"),
+            import_receiver: slot(IMPORT_RECEIVER),
+            import_source: slot("import_source"),
+            import_binding: slot("import_binding"),
+        }
+    }
 }
 
 /// The compiled rules of one language.
@@ -118,18 +148,7 @@ impl LanguageEngine {
                 "the rules of a language do not join into one query",
             )
         })?;
-        let slot = |name: &str| query.capture_index_for_name(name);
-        let captures = CaptureSlots {
-            finding: slot(FINDING),
-            key_size: slot(KEY_SIZE),
-            key_size_maybe: slot(KEY_SIZE_MAYBE),
-            algorithm: slot(ALGORITHM),
-            comment: slot("comment"),
-            const_name: slot("const_name"),
-            const_value: slot("const_value"),
-            assigned: slot("assigned"),
-            declared: slot("declared"),
-        };
+        let captures = CaptureSlots::of(&query);
         Ok(Self {
             language,
             grammar,
@@ -186,6 +205,7 @@ fn compile(rule: &Rule, matcher: Matcher) -> Result<CompiledRule, EngineError> {
         context,
         algorithm_filter,
         family_resolver: FamilyResolver::new(rule)?,
+        variant_resolver: VariantResolver::new(rule)?,
     })
 }
 

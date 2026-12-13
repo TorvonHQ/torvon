@@ -39,9 +39,9 @@ Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the
 | `context` | `main` for production code, `test` for a test directory or file. `main` when absent |
 | `pqc` | `vulnerable`, `post-quantum`, `hybrid` or `not-flagged`. `not-flagged` when absent |
 | `family` | Algorithm family of a vulnerable finding: `rsa`, `elliptic-curve`, `diffie-hellman`, `dsa`, `elgamal` or `unknown` |
-| `track` | `A` for key exchange or encryption, `B` for signature |
+| `track` | `A` for key exchange or encryption, `B` for signature. Post-quantum and hybrid findings may carry it too |
 | `status` | `collectable-today`, `long-lived-forgeable` or `ephemeral-forgeable` |
-| `package-type`, `relation`, `version-spec` | For a dependency finding: the package manager, direct, transitive or unknown, and the version text the manifest wrote |
+| `package-type`, `relation`, `version-spec` | For a dependency finding: the package manager (`maven`, `nuget` or `npm`), direct, transitive or unknown, and the version text the manifest wrote |
 
 On an asset component, `torvon:key-size` holds the key size in bits when a rule found one.
 

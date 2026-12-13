@@ -76,6 +76,8 @@ fn twins_say_the_same_about_the_same_call() {
             ),
             ("track", rule.track == twin.track),
             ("status", rule.status == twin.status),
+            ("by_algorithm", rule.by_algorithm == twin.by_algorithm),
+            ("imports", rule.imports == twin.imports),
             ("search", rule.search == twin.search),
             ("redact", rule.redact == twin.redact),
             (

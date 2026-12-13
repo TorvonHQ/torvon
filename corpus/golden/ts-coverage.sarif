@@ -17,20 +17,20 @@
           "Network traffic",
           "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
           "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
-          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
           "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
           "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
           "Cryptographic APIs and libraries that no built-in rule covers",
-          "Post-quantum algorithms in languages other than Java",
+          "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
           "Committed key, keystore and certificate files",
           "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
           "Libraries that are not in the built-in list",
           "Whether the code calls a declared library",
           "Dependency files of Go, Python and other languages",
-          "package.json and the TypeScript and JavaScript lock files",
+          "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
           "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
           "Computed or unusual declarations in Maven, Gradle and .NET project files",
-          "Transitive dependencies, except those listed in packages.lock.json"
+          "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
         ],
         "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
         "skipped_files": 0
@@ -94,6 +94,126 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "src/agreement.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDH: A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "webcrypto-key-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/agreement.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA-OAEP: A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "webcrypto-key-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/agreement.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "rsa-private-key-operation-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/agreement.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "rsa-private-key-operation-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "src/forge.ts"
                 },
                 "region": {
@@ -103,7 +223,7 @@
             }
           ],
           "message": {
-            "text": "unspecified: An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+            "text": "RSA: An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -125,6 +245,66 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "src/jwe.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA-OAEP-256: A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jwe-key-management-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/jwe.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDH-ES+A256KW: A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jwe-key-management-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "src/keys.ts"
                 },
                 "region": {
@@ -134,7 +314,7 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -194,7 +374,7 @@
             }
           ],
           "message": {
-            "text": "ec: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "ec: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -224,20 +404,20 @@
             }
           ],
           "message": {
-            "text": "secp384r1: A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+            "text": "secp384r1: An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "elliptic-curve",
             "pqc": "vulnerable",
-            "primitive": "unknown",
+            "primitive": "key-agree",
             "severity": "high",
             "tags": [
               "pqc-vulnerable"
             ]
           },
-          "ruleId": "elliptic-curve-ts"
+          "ruleId": "ecdh-key-agreement-ts"
         },
         {
           "level": "error",
@@ -285,7 +465,7 @@
             }
           ],
           "message": {
-            "text": "DH: A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+            "text": "DH: A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
           },
           "properties": {
             "asset": "algorithm",
@@ -306,6 +486,816 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "rsa-pss: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ed25519: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "x25519: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "dsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "dsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "dh: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "diffie-hellman",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/elliptic.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "secp256k1: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/elliptic.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ed25519: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/elliptic.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "EC: An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/elliptic.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDH: An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "elliptic-key-agreement-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/forge.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ed25519: An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "forge-ed25519-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/forge.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "forge-rsa-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/forge.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "forge-rsa-encryption-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/jsrsasign.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "EC: A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jsrsasign-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/jsrsasign.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA256withRSA: A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "jsrsasign-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/nacl.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ed25519: An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "nacl-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/nacl.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "X25519: An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "nacl-key-agreement-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/noble.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "secp256k1: An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "noble-curves-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/noble.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "x25519: An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "noble-curves-key-agreement-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/noble.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ed25519: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "noble-curves-key-generation-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/nodersa.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "node-rsa-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/nodersa.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "node-rsa-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/nodersa.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "node-rsa-encryption-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/openpgp.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ecc: A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "openpgp-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/selfsigned.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "selfsigned-certificate-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/sodium.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ed25519: An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "sodium-signature-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/sodium.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "X25519: An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "key-agree",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "sodium-key-agreement-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/libraries/ssh2.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ecdsa: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "ssh2-key-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "src/sign.ts"
                 },
                 "region": {
@@ -315,7 +1305,7 @@
             }
           ],
           "message": {
-            "text": "RSA-SHA256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+            "text": "RSA-SHA256: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
           },
           "properties": {
             "asset": "algorithm",
@@ -435,7 +1425,7 @@
             }
           ],
           "message": {
-            "text": "RS256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+            "text": "RS256: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
           },
           "properties": {
             "asset": "algorithm",
@@ -465,7 +1455,7 @@
             }
           ],
           "message": {
-            "text": "ES256: A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+            "text": "ES256: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
           },
           "properties": {
             "asset": "algorithm",
@@ -495,7 +1485,7 @@
             }
           ],
           "message": {
-            "text": "RSA-PSS: A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "RSA-PSS: A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -503,7 +1493,7 @@
             "family": "rsa",
             "key_size": 3072,
             "pqc": "vulnerable",
-            "primitive": "unknown",
+            "primitive": "signature",
             "severity": "high",
             "tags": [
               "pqc-vulnerable"
@@ -556,14 +1546,14 @@
             }
           ],
           "message": {
-            "text": "ECDSA: A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "ECDSA: A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "elliptic-curve",
             "pqc": "vulnerable",
-            "primitive": "unknown",
+            "primitive": "signature",
             "severity": "high",
             "tags": [
               "pqc-vulnerable"
@@ -607,6 +1597,60 @@
                 },
                 "region": {
                   "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 2048,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 3072,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/keytypes.ts"
+                },
+                "region": {
+                  "startLine": 6
                 }
               }
             }
@@ -955,6 +1999,28 @@
                 "level": "error"
               },
               "fullDescription": {
+                "text": "An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "ecdh-key-agreement-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable ECDH key agreement"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
                 "text": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
               },
               "help": {
@@ -970,6 +2036,72 @@
               },
               "shortDescription": {
                 "text": "Quantum-vulnerable elliptic curve"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "elliptic-key-agreement-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic key agreement in elliptic"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "id": "elliptic-key-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic key in elliptic"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "elliptic-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic signature in elliptic"
               }
             },
             {
@@ -998,6 +2130,50 @@
                 "level": "error"
               },
               "fullDescription": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "forge-ed25519-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable Ed25519 use in node-forge"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+              },
+              "id": "forge-rsa-encryption-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA encryption in node-forge"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
                 "text": "An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
               },
               "help": {
@@ -1013,6 +2189,28 @@
               },
               "shortDescription": {
                 "text": "RSA key size written in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+              },
+              "id": "forge-rsa-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA signature in node-forge"
               }
             },
             {
@@ -1062,10 +2260,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "help": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "id": "jose-asymmetric-algorithm-ts",
               "properties": {
@@ -1084,10 +2282,76 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
               },
               "help": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+              },
+              "id": "jsrsasign-key-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable key pair in jsrsasign"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "jsrsasign-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable signature in jsrsasign"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "id": "jwe-key-management-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable token key management algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "id": "jwt-asymmetric-algorithm-ts",
               "properties": {
@@ -1106,10 +2370,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+                "text": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
               },
               "help": {
-                "text": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+                "text": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
               },
               "id": "key-agreement-ts",
               "properties": {
@@ -1128,10 +2392,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "help": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "key-pair-generator-quantum-vulnerable-ts",
               "properties": {
@@ -1213,10 +2477,252 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
               },
               "help": {
-                "text": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "nacl-key-agreement-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable X25519 key agreement in tweetnacl"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "nacl-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable Ed25519 signature in tweetnacl"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "noble-curves-key-agreement-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic key agreement in @noble/curves"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "id": "noble-curves-key-generation-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic key in @noble/curves"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "noble-curves-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable elliptic signature in @noble/curves"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment."
+              },
+              "id": "node-rsa-encryption-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA encryption in node-rsa"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme."
+              },
+              "id": "node-rsa-key-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA key in node-rsa"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature."
+              },
+              "id": "node-rsa-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA signature in node-rsa"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme."
+              },
+              "id": "openpgp-key-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable OpenPGP key"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme."
+              },
+              "id": "rsa-private-key-operation-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable RSA private-key operation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature."
+              },
+              "id": "selfsigned-certificate-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable self-signed certificate"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
               },
               "id": "signature-quantum-vulnerable-ts",
               "properties": {
@@ -1254,6 +2760,72 @@
             },
             {
               "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment."
+              },
+              "id": "sodium-key-agreement-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable X25519 key agreement in libsodium"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature."
+              },
+              "id": "sodium-signature-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable Ed25519 signature in libsodium"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+              },
+              "id": "ssh2-key-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable ECDSA key in ssh2"
+              }
+            },
+            {
+              "defaultConfiguration": {
                 "level": "warning"
               },
               "fullDescription": {
@@ -1278,10 +2850,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "help": {
-                "text": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "webcrypto-key-quantum-vulnerable-ts",
               "properties": {

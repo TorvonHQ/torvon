@@ -2,7 +2,7 @@
 //! mapping merges equal assets, so one asset ends up with every place it is used.
 
 use torvon_cbom::{
-    AssetKind, CbomContent, ContractError, Coverage, CryptoAsset, Finding, Location, Primitive,
+    CbomContent, ContractError, Coverage, CryptoAsset, Finding, Location, Primitive,
 };
 
 use super::{library_assembly, rule_values};
@@ -27,9 +27,9 @@ pub fn assemble(
             content.findings.push(Finding {
                 asset: content.assets.len() - 1,
                 rule_id: raw.rule.id.clone(),
-                track: raw.rule.track.map(rule_values::track),
+                track: raw.track.map(rule_values::track),
                 severity: rule_values::severity(severity_of(raw)),
-                status: raw.rule.status.map(rule_values::status),
+                status: raw.status.map(rule_values::status),
                 language: file.language.name().to_string(),
                 location: place,
                 recommendation: raw.rule.recommendation.clone(),
@@ -44,11 +44,7 @@ pub fn assemble(
 }
 
 fn asset_of(raw: &RawFinding, place: Location) -> Result<CryptoAsset, ContractError> {
-    let primitive = if raw.rule.asset == AssetKind::Algorithm {
-        raw.rule.primitive.unwrap_or(Primitive::Unknown)
-    } else {
-        Primitive::Unknown
-    };
+    let primitive = raw.primitive.unwrap_or(Primitive::Unknown);
     CryptoAsset::new(
         raw.rule.asset,
         raw.algorithm.clone(),
@@ -56,4 +52,51 @@ fn asset_of(raw: &RawFinding, place: Location) -> Result<CryptoAsset, ContractEr
         raw.key_size,
         vec![place],
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use torvon_cbom::{Context, Coverage, Family, Pqc, Primitive};
+    use torvon_rules::{ContextWords, Language, Pattern, Rule, Severity, Status, Track};
+
+    use super::assemble;
+    use crate::analysis::AnalyzedFile;
+    use crate::engine::{FileAnalysis, RawFinding};
+    use crate::language::SourceLanguage;
+
+    #[test]
+    fn a_finding_keeps_its_own_track_status_and_primitive() {
+        let pattern = Pattern::Query {
+            expression: "(string) @algorithm".to_string(),
+            context: ContextWords::default(),
+        };
+        let mut rule = Rule::new("r-ts", Language::Ts, pattern, Severity::High, "fix");
+        rule.pqc = Pqc::Vulnerable;
+        let raw = RawFinding {
+            rule: Arc::new(rule),
+            line: 3,
+            key_size: None,
+            algorithm: "x25519".to_string(),
+            family: Some(Family::EllipticCurve),
+            track: Some(Track::A),
+            status: Some(Status::Collectable),
+            primitive: Some(Primitive::KeyAgree),
+        };
+        let file = AnalyzedFile {
+            path: "src/a.ts".to_string(),
+            language: SourceLanguage::Ts,
+            context: Context::Main,
+            analysis: FileAnalysis {
+                findings: vec![raw],
+                ..FileAnalysis::default()
+            },
+        };
+        let content = assemble(&[file], &[], Coverage::default()).expect("valid content");
+        let finding = &content.findings[0];
+        assert_eq!(finding.track, Some(torvon_cbom::Track::A));
+        assert_eq!(finding.status, Some(torvon_cbom::Status::CollectableToday));
+        assert_eq!(content.assets[0].primitive, Primitive::KeyAgree);
+    }
 }

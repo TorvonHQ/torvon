@@ -11,6 +11,9 @@ use torvon_rules::{builtin_rules, RuleSet};
 
 const SNAPSHOT: &str = "tests/snapshots/previous_rules.txt";
 
+/// Fields added after the snapshot was taken, in the form they take when left at their default.
+const ADDED_LATER: [&str; 3] = ["grammar: None,", "by_algorithm: [],", "imports: [],"];
+
 /// The debug text without the `title` field, added later: one line when absent, three when set.
 fn without_title(text: &str) -> impl Iterator<Item = &str> {
     let mut inside = false;
@@ -30,7 +33,7 @@ fn without_title(text: &str) -> impl Iterator<Item = &str> {
 /// its LF form.
 fn fingerprint(text: &str) -> u64 {
     without_title(&text.replace("\\r\\n", "\\n"))
-        .filter(|line| line.trim() != "grammar: None,")
+        .filter(|line| !ADDED_LATER.contains(&line.trim()))
         .flat_map(|line| line.bytes().chain(std::iter::once(b'\n')))
         .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
             (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)

@@ -31,6 +31,13 @@ pub fn open(root: &Path, limits: WalkLimits) -> DirectorySource {
     DirectorySource::open_naming(root, limits, &excludes, skip_naming()).expect("the tree opens")
 }
 
+/// Opens `root` with no default excludes, as `--no-default-excludes` does.
+pub fn open_without_default_excludes(root: &Path) -> DirectorySource {
+    let excludes = ExcludeSet::new(false, &[], None).expect("valid excludes");
+    DirectorySource::open_naming(root, WalkLimits::default(), &excludes, skip_naming())
+        .expect("the tree opens")
+}
+
 /// Scans `root` with `options`.
 pub fn scan_with(root: &Path, options: &ScanOptions) -> ScanOutcome {
     let source = open(root, WalkLimits::default());

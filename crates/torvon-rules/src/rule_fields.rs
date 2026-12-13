@@ -17,7 +17,7 @@ use crate::rule_problem::{echo, ProblemKind, RuleProblem};
 use crate::rule_text::RawRule;
 use crate::text_enum::TextValue;
 
-const RULE_FIELDS: [&str; 23] = [
+const RULE_FIELDS: [&str; 24] = [
     "id",
     "language",
     "grammar",
@@ -29,6 +29,7 @@ const RULE_FIELDS: [&str; 23] = [
     "negative",
     "algorithm",
     "algorithm_match",
+    "by_algorithm",
     "track",
     "status",
     "pqc",
@@ -89,7 +90,7 @@ impl Reader<'_> {
         let id = self.id(table);
         let language = self.choice::<Language>(table, "language", Presence::Required);
         let severity = self.choice::<Severity>(table, "severity", Presence::Required);
-        let pattern = self.pattern(table);
+        let pattern_table = self.pattern(table);
         let recommendation = self.recommendation(table);
         let title = self.title(table);
         let positive = self.examples(table, "positive", |_| None);
@@ -108,7 +109,7 @@ impl Reader<'_> {
             id: id?,
             language: language?,
             grammar: extended.grammar,
-            pattern: pattern?,
+            pattern: pattern_table.pattern?,
             severity: severity?,
             recommendation: recommendation?,
             title,
@@ -116,6 +117,7 @@ impl Reader<'_> {
             negative: negative?,
             algorithm,
             algorithm_match,
+            by_algorithm: extended.by_algorithm?,
             track,
             status,
             pqc: pqc?,
@@ -125,6 +127,7 @@ impl Reader<'_> {
             asset: extended.asset?,
             primitive: extended.primitive,
             files: extended.files?,
+            imports: pattern_table.imports?,
             search: extended.search,
             redact: extended.redact,
             severity_by_key_size: extended.severity_by_key_size,
@@ -136,14 +139,20 @@ impl Reader<'_> {
     /// The optional filter on the names an `@algorithm` capture accepts. It must be a regular
     /// expression that parses; it is matched against the whole name.
     fn algorithm_match(&mut self, table: &Table) -> Option<String> {
-        let text = self.text(
-            table,
-            "algorithm_match",
-            MAX_PATTERN_CHARS,
-            Presence::Optional,
-        )?;
+        self.regex_text(table, "algorithm_match", Presence::Optional)
+    }
+
+    /// The regular expression in `name`: text of at most `MAX_PATTERN_CHARS` that compiles
+    /// within the scanner's limits.
+    pub(crate) fn regex_text(
+        &mut self,
+        table: &Table,
+        name: &str,
+        presence: Presence,
+    ) -> Option<String> {
+        let text = self.text(table, name, MAX_PATTERN_CHARS, presence)?;
         if let Some(fault) = crate::rule_check::regex_fault(&text) {
-            self.flag("algorithm_match", ProblemKind::BadPattern, fault.message());
+            self.flag(name, ProblemKind::BadPattern, fault.message());
             return None;
         }
         Some(text)

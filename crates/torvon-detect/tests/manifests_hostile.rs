@@ -9,7 +9,10 @@ use std::fs;
 use support::{scan, stamp};
 use torvon_cbom::{to_cbom_json, IncompleteReason};
 
-const NAMES: [&str; 8] = [
+const NAMES: [&str; 11] = [
+    "package.json",
+    "package-lock.json",
+    "npm-shrinkwrap.json",
     "App.csproj",
     "packages.config",
     "Directory.Packages.props",
@@ -141,4 +144,76 @@ fn truncated_and_deeply_closed_manifests_are_named() {
     ] {
         assert!(named.contains(&unfinished), "{unfinished}: {named:?}");
     }
+}
+
+#[test]
+fn deep_wide_and_oversized_npm_manifests_stay_within_the_limits() {
+    let deep = format!(
+        "{{\"dependencies\":{}1{}}}",
+        "{\"jose\":".repeat(5_000),
+        "}".repeat(5_000)
+    );
+    let wide_entries: Vec<String> = (0..60_000)
+        .map(|n| format!("\"node_modules/p{n}/node_modules/jose\":{{\"version\":\"1.0.{n}\"}}"))
+        .collect();
+    let wide = format!(
+        "{{\"lockfileVersion\":3,\"packages\":{{{}}}}}",
+        wide_entries.join(",")
+    );
+    let oversized = format!(
+        "{{\"dependencies\":{{\"jose\":\"1.0.0\",\"pad\":\"{}\"}}}}",
+        "x".repeat(3 * 1024 * 1024)
+    );
+    let files = [
+        ("a/package.json", deep),
+        ("b/package-lock.json", wide),
+        ("c/package.json", oversized),
+        (
+            "d/package-lock.json",
+            "{\"lockfileVersion\":3,\"packages\":{\"node_modules/jose\":".to_string(),
+        ),
+    ];
+    let tree = tempfile::tempdir().expect("temporary folder");
+    for (name, text) in &files {
+        let path = tree.path().join(name);
+        fs::create_dir_all(path.parent().expect("parent")).expect("folder");
+        fs::write(path, text).expect("file written");
+    }
+    let outcome = scan(tree.path());
+    assert!(outcome.content.libraries.len() <= 10_000);
+    let named: Vec<(&str, IncompleteReason)> = outcome
+        .summary
+        .incomplete
+        .iter()
+        .map(|entry| (entry.file.as_str(), entry.reason))
+        .collect();
+    assert!(
+        named.contains(&("c/package.json", IncompleteReason::TooLarge)),
+        "{named:?}"
+    );
+    assert!(
+        named.iter().any(|(file, _)| *file == "d/package-lock.json"),
+        "{named:?}"
+    );
+}
+
+#[test]
+fn no_planted_npm_marker_reaches_the_cbom() {
+    let tree = tempfile::tempdir().expect("temporary folder");
+    fs::write(
+        tree.path().join("package.json"),
+        "{\"dependencies\":{\"jose\":\"https://u:TORVONMARKER@h/x.tgz\",\"node-forge\":\"1.0.0-TORVONMARKER\"},\
+         \"TORVONMARKER\":{\"elliptic\":\"1.0.0\"}}",
+    )
+    .expect("file written");
+    fs::write(
+        tree.path().join("package-lock.json"),
+        "{\"lockfileVersion\":3,\"packages\":{\"node_modules/jose\":{\"version\":\"TORVONMARKER\",\
+         \"resolved\":\"https://u:TORVONMARKER@h\"},\"node_modules/TORVONMARKER\":{\"version\":\"1.0.0\"}}}",
+    )
+    .expect("file written");
+    let outcome = scan(tree.path());
+    assert_eq!(outcome.content.libraries.len(), 3);
+    let cbom = to_cbom_json(&outcome.content, &stamp()).expect("serialize");
+    assert!(!cbom.contains("TORVONMARKER"), "{cbom}");
 }

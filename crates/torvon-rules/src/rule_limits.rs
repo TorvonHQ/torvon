@@ -27,6 +27,9 @@ pub(crate) const MAX_CONTEXT_WORD_CHARS: usize = 80;
 /// Largest key size, in bits, a size band may name.
 pub(crate) const MAX_KEY_SIZE_BITS: u32 = 65_536;
 
+/// Most `[[rule.by_algorithm]]` entries in one rule.
+pub(crate) const MAX_VARIANTS: usize = 32;
+
 /// Most entries in one list (examples, references, context words).
 pub const MAX_LIST_ITEMS: usize = 32;
 

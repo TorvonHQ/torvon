@@ -16,6 +16,32 @@ A rule that can report above `info` states `title`: at most 80 characters, the s
 
 Every rule states `pqc`, and a `vulnerable` rule states `family`. A rule is `vulnerable` only when its match proves it.
 
+A `vulnerable`, `post-quantum` or `hybrid` rule may state `track`; only a `vulnerable` rule states `status`.
+
+## `by_algorithm` entries
+
+When the algorithm name decides the track, status or primitive, a rule lists `[[rule.by_algorithm]]` entries after its pattern. Each entry has `match`, a regular expression over the whole name with letter case ignored, and sets at least one of `track`, `status` and `primitive`. The first entry that matches a finding's algorithm applies; a value it leaves unset, and every value of a finding no entry matches, stays the rule's own. Only a query rule that captures `@algorithm` has entries, at most 32. Each entry passes the checks the rule's own values pass: a status needs a track, track A goes with `collectable` and track B with a forgeable status, and a primitive belongs to an algorithm asset. Unlike a `family` table, where a name that matches no pattern or several gives `unknown`, the first matching entry wins, so order them from the most specific.
+
+```toml
+[[rule.by_algorithm]]
+match = 'x25519|x448|dh'
+track = "A"
+status = "collectable"
+primitive = "key-agree"
+```
+
+## Rules that need an import
+
+A TypeScript or JavaScript rule may list npm packages in `imports`, under `[rule.pattern]`. It then runs only on a file that imports one of them, or a path under one (`@noble/curves` covers `@noble/curves/ed25519.js`): through `import … from`, `import "…"`, `import x = require(…)`, `export … from`, `require(…)` or `import(…)` with a string. The context words still apply first.
+
+Such a rule may capture the root name of a call's receiver as `@import_receiver`. A hit is dropped when that name is bound only by imports of packages the rule does not list, so `jwt.sign(…)` with `jwt` from `jsonwebtoken` is not taken for a `node-forge` signature. A rule over a generic method name (`sign`, `verify`, `encrypt`, `decrypt`, `derive`) captures it. A name held in a variable is not followed: a method of another library's object kept in a local variable can still be reported.
+
+## Query restrictions
+
+A query does not put a text predicate (`#eq?`, `#match?`, `#any-of?`) on a capture inside an optional or repeated node: when the node is present but the predicate fails, tree-sitter drops the whole match, not the capture. Write the two shapes as alternatives instead. When two alternatives can match the same nodes and one captures everything the other does, tree-sitter keeps only the larger match, and loses both if its predicate then fails; give the smaller alternative a capture of its own (`@object` in the Web Crypto rules).
+
+A rule may state `algorithm` and `algorithm_match` together and capture `@algorithm` in some alternatives only. A hit without the value then gives way to a hit of the same rule on the same node that captured one, so `algorithm` is the value when none is written (`selfsigned-certificate`: the written `keyType`, else `RSA`). A captured value the scan cannot resolve gives no finding.
+
 ## Known libraries
 
-A file may also hold `[[library]]` tables, for the packages found in dependency manifests. Fields, all required: `id`, `package-type` (`maven`, `npm` or `nuget`), `name`, `packages`, `recommendation`, `positive`, `negative`. A library has no severity, track, status or algorithm. Ids are unique among rules and libraries, and a package is listed by one library only (`NuGet` ids ignore letter case). Examples are `libraries/<id>/positive-NN/<manifest file>` and `negative-NN`, under the corpus root; a negative uses a near name.
+A file may also hold `[[library]]` tables, for the packages found in dependency manifests: `libraries-java.toml`, `libraries-dotnet.toml` and `libraries-npm.toml`. Fields, all required: `id`, `package-type` (`maven`, `npm` or `nuget`), `name`, `packages`, `recommendation`, `positive`, `negative`. A library has no severity, track, status or algorithm. Ids are unique among rules and libraries, and a package is listed by one library only (`NuGet` ids ignore letter case). Examples are `libraries/<id>/positive-NN/<manifest file>` and `negative-NN`, under the corpus root; a negative uses a near name.

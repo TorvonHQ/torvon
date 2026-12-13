@@ -1,4 +1,5 @@
-//! Which file names are dependency manifests. Matched on the last segment of a path.
+//! Which file names are dependency manifests. Matched on the last segment of a path; never a
+//! path under `node_modules`.
 
 use torvon_cbom::PackageType;
 use torvon_rules::{selects, Language};
@@ -21,10 +22,14 @@ pub enum ManifestFormat {
     VersionCatalog,
     /// `build.gradle` and `build.gradle.kts`.
     GradleScript,
+    /// `package.json`.
+    NpmManifest,
+    /// `package-lock.json` and `npm-shrinkwrap.json`.
+    NpmLock,
 }
 
 /// The names of the formats above, for matching and for naming skipped entries.
-pub const MANIFEST_NAMES: [(NamePattern, ManifestFormat); 8] = [
+pub const MANIFEST_NAMES: [(NamePattern, ManifestFormat); 11] = [
     (
         NamePattern::Exact("build.gradle"),
         ManifestFormat::GradleScript,
@@ -57,12 +62,49 @@ pub const MANIFEST_NAMES: [(NamePattern, ManifestFormat); 8] = [
         NamePattern::Exact("packages.lock.json"),
         ManifestFormat::NugetLock,
     ),
+    (
+        NamePattern::Exact("package.json"),
+        ManifestFormat::NpmManifest,
+    ),
+    (
+        NamePattern::Exact("package-lock.json"),
+        ManifestFormat::NpmLock,
+    ),
+    (
+        NamePattern::Exact("npm-shrinkwrap.json"),
+        ManifestFormat::NpmLock,
+    ),
 ];
 
+/// A folder whose manifests belong to installed packages, never to the scanned project.
+const INSTALLED_PACKAGES: &str = "node_modules";
+
+/// True when a folder of `path` (not its file name) is `node_modules`, in any letter case.
+fn is_installed_package_path(path: &str) -> bool {
+    path.rsplit('/')
+        .skip(1)
+        .any(|segment| segment.eq_ignore_ascii_case(INSTALLED_PACKAGES))
+}
+
 impl ManifestFormat {
-    /// The format of the file at `path`, or `None`.
+    /// The format of the file at `path`, or `None`. A file under a `node_modules` folder is
+    /// never a manifest of the project, whatever the excludes.
     #[must_use]
     pub fn of_path(path: &str) -> Option<Self> {
+        if is_installed_package_path(path) {
+            return None;
+        }
+        Self::of_name(path)
+    }
+
+    /// True for a file with a manifest name under a `node_modules` folder: it belongs to an
+    /// installed package, so it is neither read nor named when the walker skips it.
+    #[must_use]
+    pub fn is_installed_package_manifest(path: &str) -> bool {
+        is_installed_package_path(path) && Self::of_name(path).is_some()
+    }
+
+    fn of_name(path: &str) -> Option<Self> {
         let name = path.rsplit('/').next().unwrap_or(path);
         MANIFEST_NAMES
             .iter()
@@ -79,6 +121,7 @@ impl ManifestFormat {
             | Self::CentralPackages
             | Self::NugetLock => PackageType::Nuget,
             Self::MavenPom | Self::VersionCatalog | Self::GradleScript => PackageType::Maven,
+            Self::NpmManifest | Self::NpmLock => PackageType::Npm,
         }
     }
 

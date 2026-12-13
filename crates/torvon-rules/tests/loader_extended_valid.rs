@@ -3,10 +3,11 @@
 
 mod toml_samples;
 
-use toml_samples::{changed, file_of, load, EXTENDED_RULE, SECRET_RULE};
+use toml_samples::{changed, file_of, load, EXTENDED_RULE, SECRET_RULE, VARIANT_RULE};
 use torvon_cbom::{AssetKind, Primitive};
 use torvon_rules::{
     load_rules, AntiPattern, ContextWords, Language, Pattern, RuleSet, SearchScope, Severity,
+    Status, Track,
 };
 
 #[test]
@@ -165,4 +166,66 @@ fn no_band_rule(file: &str) -> String {
     )
     .expect("file_of starts with the schema line")
     .to_string()
+}
+
+#[test]
+fn per_algorithm_entries_load_in_file_order() {
+    let set = load(&file_of(&[VARIANT_RULE.to_string()])).expect("valid");
+    let variants = &set.rules()[0].by_algorithm;
+    assert_eq!(variants.len(), 2);
+    assert_eq!(variants[0].pattern, "rsa-pss");
+    assert_eq!(variants[0].track, Some(Track::B));
+    assert_eq!(variants[0].status, None);
+    assert_eq!(variants[0].primitive, Some(Primitive::Signature));
+    assert_eq!(variants[1].pattern, "x25519");
+    assert_eq!(variants[1].track, Some(Track::A));
+    assert_eq!(variants[1].status, Some(Status::Collectable));
+    assert_eq!(variants[1].primitive, Some(Primitive::KeyAgree));
+}
+
+#[test]
+fn a_rule_without_per_algorithm_entries_or_imports_has_empty_lists() {
+    let set = load(&file_of(&[EXTENDED_RULE.to_string()])).expect("valid");
+    assert!(set.rules()[0].by_algorithm.is_empty());
+    assert!(set.rules()[0].imports.is_empty());
+}
+
+#[test]
+fn imports_load_on_typescript_and_javascript_rules() {
+    let imports =
+        "context_any = [\"generateKeyPair\"]\nimports = [\"node-forge\", \"@noble/curves\"]";
+    let ts = changed(VARIANT_RULE, "context_any = [\"generateKeyPair\"]", imports);
+    let set = load(&ts).expect("valid on ts");
+    assert_eq!(set.rules()[0].imports, ["node-forge", "@noble/curves"]);
+    let js = VARIANT_RULE
+        .replace("language = \"ts\"", "language = \"js\"")
+        .replace("key-sample-ts", "key-sample-js")
+        .replace(
+            "ts/key-sample-js/positive-01.ts",
+            "js/key-sample-js/positive-01.js",
+        )
+        .replace(
+            "ts/key-sample-js/negative-01.ts",
+            "js/key-sample-js/negative-01.js",
+        );
+    let set = load(&changed(
+        &js,
+        "context_any = [\"generateKeyPair\"]",
+        imports,
+    ))
+    .expect("valid on js");
+    assert_eq!(set.rules()[0].language, Language::Js);
+    assert_eq!(set.rules()[0].imports.len(), 2);
+}
+
+#[test]
+fn a_post_quantum_rule_may_set_a_track_per_algorithm() {
+    let rule = VARIANT_RULE
+        .replace(
+            "pqc = \"vulnerable\"\nfamily = \"rsa\"\n",
+            "pqc = \"post-quantum\"\n",
+        )
+        .replace("status = \"collectable\"\n", "");
+    let set = load(&file_of(&[rule])).expect("a track is allowed on post-quantum");
+    assert_eq!(set.rules()[0].by_algorithm[1].track, Some(Track::A));
 }

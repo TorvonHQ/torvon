@@ -10,7 +10,9 @@ use super::catalogue::{LibraryCatalogue, LibraryMatch};
 use super::declaration::Declaration;
 use super::format::ManifestFormat;
 use super::xml::{elements, Element};
-use super::{dotnet_project, gradle, gradle_lexer, nuget_lock, pom, version_catalog};
+use super::{
+    dotnet_project, gradle, gradle_lexer, npm_lock, npm_manifest, nuget_lock, pom, version_catalog,
+};
 use crate::engine::{parse_within, FileClock, Limits};
 use crate::language::{grammar, SourceLanguage};
 
@@ -61,6 +63,16 @@ impl ManifestReading {
                 Self::of_tree(SourceLanguage::Json, source, &wanted, |reading, root| {
                     let found = nuget_lock::declarations(root, source);
                     reading.keep(found.into_iter().map(Some), &wanted);
+                })
+            }
+            ManifestFormat::NpmManifest => {
+                Self::of_tree(SourceLanguage::Json, source, &wanted, |reading, root| {
+                    reading.keep(npm_manifest::declarations(root, source), &wanted);
+                })
+            }
+            ManifestFormat::NpmLock => {
+                Self::of_tree(SourceLanguage::Json, source, &wanted, |reading, root| {
+                    reading.keep(npm_lock::declarations(root, source), &wanted);
                 })
             }
             ManifestFormat::MavenPom => {

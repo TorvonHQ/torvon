@@ -1,0 +1,10 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "tweetnacl": "^1.0.0",
+    "tweetnacl-ts": "^1.0.0",
+    "express": "^4.19.0"
+  }
+}

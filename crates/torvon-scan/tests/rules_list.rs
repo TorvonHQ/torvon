@@ -94,8 +94,13 @@ fn every_language_filter_line_names_a_rule_of_that_language() {
     let (_, stdout, _) = run(&["rules", "list", "--lang", "js"]);
     for line in stdout.lines() {
         let id = line.split('\t').next().expect("a first column");
-        assert!(id.ends_with("-js"), "{line:?}");
+        // The libraries of the language's package manager are listed with its rules.
+        assert!(
+            id.ends_with("-js") || id.starts_with("library-npm-"),
+            "{line:?}"
+        );
     }
+    assert!(stdout.lines().any(|line| line.starts_with("library-npm-")));
 }
 
 #[test]

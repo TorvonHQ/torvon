@@ -62,8 +62,15 @@ fn a_huge_catalog_with_one_long_shared_version_is_read_in_linear_time() {
         let _ = writeln!(text, "k{n} = {{ module = \"a:b\", version.ref = \"v\" }}");
     }
     text.push_str("z = \"org.jasypt:jasypt:1.0\"\n");
+    let tree = tempfile::tempdir().expect("temporary folder");
+    fs::write(tree.path().join("libs.versions.toml"), &text).expect("file written");
+    // The clock covers the read, not the building of the detector over the whole catalogue.
+    let detector = support::detector();
+    let source = support::open(tree.path(), WalkLimits::default());
     let started = std::time::Instant::now();
-    let outcome = scan_file("libs.versions.toml", &text);
+    let outcome = detector
+        .scan(&source, &ScanOptions::default())
+        .expect("the scan runs");
     assert!(started.elapsed() < Duration::from_secs(30));
     assert_eq!(packages(&outcome), ["org.jasypt:jasypt"]);
     assert_eq!(outcome.content.libraries[0].location.line, Some(30_004));

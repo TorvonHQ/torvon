@@ -126,57 +126,59 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <a href="#section-0">Post-quantum</a>
 <a href="#section-1">Summary</a>
 <a href="#section-2">Coverage</a>
-<a href="#section-3">Groups<span class="count">27</span></a>
-<a href="#section-4">Findings<span class="count">40</span></a>
-<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-204</span>
+<a href="#section-3">Groups<span class="count">59</span></a>
+<a href="#section-4">Findings<span class="count">86</span></a>
+<a href="#section-5">Libraries<span class="count">7</span></a>
+<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-290</span>
 </nav>
 <main>
 <h1>Scan result</h1>
 <section id="section-0" aria-label="Post-quantum">
 <h2>Post-quantum</h2>
 <div class="big">
-<div><small>Quantum-vulnerable</small><b>16</b></div>
-<div><small>Vulnerable: key exchange or encryption</small><b>4</b></div>
-<div><small>Vulnerable: signature</small><b>4</b></div>
-<div><small>Vulnerable: use not determined</small><b>8</b></div>
-<div><small>Post-quantum in use</small><b>0</b></div>
-<div><small>Hybrid in use</small><b>0</b></div>
-<div><small>Other findings</small><b>24</b></div>
+<div><small>Quantum-vulnerable</small><b>49</b></div>
+<div><small>Vulnerable: key exchange or encryption</small><b>19</b></div>
+<div><small>Vulnerable: signature</small><b>20</b></div>
+<div><small>Vulnerable: use not determined</small><b>10</b></div>
+<div><small>Post-quantum in use</small><b>7</b></div>
+<div><small>Hybrid in use</small><b>3</b></div>
+<div><small>Other findings</small><b>27</b></div>
 </div>
 <h3>Quantum-vulnerable by family</h3>
 <div class="big">
-<div><small>rsa</small><b>8</b></div>
-<div><small>elliptic-curve</small><b>6</b></div>
-<div><small>diffie-hellman</small><b>1</b></div>
-<div><small>dsa</small><b>0</b></div>
+<div><small>rsa</small><b>20</b></div>
+<div><small>elliptic-curve</small><b>25</b></div>
+<div><small>diffie-hellman</small><b>2</b></div>
+<div><small>dsa</small><b>1</b></div>
 <div><small>elgamal</small><b>0</b></div>
 <div><small>family not determined</small><b>1</b></div>
 </div>
 <p>These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.</p>
-<p>Torvon has no rule that detects post-quantum use in: ts. A zero there says nothing about these languages.</p>
+<p>Declared libraries, not classified for post-quantum risk: 7.</p>
 </section>
 <section id="section-1" aria-label="Summary">
 <h2>Summary</h2>
 <div class="head">
 <div class="big">
-<div><small>Findings found</small><b>40</b></div>
-<div><small>Files analyzed</small><b>8</b></div>
+<div><small>Findings found</small><b>93</b></div>
+<div><small>Files analyzed</small><b>22</b></div>
 <div><small>Parse errors</small><b>0</b></div>
-<div><small>Main / test</small><b>40 / 0</b></div>
+<div><small>Main / test</small><b>93 / 0</b></div>
 </div>
 <div class="rows">
-<div class="row"><span class="lbl"><i class="dot c-crit"></i>Critical</span><div class="track"><span class="c-crit" style="width:5.0%"></span></div><b>2</b></div>
-<div class="row"><span class="lbl"><i class="dot c-high"></i>High</span><div class="track"><span class="c-high" style="width:50.0%"></span></div><b>20</b></div>
-<div class="row"><span class="lbl"><i class="dot c-med"></i>Medium</span><div class="track"><span class="c-med" style="width:15.0%"></span></div><b>6</b></div>
-<div class="row"><span class="lbl"><i class="dot c-low"></i>Low</span><div class="track"><span class="c-low" style="width:2.5%"></span></div><b>1</b></div>
-<div class="row"><span class="lbl"><i class="dot c-none"></i>Informational</span><div class="track"><span class="c-none" style="width:27.5%"></span></div><b>11</b></div>
+<div class="row"><span class="lbl"><i class="dot c-crit"></i>Critical</span><div class="track"><span class="c-crit" style="width:2.1%"></span></div><b>2</b></div>
+<div class="row"><span class="lbl"><i class="dot c-high"></i>High</span><div class="track"><span class="c-high" style="width:59.1%"></span></div><b>55</b></div>
+<div class="row"><span class="lbl"><i class="dot c-med"></i>Medium</span><div class="track"><span class="c-med" style="width:6.4%"></span></div><b>6</b></div>
+<div class="row"><span class="lbl"><i class="dot c-low"></i>Low</span><div class="track"><span class="c-low" style="width:1.0%"></span></div><b>1</b></div>
+<div class="row"><span class="lbl"><i class="dot c-none"></i>Informational</span><div class="track"><span class="c-none" style="width:31.1%"></span></div><b>29</b></div>
 </div>
 </div>
 <div class="panel scroll">
 <table>
 <thead><tr><th>Language</th><th class="n">Critical</th><th class="n">High</th><th class="n">Medium</th><th class="n">Low</th><th class="n">Informational</th><th class="n">Total</th></tr></thead>
 <tbody>
-<tr><td class="mono">ts</td><td class="n">2</td><td class="n">20</td><td class="n">6</td><td class="n">1</td><td class="n">11</td><td class="n">40</td></tr>
+<tr><td class="mono">ts</td><td class="n">2</td><td class="n">55</td><td class="n">6</td><td class="n">1</td><td class="n">22</td><td class="n">86</td></tr>
+<tr><td class="mono">manifest</td><td class="n dim">0</td><td class="n dim">0</td><td class="n dim">0</td><td class="n dim">0</td><td class="n">7</td><td class="n">7</td></tr>
 </tbody>
 </table>
 </div>
@@ -189,8 +191,8 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <tbody>
 <tr><td class="mono">java</td><td class="n">67</td><td class="n">0</td><td class="n">0</td></tr>
 <tr><td class="mono">csharp</td><td class="n">39</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="mono">ts</td><td class="n">38</td><td class="n">8</td><td class="n">0</td></tr>
-<tr><td class="mono">js</td><td class="n">38</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">ts</td><td class="n">70</td><td class="n">22</td><td class="n">0</td></tr>
+<tr><td class="mono">js</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
 </tbody>
 </table>
 </div>
@@ -225,20 +227,20 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li>Network traffic</li>
 <li>Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables</li>
 <li>Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python</li>
-<li>Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read</li>
+<li>Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read</li>
 <li>Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off</li>
 <li>Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve</li>
 <li>Cryptographic APIs and libraries that no built-in rule covers</li>
-<li>Post-quantum algorithms in languages other than Java</li>
+<li>Post-quantum algorithms in languages other than Java, TypeScript and JavaScript</li>
 <li>Committed key, keystore and certificate files</li>
 <li>TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files</li>
 <li>Libraries that are not in the built-in list</li>
 <li>Whether the code calls a declared library</li>
 <li>Dependency files of Go, Python and other languages</li>
-<li>package.json and the TypeScript and JavaScript lock files</li>
+<li>yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit</li>
 <li>Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names</li>
 <li>Computed or unusual declarations in Maven, Gradle and .NET project files</li>
-<li>Transitive dependencies, except those listed in packages.lock.json</li>
+<li>Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json</li>
 </ul>
 </div>
 </div>
@@ -246,7 +248,7 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <section id="section-3" aria-label="Remediation groups">
 <h2>Remediation groups</h2>
 <details class="panel gdet" id="group-0">
-<summary><span class="sev critical"><i class="dot c-crit"></i>critical</span><b class="mono">hardcoded-protocol-choice-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-crit" style="width:50%"></span></span><span class="n gcount">2</span></summary>
+<summary><span class="sev critical"><i class="dot c-crit"></i>critical</span><b class="mono">hardcoded-protocol-choice-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-crit" style="width:28%"></span></span><span class="n gcount">2</span></summary>
 <div class="gbody"><p>A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.</p>
 <ol>
 <li class="mono">src/server.ts:5</li>
@@ -254,117 +256,296 @@ tr.more td { color: var(--muted); font-size: 12px; }
 </ol></div>
 </details>
 <details class="panel gdet" id="group-1">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">forge-rsa-key-size-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">webcrypto-key-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa, elliptic-curve</span><span class="gbar"><span class="c-high" style="width:57%"></span></span><span class="n gcount">4</span></summary>
+<div class="gbody"><p>A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/agreement.ts:4</li>
+<li class="mono">src/agreement.ts:5</li>
+<li class="mono">src/webcrypto.ts:1</li>
+<li class="mono">src/webcrypto.ts:2</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-2">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">rsa-private-key-operation-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:28%"></span></span><span class="n gcount">2</span></summary>
+<div class="gbody"><p>An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/agreement.ts:6</li>
+<li class="mono">src/agreement.ts:7</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-3">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">forge-rsa-key-size-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.</p>
 <ol>
 <li class="mono">src/forge.ts:3</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-2">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">key-pair-generator-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa, elliptic-curve</span><span class="gbar"><span class="c-high" style="width:50%"></span></span><span class="n gcount">2</span></summary>
-<div class="gbody"><p>An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</p>
+<details class="panel gdet" id="group-4">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jwe-key-management-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa, elliptic-curve</span><span class="gbar"><span class="c-high" style="width:28%"></span></span><span class="n gcount">2</span></summary>
+<div class="gbody"><p>A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/jwe.ts:4</li>
+<li class="mono">src/jwe.ts:6</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-5">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">key-pair-generator-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa, elliptic-curve, diffie-hellman, dsa</span><span class="gbar"><span class="c-high" style="width:100%"></span></span><span class="n gcount">7</span></summary>
+<div class="gbody"><p>An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</p>
 <ol>
 <li class="mono">src/keys.ts:3</li>
 <li class="mono">src/keys.ts:4</li>
+<li class="mono">src/keytypes.ts:3</li>
+<li class="mono">src/keytypes.ts:4</li>
+<li class="mono">src/keytypes.ts:5</li>
+<li class="mono">src/keytypes.ts:6</li>
+<li class="mono">src/keytypes.ts:7</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-3">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">elliptic-curve-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:75%"></span></span><span class="n gcount">3</span></summary>
+<details class="panel gdet" id="group-6">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">elliptic-curve-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:28%"></span></span><span class="n gcount">2</span></summary>
 <div class="gbody"><p>A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</p>
 <ol>
 <li class="mono">src/keys.ts:4</li>
-<li class="mono">src/keys.ts:5</li>
 <li class="mono">src/webcrypto.ts:2</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-4">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">dh-key-size-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: diffie-hellman</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-7">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">ecdh-key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/keys.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-8">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">dh-key-size-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: diffie-hellman</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
 <ol>
 <li class="mono">src/keys.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-5">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: family not determined</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.</p>
+<details class="panel gdet" id="group-9">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: family not determined</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.</p>
 <ol>
 <li class="mono">src/keys.ts:7</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-6">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">signature-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
+<details class="panel gdet" id="group-10">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">elliptic-key-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:28%"></span></span><span class="n gcount">2</span></summary>
+<div class="gbody"><p>An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/elliptic.ts:3</li>
+<li class="mono">src/libraries/elliptic.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-11">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">elliptic-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/elliptic.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-12">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">elliptic-key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/elliptic.ts:6</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-13">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">forge-ed25519-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/forge.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-14">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">forge-rsa-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/forge.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-15">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">forge-rsa-encryption-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/forge.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-16">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jsrsasign-key-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/jsrsasign.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-17">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jsrsasign-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/jsrsasign.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-18">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">nacl-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/nacl.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-19">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">nacl-key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/nacl.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-20">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">noble-curves-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/noble.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-21">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">noble-curves-key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/noble.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-22">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">noble-curves-key-generation-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/noble.ts:6</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-23">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">node-rsa-key-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/nodersa.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-24">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">node-rsa-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/nodersa.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-25">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">node-rsa-encryption-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/nodersa.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-26">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">openpgp-key-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/openpgp.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-27">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">selfsigned-certificate-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/selfsigned.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-28">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">sodium-signature-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</p>
+<ol>
+<li class="mono">src/libraries/sodium.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-29">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">sodium-key-agreement-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</p>
+<ol>
+<li class="mono">src/libraries/sodium.ts:4</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-30">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">ssh2-key-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</p>
+<ol>
+<li class="mono">src/libraries/ssh2.ts:3</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-31">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">signature-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
 <ol>
 <li class="mono">src/sign.ts:3</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-7">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">signature-weak-hash-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-32">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">signature-weak-hash-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.</p>
 <ol>
 <li class="mono">src/sign.ts:4</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-8">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">cipher-rsa-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:50%"></span></span><span class="n gcount">2</span></summary>
+<details class="panel gdet" id="group-33">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">cipher-rsa-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:28%"></span></span><span class="n gcount">2</span></summary>
 <div class="gbody"><p>RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.</p>
 <ol>
 <li class="mono">src/sign.ts:5</li>
 <li class="mono">src/sign.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-9">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jwt-asymmetric-algorithm-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
+<details class="panel gdet" id="group-34">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jwt-asymmetric-algorithm-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
 <ol>
 <li class="mono">src/token.ts:4</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-10">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jose-asymmetric-algorithm-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
+<details class="panel gdet" id="group-35">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">jose-asymmetric-algorithm-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: elliptic-curve</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</p>
 <ol>
 <li class="mono">src/token.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-11">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">webcrypto-key-quantum-vulnerable-ts</b><span class="tag">ts</span><span class="tag pqc">quantum-vulnerable: rsa, elliptic-curve</span><span class="gbar"><span class="c-high" style="width:50%"></span></span><span class="n gcount">2</span></summary>
-<div class="gbody"><p>A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</p>
-<ol>
-<li class="mono">src/webcrypto.ts:1</li>
-<li class="mono">src/webcrypto.ts:2</li>
-</ol></div>
-</details>
-<details class="panel gdet" id="group-12">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">mac-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-36">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">mac-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash.</p>
 <ol>
 <li class="mono">src/digest.ts:5</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-13">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">hardcoded-key-length-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-37">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">hardcoded-key-length-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:42%"></span></span><span class="n gcount">3</span></summary>
 <div class="gbody"><p>A key length is fixed in code. Read it from configuration so it can change without a new release.</p>
 <ol>
 <li class="mono">src/keys.ts:3</li>
+<li class="mono">src/keytypes.ts:3</li>
+<li class="mono">src/keytypes.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-14">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">legacy-tls-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-38">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">legacy-tls-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.</p>
 <ol>
 <li class="mono">src/server.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-15">
-<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">cipher-legacy-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-39">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">cipher-legacy-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-high" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.</p>
 <ol>
 <li class="mono">src/sign.ts:7</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-16">
-<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:100%"></span></span><span class="n gcount">4</span></summary>
+<details class="panel gdet" id="group-40">
+<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:57%"></span></span><span class="n gcount">4</span></summary>
 <div class="gbody"><p>A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.</p>
 <ol>
 <li class="mono">src/digest.ts:3</li>
@@ -373,50 +554,109 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li class="mono">src/index.ts:9</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-17">
-<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">forge-digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-41">
+<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">forge-digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.</p>
 <ol>
 <li class="mono">src/forge.ts:4</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-18">
-<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">webcrypto-digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-42">
+<summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">webcrypto-digest-weak-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-med" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.</p>
 <ol>
 <li class="mono">src/webcrypto.ts:3</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-19">
-<summary><span class="sev low"><i class="dot c-low"></i>low</span><b class="mono">mac-sha1-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-low" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<details class="panel gdet" id="group-43">
+<summary><span class="sev low"><i class="dot c-low"></i>low</span><b class="mono">mac-sha1-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-low" style="width:14%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice.</p>
 <ol>
 <li class="mono">src/digest.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-20">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">digest-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A current hash is in use. No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-44">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">digest-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A current hash is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/digest.ts:4</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-21">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">mac-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A current MAC is in use. No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-45">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">mac-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A current MAC is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/digest.ts:7</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-22">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">forge-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A current hash is in use. No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-46">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">forge-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A current hash is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/forge.ts:5</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-23">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">tls-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:75%"></span></span><span class="n gcount">3</span></summary>
+<details class="panel gdet" id="group-47">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">sodium-kem-hybrid-ts</b><span class="tag">ts</span><span class="tag">hybrid</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/libraries/sodium.ts:5</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-48">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">sodium-kem-post-quantum-ts</b><span class="tag">ts</span><span class="tag">post-quantum</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/libraries/sodium.ts:6</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-49">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">key-pair-generator-post-quantum-ts</b><span class="tag">ts</span><span class="tag">post-quantum</span><span class="gbar"><span class="c-none" style="width:42%"></span></span><span class="n gcount">3</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/postquantum.ts:6</li>
+<li class="mono">src/postquantum.ts:7</li>
+<li class="mono">src/postquantum.ts:8</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-50">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">kem-operation-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A key encapsulation is in use. Whether it is post-quantum depends on the key it is given, which this rule does not resolve: an ml-kem key is post-quantum, an rsa, ec, x25519 or x448 key is not.</p>
+<ol>
+<li class="mono">src/postquantum.ts:9</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-51">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">noble-post-quantum-ts</b><span class="tag">ts</span><span class="tag">post-quantum</span><span class="gbar"><span class="c-none" style="width:28%"></span></span><span class="n gcount">2</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/postquantum.ts:10</li>
+<li class="mono">src/postquantum.ts:11</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-52">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">noble-post-quantum-hybrid-ts</b><span class="tag">ts</span><span class="tag">hybrid</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/postquantum.ts:12</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-53">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">webcrypto-post-quantum-ts</b><span class="tag">ts</span><span class="tag">post-quantum</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/postquantum.ts:13</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-54">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">webcrypto-hybrid-ts</b><span class="tag">ts</span><span class="tag">hybrid</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</p>
+<ol>
+<li class="mono">src/postquantum.ts:14</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-55">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">tls-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:42%"></span></span><span class="n gcount">3</span></summary>
 <div class="gbody"><p>A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.</p>
 <ol>
 <li class="mono">src/server.ts:4</li>
@@ -424,23 +664,23 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li class="mono">src/server.ts:6</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-24">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">cipher-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A current cipher is in use. No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-56">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">cipher-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/sign.ts:8</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-25">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">jwt-symmetric-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
-<div class="gbody"><p>A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-57">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">jwt-symmetric-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:14%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/token.ts:5</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-26">
-<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">webcrypto-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:75%"></span></span><span class="n gcount">3</span></summary>
-<div class="gbody"><p>A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.</p>
+<details class="panel gdet" id="group-58">
+<summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">webcrypto-recognized-ts</b><span class="tag">ts</span><span class="gbar"><span class="c-none" style="width:42%"></span></span><span class="n gcount">3</span></summary>
+<div class="gbody"><p>A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>
 <li class="mono">src/webcrypto.ts:1</li>
 <li class="mono">src/webcrypto.ts:4</li>
@@ -450,7 +690,7 @@ tr.more td { color: var(--muted); font-size: 12px; }
 </section>
 <section id="section-4" aria-label="Findings">
 <h2>Findings</h2>
-<div class="jump"><a href="#severity-0">critical 2</a><a href="#severity-1">high 20</a><a href="#severity-2">medium 6</a><a href="#severity-3">low 1</a><a href="#severity-4">informational 11</a></div>
+<div class="jump"><a href="#severity-0">critical 2</a><a href="#severity-1">high 55</a><a href="#severity-2">medium 6</a><a href="#severity-3">low 1</a><a href="#severity-4">informational 22</a></div>
 <div class="panel findings-scroll" tabindex="0" role="region" aria-label="Findings list">
 <table>
 <thead><tr><th>Severity</th><th>PQC</th><th>Rule</th><th>Location</th><th>Asset</th><th>Primitive</th><th>Algorithm</th><th class="n">Key</th><th>Context</th><th>Recommendation</th></tr></thead>
@@ -458,25 +698,60 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <tr class="bucket"><td colspan="10" id="severity-0"><i class="dot c-crit"></i>Critical <span class="dim">&middot; 2 listed</span></td></tr>
 <tr><td><span class="sev critical"><i class="dot c-crit"></i>critical</span></td><td class="dim">not marked</td><td class="mono">hardcoded-protocol-choice-ts</td><td class="mono">src/server.ts:5</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">TLSv1.2</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.</td></tr>
 <tr><td><span class="sev critical"><i class="dot c-crit"></i>critical</span></td><td class="dim">not marked</td><td class="mono">hardcoded-protocol-choice-ts</td><td class="mono">src/server.ts:6</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">TLSv1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A protocol version is chosen as a text literal. Read the protocol from configuration so it can change without a new release.</td></tr>
-<tr class="bucket"><td colspan="10" id="severity-1"><i class="dot c-high"></i>High <span class="dim">&middot; 20 listed</span></td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">forge-rsa-key-size-ts</td><td class="mono">src/forge.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n">2,048</td><td><span class="tag">main</span></td><td class="rec">An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keys.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">rsa</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr class="bucket"><td colspan="10" id="severity-1"><i class="dot c-high"></i>High <span class="dim">&middot; 55 listed</span></td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/agreement.ts:4</td><td>algorithm</td><td>key-agree</td><td class="mono">ECDH</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/agreement.ts:5</td><td>algorithm</td><td>pke</td><td class="mono">RSA-OAEP</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange</td><td class="mono">rsa-private-key-operation-ts</td><td class="mono">src/agreement.ts:6</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange</td><td class="mono">rsa-private-key-operation-ts</td><td class="mono">src/agreement.ts:7</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">forge-rsa-key-size-ts</td><td class="mono">src/forge.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">RSA</td><td class="n">2,048</td><td><span class="tag">main</span></td><td class="rec">An RSA key size is written in code. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">jwe-key-management-ts</td><td class="mono">src/jwe.ts:4</td><td>algorithm</td><td>pke</td><td class="mono">RSA-OAEP-256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">jwe-key-management-ts</td><td class="mono">src/jwe.ts:6</td><td>algorithm</td><td>key-agree</td><td class="mono">ECDH-ES+A256KW</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keys.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">rsa</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">elliptic-curve-ts</td><td class="mono">src/keys.ts:4</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">P-256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keys.ts:4</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">ec</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">elliptic-curve-ts</td><td class="mono">src/keys.ts:5</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">secp384r1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keys.ts:4</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">ec</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">ecdh-key-agreement-ts</td><td class="mono">src/keys.ts:5</td><td>algorithm</td><td>key-agree</td><td class="mono">secp384r1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> diffie-hellman &middot; key exchange, collectable-today</td><td class="mono">dh-key-size-ts</td><td class="mono">src/keys.ts:6</td><td>algorithm</td><td>key-agree</td><td class="mono">DH</td><td class="n">2,048</td><td><span class="tag">main</span></td><td class="rec">A Diffie-Hellman parameter size is written in code. The scheme is vulnerable to a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> family not determined &middot; key exchange, collectable-today</td><td class="mono">key-agreement-ts</td><td class="mono">src/keys.ts:7</td><td>algorithm</td><td>key-agree</td><td class="mono">DH</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">signature-quantum-vulnerable-ts</td><td class="mono">src/sign.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">RSA-SHA256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> family not determined &middot; key exchange, collectable-today</td><td class="mono">key-agreement-ts</td><td class="mono">src/keys.ts:7</td><td>algorithm</td><td>key-agree</td><td class="mono">DH</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keytypes.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">rsa-pss</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keytypes.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keytypes.ts:5</td><td>algorithm</td><td>key-agree</td><td class="mono">x25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> dsa &middot; signature</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keytypes.ts:6</td><td>algorithm</td><td>signature</td><td class="mono">dsa</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> diffie-hellman &middot; key exchange, collectable-today</td><td class="mono">key-pair-generator-quantum-vulnerable-ts</td><td class="mono">src/keytypes.ts:7</td><td>algorithm</td><td>key-agree</td><td class="mono">dh</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">elliptic-key-ts</td><td class="mono">src/libraries/elliptic.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">secp256k1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">elliptic-key-ts</td><td class="mono">src/libraries/elliptic.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">elliptic-signature-ts</td><td class="mono">src/libraries/elliptic.ts:5</td><td>algorithm</td><td>signature</td><td class="mono">EC</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">elliptic-key-agreement-ts</td><td class="mono">src/libraries/elliptic.ts:6</td><td>algorithm</td><td>key-agree</td><td class="mono">ECDH</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">forge-ed25519-ts</td><td class="mono">src/libraries/forge.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">Ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">forge-rsa-signature-ts</td><td class="mono">src/libraries/forge.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">forge-rsa-encryption-ts</td><td class="mono">src/libraries/forge.ts:5</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">jsrsasign-key-ts</td><td class="mono">src/libraries/jsrsasign.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">EC</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">jsrsasign-signature-ts</td><td class="mono">src/libraries/jsrsasign.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">SHA256withRSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">nacl-signature-ts</td><td class="mono">src/libraries/nacl.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">Ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">nacl-key-agreement-ts</td><td class="mono">src/libraries/nacl.ts:4</td><td>algorithm</td><td>key-agree</td><td class="mono">X25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">noble-curves-signature-ts</td><td class="mono">src/libraries/noble.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">secp256k1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">noble-curves-key-agreement-ts</td><td class="mono">src/libraries/noble.ts:5</td><td>algorithm</td><td>key-agree</td><td class="mono">x25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">noble-curves-key-generation-ts</td><td class="mono">src/libraries/noble.ts:6</td><td>algorithm</td><td>signature</td><td class="mono">ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">node-rsa-key-ts</td><td class="mono">src/libraries/nodersa.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">node-rsa-signature-ts</td><td class="mono">src/libraries/nodersa.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">node-rsa-encryption-ts</td><td class="mono">src/libraries/nodersa.ts:5</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">openpgp-key-ts</td><td class="mono">src/libraries/openpgp.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">ecc</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">selfsigned-certificate-ts</td><td class="mono">src/libraries/selfsigned.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">sodium-signature-ts</td><td class="mono">src/libraries/sodium.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">Ed25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; key exchange, collectable-today</td><td class="mono">sodium-key-agreement-ts</td><td class="mono">src/libraries/sodium.ts:4</td><td>algorithm</td><td>key-agree</td><td class="mono">X25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">ssh2-key-ts</td><td class="mono">src/libraries/ssh2.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">ecdsa</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">signature-quantum-vulnerable-ts</td><td class="mono">src/sign.ts:3</td><td>algorithm</td><td>signature</td><td class="mono">RSA-SHA256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">signature-weak-hash-ts</td><td class="mono">src/sign.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">RSA-SHA1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange</td><td class="mono">cipher-rsa-ts</td><td class="mono">src/sign.ts:5</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange</td><td class="mono">cipher-rsa-ts</td><td class="mono">src/sign.ts:6</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">jwt-asymmetric-algorithm-ts</td><td class="mono">src/token.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">RS256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">jose-asymmetric-algorithm-ts</td><td class="mono">src/token.ts:6</td><td>algorithm</td><td>signature</td><td class="mono">ES256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; use not determined</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/webcrypto.ts:1</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">RSA-PSS</td><td class="n">3,072</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">cipher-rsa-ts</td><td class="mono">src/sign.ts:5</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; key exchange, collectable-today</td><td class="mono">cipher-rsa-ts</td><td class="mono">src/sign.ts:6</td><td>algorithm</td><td>pke</td><td class="mono">RSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">jwt-asymmetric-algorithm-ts</td><td class="mono">src/token.ts:4</td><td>algorithm</td><td>signature</td><td class="mono">RS256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">jose-asymmetric-algorithm-ts</td><td class="mono">src/token.ts:6</td><td>algorithm</td><td>signature</td><td class="mono">ES256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> rsa &middot; signature</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/webcrypto.ts:1</td><td>algorithm</td><td>signature</td><td class="mono">RSA-PSS</td><td class="n">3,072</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">elliptic-curve-ts</td><td class="mono">src/webcrypto.ts:2</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">P-384</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.</td></tr>
-<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; use not determined</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/webcrypto.ts:2</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">ECDSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td><span class="tag pqc">quantum-vulnerable</span> elliptic-curve &middot; signature</td><td class="mono">webcrypto-key-quantum-vulnerable-ts</td><td class="mono">src/webcrypto.ts:2</td><td>algorithm</td><td>signature</td><td class="mono">ECDSA</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">mac-weak-ts</td><td class="mono">src/digest.ts:5</td><td>algorithm</td><td>mac</td><td class="mono">md5</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">hardcoded-key-length-ts</td><td class="mono">src/keys.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n">2,048</td><td><span class="tag">main</span></td><td class="rec">A key length is fixed in code. Read it from configuration so it can change without a new release.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">hardcoded-key-length-ts</td><td class="mono">src/keytypes.ts:3</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n">3,072</td><td><span class="tag">main</span></td><td class="rec">A key length is fixed in code. Read it from configuration so it can change without a new release.</td></tr>
+<tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">hardcoded-key-length-ts</td><td class="mono">src/keytypes.ts:6</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n">2,048</td><td><span class="tag">main</span></td><td class="rec">A key length is fixed in code. Read it from configuration so it can change without a new release.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">legacy-tls-ts</td><td class="mono">src/server.ts:6</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">TLSv1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later.</td></tr>
 <tr><td><span class="sev high"><i class="dot c-high"></i>high</span></td><td class="dim">not marked</td><td class="mono">cipher-legacy-ts</td><td class="mono">src/sign.ts:7</td><td>algorithm</td><td>block-cipher</td><td class="mono">des-ede3</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.</td></tr>
 <tr class="bucket"><td colspan="10" id="severity-2"><i class="dot c-med"></i>Medium <span class="dim">&middot; 6 listed</span></td></tr>
@@ -488,18 +763,47 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <tr><td><span class="sev medium"><i class="dot c-med"></i>medium</span></td><td class="dim">not marked</td><td class="mono">webcrypto-digest-weak-ts</td><td class="mono">src/webcrypto.ts:3</td><td>algorithm</td><td>hash</td><td class="mono">SHA-1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A weak hash is in use (SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key.</td></tr>
 <tr class="bucket"><td colspan="10" id="severity-3"><i class="dot c-low"></i>Low <span class="dim">&middot; 1 listed</span></td></tr>
 <tr><td><span class="sev low"><i class="dot c-low"></i>low</span></td><td class="dim">not marked</td><td class="mono">mac-sha1-ts</td><td class="mono">src/digest.ts:6</td><td>algorithm</td><td>mac</td><td class="mono">sha1</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice.</td></tr>
-<tr class="bucket"><td colspan="10" id="severity-4"><i class="dot c-none"></i>Informational <span class="dim">&middot; 11 listed</span></td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">digest-recognized-ts</td><td class="mono">src/digest.ts:4</td><td>algorithm</td><td>hash</td><td class="mono">sha256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current hash is in use. No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">mac-recognized-ts</td><td class="mono">src/digest.ts:7</td><td>algorithm</td><td>mac</td><td class="mono">sha512</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current MAC is in use. No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">forge-recognized-ts</td><td class="mono">src/forge.ts:5</td><td>algorithm</td><td>hash</td><td class="mono">sha256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current hash is in use. No action is needed; it is listed for the inventory.</td></tr>
+<tr class="bucket"><td colspan="10" id="severity-4"><i class="dot c-none"></i>Informational <span class="dim">&middot; 22 listed</span></td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">digest-recognized-ts</td><td class="mono">src/digest.ts:4</td><td>algorithm</td><td>hash</td><td class="mono">sha256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current hash is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">mac-recognized-ts</td><td class="mono">src/digest.ts:7</td><td>algorithm</td><td>mac</td><td class="mono">sha512</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current MAC is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">forge-recognized-ts</td><td class="mono">src/forge.ts:5</td><td>algorithm</td><td>hash</td><td class="mono">sha256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current hash is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">hybrid</span></td><td class="mono">sodium-kem-hybrid-ts</td><td class="mono">src/libraries/sodium.ts:5</td><td>algorithm</td><td>kem</td><td class="mono">X-Wing</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">sodium-kem-post-quantum-ts</td><td class="mono">src/libraries/sodium.ts:6</td><td>algorithm</td><td>kem</td><td class="mono">ML-KEM-768</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">key-pair-generator-post-quantum-ts</td><td class="mono">src/postquantum.ts:6</td><td>algorithm</td><td>kem</td><td class="mono">ml-kem-768</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">key-pair-generator-post-quantum-ts</td><td class="mono">src/postquantum.ts:7</td><td>algorithm</td><td>signature</td><td class="mono">ml-dsa-65</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">key-pair-generator-post-quantum-ts</td><td class="mono">src/postquantum.ts:8</td><td>algorithm</td><td>signature</td><td class="mono">slh-dsa-sha2-128s</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">kem-operation-ts</td><td class="mono">src/postquantum.ts:9</td><td>algorithm</td><td>kem</td><td class="mono">unspecified</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A key encapsulation is in use. Whether it is post-quantum depends on the key it is given, which this rule does not resolve: an ml-kem key is post-quantum, an rsa, ec, x25519 or x448 key is not.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">noble-post-quantum-ts</td><td class="mono">src/postquantum.ts:10</td><td>algorithm</td><td>kem</td><td class="mono">ml_kem768</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">noble-post-quantum-ts</td><td class="mono">src/postquantum.ts:11</td><td>algorithm</td><td>signature</td><td class="mono">ml_dsa65</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">hybrid</span></td><td class="mono">noble-post-quantum-hybrid-ts</td><td class="mono">src/postquantum.ts:12</td><td>algorithm</td><td>kem</td><td class="mono">ml_kem768_x25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">post-quantum</span></td><td class="mono">webcrypto-post-quantum-ts</td><td class="mono">src/postquantum.ts:13</td><td>algorithm</td><td>kem</td><td class="mono">ML-KEM-768</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td><span class="tag">hybrid</span></td><td class="mono">webcrypto-hybrid-ts</td><td class="mono">src/postquantum.ts:14</td><td>algorithm</td><td>kem</td><td class="mono">MLKEM768-X25519</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.</td></tr>
 <tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">tls-recognized-ts</td><td class="mono">src/server.ts:4</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.</td></tr>
 <tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">tls-recognized-ts</td><td class="mono">src/server.ts:5</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.</td></tr>
 <tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">tls-recognized-ts</td><td class="mono">src/server.ts:6</td><td>protocol</td><td class="dim">&ndash;</td><td class="mono">unspecified</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A TLS client or server is created here. Its version and ciphers are rated by the rules that read their options; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">cipher-recognized-ts</td><td class="mono">src/sign.ts:8</td><td>algorithm</td><td>block-cipher</td><td class="mono">aes-256-gcm</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current cipher is in use. No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">jwt-symmetric-recognized-ts</td><td class="mono">src/token.ts:5</td><td>algorithm</td><td>mac</td><td class="mono">HS256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:1</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">SHA-256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:4</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">SHA-512</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.</td></tr>
-<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:5</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">AES-GCM</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">cipher-recognized-ts</td><td class="mono">src/sign.ts:8</td><td>algorithm</td><td>block-cipher</td><td class="mono">aes-256-gcm</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">jwt-symmetric-recognized-ts</td><td class="mono">src/token.ts:5</td><td>algorithm</td><td>mac</td><td class="mono">HS256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:1</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">SHA-256</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:4</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">SHA-512</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+<tr><td><span class="sev informational"><i class="dot c-none"></i>informational</span></td><td class="dim">not marked</td><td class="mono">webcrypto-recognized-ts</td><td class="mono">src/webcrypto.ts:5</td><td>algorithm</td><td class="dim">&ndash;</td><td class="mono">AES-GCM</td><td class="n dim">&ndash;</td><td><span class="tag">main</span></td><td class="rec">A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="section-5" aria-label="Declared libraries">
+<h2>Declared libraries <span class="dim">&middot; 7 listed</span></h2>
+<p class="dim">Each row is a library declared in a manifest or listed in a lock file. This does not show whether the code calls it. Each one is counted above as informational.</p>
+<div class="panel findings-scroll" tabindex="0" role="region" aria-label="Libraries list">
+<table>
+<thead><tr><th>Library</th><th>Package type</th><th>Version</th><th>Relation</th><th>Location</th><th>Context</th><th>Recommendation</th></tr></thead>
+<tbody>
+<tr><td class="mono">jose</td><td>npm</td><td class="mono">^5.9.6 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:6</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">jsonwebtoken</td><td>npm</td><td class="mono">^9.0.2 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:7</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">node-forge</td><td>npm</td><td class="mono">^1.3.1 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:8</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">@noble/curves</td><td>npm</td><td class="mono">^1.8.1 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:9</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">@noble/post-quantum</td><td>npm</td><td class="mono">^0.4.1 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:10</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">tweetnacl</td><td>npm</td><td class="mono">^1.0.3 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:11</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
+<tr><td class="mono">selfsigned</td><td>npm</td><td class="mono">^2.4.1 <span class="dim">as written</span></td><td>direct</td><td class="mono">package.json:15</td><td><span class="tag">main</span></td><td class="rec">Record where the code calls this library and with which algorithms and key sizes.</td></tr>
 </tbody>
 </table>
 </div>

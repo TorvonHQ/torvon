@@ -1,9 +1,10 @@
-//! Reads the extended fields: anti-pattern, asset, primitive, file scope, search,
-//! redaction and the key-size severity band.
+//! Reads the extended fields: per-algorithm values, anti-pattern, asset, primitive, file
+//! scope, search, redaction and the key-size severity band.
 
 use toml::{Table, Value};
 use torvon_cbom::{AssetKind, Primitive};
 
+use crate::algorithm_variant::AlgorithmVariant;
 use crate::anti_pattern::AntiPattern;
 use crate::config_grammar::ConfigGrammar;
 use crate::file_scope::{FileScope, ScopeFault, ScopeTarget, MAX_SCOPE_ENTRIES};
@@ -15,8 +16,10 @@ use crate::rule_problem::ProblemKind;
 const BAND_FIELDS: [&str; 2] = ["below", "severity"];
 const BAND_PREFIX: &str = "severity_by_key_size.";
 
-/// The extended fields as read. `asset` and `files` are `None` after a reported problem.
+/// The extended fields as read. `by_algorithm`, `asset` and `files` are `None` after a
+/// reported problem.
 pub(crate) struct Extended {
+    pub(crate) by_algorithm: Option<Vec<AlgorithmVariant>>,
     pub(crate) grammar: Option<ConfigGrammar>,
     pub(crate) anti_pattern: Option<AntiPattern>,
     pub(crate) asset: Option<AssetKind>,
@@ -31,6 +34,7 @@ impl Reader<'_> {
     pub(crate) fn extended(&mut self, table: &Table, language: Option<Language>) -> Extended {
         let grammar = self.choice::<ConfigGrammar>(table, "grammar", Presence::Optional);
         Extended {
+            by_algorithm: self.by_algorithm(table),
             grammar,
             anti_pattern: self.choice::<AntiPattern>(table, "anti_pattern", Presence::Optional),
             asset: self.choice::<AssetKind>(table, "asset", Presence::Required),

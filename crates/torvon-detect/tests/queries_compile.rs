@@ -58,3 +58,43 @@ expression = "(no_such_node) @finding"
     let error = TreeSitterDetector::new(&set).expect_err("the query does not compile");
     assert_eq!(error.rule, "broken-java");
 }
+
+/// A rule that tests a capture inside an optional node: the engine refuses it, since a present
+/// node whose predicate fails drops the whole match.
+const OPTIONAL_PREDICATE: &str = r#"schema = 1
+
+[[rule]]
+id = "optional-size-ts"
+language = "ts"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "RSA"
+recommendation = "Plan the migration."
+positive = ["ts/optional-size-ts/positive-01.ts"]
+negative = ["ts/optional-size-ts/negative-01.ts"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(object
+  (pair key: (property_identifier) @option value: (_)) @finding
+  (pair key: (property_identifier) @size_option value: (number) @key_size_maybe)?
+  (#eq? @option "name")
+  (#eq? @size_option "modulusLength"))
+'''
+context_any = ["subtle"]
+"#;
+
+#[test]
+fn a_predicate_on_an_optional_capture_is_refused() {
+    let set = torvon_rules::load_rules(&[("optional.toml", OPTIONAL_PREDICATE.as_bytes())])
+        .expect("the rule file loads");
+    let reason = TreeSitterDetector::new(&set)
+        .err()
+        .map(|error| error.to_string())
+        .expect("the engine refuses the rule");
+    assert!(reason.contains("@size_option"), "{reason}");
+}

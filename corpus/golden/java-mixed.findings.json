@@ -22,13 +22,13 @@
         "files_analyzed": 0,
         "files_with_parse_errors": 0,
         "language": "ts",
-        "rules": 38
+        "rules": 70
       },
       {
         "files_analyzed": 0,
         "files_with_parse_errors": 0,
         "language": "js",
-        "rules": 38
+        "rules": 70
       }
     ],
     "no_post_quantum_detection": [],
@@ -39,20 +39,20 @@
       "Network traffic",
       "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
       "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
-      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
       "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
       "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
       "Cryptographic APIs and libraries that no built-in rule covers",
-      "Post-quantum algorithms in languages other than Java",
+      "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
       "Committed key, keystore and certificate files",
       "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
       "Libraries that are not in the built-in list",
       "Whether the code calls a declared library",
       "Dependency files of Go, Python and other languages",
-      "package.json and the TypeScript and JavaScript lock files",
+      "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
       "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
       "Computed or unusual declarations in Maven, Gradle and .NET project files",
-      "Transitive dependencies, except those listed in packages.lock.json"
+      "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
     ],
     "skipped": {
       "binary": 0,
@@ -106,7 +106,7 @@
       "line": 7,
       "pqc": "vulnerable",
       "primitive": "unknown",
-      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-java",
       "severity": "high"
     },
@@ -192,7 +192,7 @@
           "line": 7
         }
       ],
-      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-java",
       "severity": "high"
     },
@@ -275,5 +275,5 @@
       }
     }
   },
-  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-290"
 }

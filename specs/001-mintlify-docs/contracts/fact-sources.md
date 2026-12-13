@@ -10,5 +10,8 @@
 | `torvon:` properties | a CBOM produced from `corpus/` by the built binary; `crates/torvon-cbom` | `reference/cbom-format` |
 | Languages and rule format | `torvon langs list`, `crates/torvon-rules/rules/README.md` | `reference/detectors-and-rules` |
 | What is not analyzed | `README.md`, `corpus/README.md` | `reference/limits` |
+| Dependency files read (npm included) and the `package-type` values | `crates/torvon-detect/src/manifest/format.rs`, `crates/torvon-cbom/src/contract/library.rs`, `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |
+| Third-party JavaScript libraries and the import requirement | `crates/torvon-rules/rules/ts.toml`, `js.toml` (`imports`), `corpus/README.md` | `reference/detectors-and-rules`, `reference/limits` |
+| Track, status and primitive per algorithm name; `track` on post-quantum findings | `crates/torvon-rules/rules/README.md` (`by_algorithm`), `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |
 
 Where sources disagree, the built tool wins and the disagreement is reported to the maintainer.

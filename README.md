@@ -73,7 +73,7 @@ Open `report/torvon-report.html` to read the results.
 
 - **Source code:** Java, C#, TypeScript and JavaScript (`torvon langs list`).
 - **.NET configuration:** Kestrel endpoints and certificates and `machineKey` in `appsettings*.json`, `web.config` (including `web.*.config`) and `app.config`.
-- **Dependency files:** Maven, Gradle and NuGet, for a built-in list of cryptographic libraries.
+- **Dependency files:** Maven, Gradle, NuGet and npm (`package.json`, `package-lock.json`, `npm-shrinkwrap.json`), for a built-in list of cryptographic libraries.
 
 `torvon rules list` shows the built-in rules.
 
@@ -82,7 +82,7 @@ Open `report/torvon-report.html` to read the results.
 No findings does not mean that a repository is safe. Among other things, Torvon/Scan does not examine:
 
 - source code in other languages, including Go and Python;
-- `package.json` and the npm lock files;
+- `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
 - committed key, keystore and certificate files;
 - TLS and cryptography settings in Spring, server and infrastructure configuration;
 - cryptography reached through wrappers, reflection or values built at run time;
@@ -105,11 +105,12 @@ Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript d
 
 `track` and `status` appear only where a rule sets them. A missing `status` does not mean that data is safe from later decryption. Limits of this version:
 
-- C# findings never carry `status`, and neither do TypeScript or JavaScript RSA encryption calls;
+- C# findings never carry `status`;
 - .NET configuration findings are never marked vulnerable, and dependency entries carry no mark;
-- post-quantum use is detected in Java only, for the APIs the built-in rules name;
+- post-quantum use is detected in Java, TypeScript and JavaScript, for the APIs the built-in rules name;
 - a TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked;
-- `publicEncrypt` and similar calls are marked on any receiver.
+- `publicEncrypt` and similar calls are marked on any receiver;
+- third-party JavaScript library calls (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned; libsodium through `libsodium-wrappers` and `libsodium-wrappers-sumo`) are found only in a file that imports the library, and a method of the same name on a local object of another API in that file may be reported as that library's. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not.
 
 ## Commands
 

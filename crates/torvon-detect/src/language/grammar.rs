@@ -18,14 +18,40 @@ pub fn grammar(language: SourceLanguage) -> tree_sitter::Language {
     }
 }
 
-/// The helper patterns of the three grammars of TypeScript and JavaScript. They use only node
-/// kinds that the three share. Class constants (`static readonly ALG`) are different kinds in
-/// TypeScript and JavaScript and are not resolved.
-const SCRIPT_HELPER_PATTERNS: &str = "(comment) @comment\n\
-     (variable_declarator name: (identifier) @const_name value: (_) @const_value)\n\
-     (assignment_expression left: (identifier) @assigned)\n\
-     (augmented_assignment_expression left: (identifier) @assigned)\n\
-     (update_expression argument: (identifier) @assigned)\n";
+/// The helper patterns the three grammars of TypeScript and JavaScript share, using only node
+/// kinds the three have. `@import_source` is the module an import names, `@import_binding` the
+/// local name it binds when it binds one, and `@import_call` the `require` callee. Class
+/// constants (`static readonly ALG`) are different kinds in TypeScript and JavaScript and are
+/// not resolved.
+macro_rules! script_helper_patterns {
+    () => {
+        "(comment) @comment
+     (variable_declarator name: (identifier) @const_name value: (_) @const_value)
+     (assignment_expression left: (identifier) @assigned)
+     (augmented_assignment_expression left: (identifier) @assigned)
+     (update_expression argument: (identifier) @assigned)
+     (import_statement source: (string (string_fragment) @import_source))
+     (import_statement (import_clause (identifier) @import_binding) source: (string (string_fragment) @import_source))
+     (import_statement (import_clause (namespace_import (identifier) @import_binding)) source: (string (string_fragment) @import_source))
+     (import_statement (import_clause (named_imports (import_specifier name: (identifier) @import_binding !alias))) source: (string (string_fragment) @import_source))
+     (import_statement (import_clause (named_imports (import_specifier alias: (identifier) @import_binding))) source: (string (string_fragment) @import_source))
+     (export_statement source: (string (string_fragment) @import_source))
+     (call_expression function: (import) arguments: (arguments . (string (string_fragment) @import_source)))
+     (call_expression function: (identifier) @import_call arguments: (arguments . (string (string_fragment) @import_source)) (#eq? @import_call \"require\"))
+     (variable_declarator name: (identifier) @import_binding value: (call_expression function: (identifier) @import_call arguments: (arguments . (string (string_fragment) @import_source))) (#eq? @import_call \"require\"))
+     (variable_declarator name: (object_pattern [(shorthand_property_identifier_pattern) @import_binding (pair_pattern value: (identifier) @import_binding)]) value: (call_expression function: (identifier) @import_call arguments: (arguments . (string (string_fragment) @import_source))) (#eq? @import_call \"require\"))
+"
+    };
+}
+
+/// The helper patterns of JavaScript.
+const JAVASCRIPT_HELPER_PATTERNS: &str = script_helper_patterns!();
+
+/// The helper patterns of TypeScript: JavaScript's, and `import x = require("p")`.
+const TYPESCRIPT_HELPER_PATTERNS: &str = concat!(
+    script_helper_patterns!(),
+    "(import_statement (import_require_clause (identifier) @import_binding source: (string (string_fragment) @import_source)))\n"
+);
 
 /// The helper patterns of C#. The initializer of a variable is an unnamed child, so `@const_value`
 /// is taken as the node after the name, restricted to the kinds the resolver reads (this is
@@ -41,8 +67,10 @@ const CSHARP_HELPER_PATTERNS: &str = "(comment) @comment
 
 /// Query patterns that the engine places before the rules of a language. They capture, by
 /// name: `@comment` (every comment, so the text can be masked), `@const_name` with
-/// `@const_value` (a declaration with an initializer) and `@assigned` (a name that is assigned
-/// again). The rules never see these captures; the engine reads them to resolve constants.
+/// `@const_value` (a declaration with an initializer), `@assigned` (a name that is assigned
+/// again) and, in TypeScript and JavaScript, `@import_source` with `@import_binding` (what a
+/// file imports). The rules never see these captures; the engine reads them to resolve
+/// constants and to collect the imports of a file.
 #[must_use]
 pub const fn helper_patterns(language: SourceLanguage) -> &'static str {
     match language {
@@ -62,7 +90,8 @@ pub const fn helper_patterns(language: SourceLanguage) -> &'static str {
              (inc_statement (identifier) @assigned)\n\
              (dec_statement (identifier) @assigned)\n"
         }
-        SourceLanguage::Ts | SourceLanguage::Tsx | SourceLanguage::Js => SCRIPT_HELPER_PATTERNS,
+        SourceLanguage::Ts | SourceLanguage::Tsx => TYPESCRIPT_HELPER_PATTERNS,
+        SourceLanguage::Js => JAVASCRIPT_HELPER_PATTERNS,
         SourceLanguage::Csharp => CSHARP_HELPER_PATTERNS,
         SourceLanguage::Json => "(comment) @comment
 ",
@@ -87,6 +116,18 @@ mod tests {
             if language.config_grammar().is_none() {
                 for wanted in ["const_name", "const_value", "assigned"] {
                     assert!(names.contains(&wanted), "{}: {wanted}", language.name());
+                }
+                let script = matches!(
+                    language,
+                    SourceLanguage::Ts | SourceLanguage::Tsx | SourceLanguage::Js
+                );
+                for wanted in ["import_source", "import_binding"] {
+                    assert_eq!(
+                        names.contains(&wanted),
+                        script,
+                        "{}: {wanted}",
+                        language.name()
+                    );
                 }
             } else {
                 assert_eq!(names, ["comment"], "{}", language.name());

@@ -111,7 +111,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''(Rsa(Ssa)?(Pss)?Sha(256|384|512)(Signature)?|EcdsaSha(256|384|512)(Signature)?|(RS|ES|PS)(256|384|512)|ES256K|EdDSA)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["csharp/jwt-asymmetric-algorithm-csharp/positive-01.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-02.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-03.cs", "csharp/jwt-asymmetric-algorithm-csharp/positive-04.cs"]
 negative = ["csharp/jwt-asymmetric-algorithm-csharp/negative-01.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-02.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-03.cs", "csharp/jwt-asymmetric-algorithm-csharp/negative-04.cs"]
 
@@ -345,7 +345,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(RSA|DSA|ECDsa|ECDiffieHellman|RSACryptoServiceProvider|RSACng|RSAOpenSsl|DSACryptoServiceProvider|DSACng|DSAOpenSsl|ECDsaCng|ECDsaOpenSsl|ECDiffieHellmanCng|ECDiffieHellmanOpenSsl)'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
 positive = ["csharp/key-generator-quantum-vulnerable-csharp/positive-01.cs", "csharp/key-generator-quantum-vulnerable-csharp/positive-02.cs"]
 negative = ["csharp/key-generator-quantum-vulnerable-csharp/negative-01.cs", "csharp/key-generator-quantum-vulnerable-csharp/negative-02.cs"]
 
@@ -411,7 +411,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm = "unspecified"
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
 positive = ["csharp/signature-quantum-vulnerable-csharp/positive-01.cs", "csharp/signature-quantum-vulnerable-csharp/positive-02.cs"]
 negative = ["csharp/signature-quantum-vulnerable-csharp/negative-01.cs", "csharp/signature-quantum-vulnerable-csharp/negative-02.cs"]
 
@@ -490,7 +490,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "hash"
 algorithm_match = '''(SHA256|SHA384|SHA512|SHA3_256|SHA3_384|SHA3_512|SHA256Managed|SHA384Managed|SHA512Managed|SHA256Cng|SHA384Cng|SHA512Cng|SHA256CryptoServiceProvider|SHA384CryptoServiceProvider|SHA512CryptoServiceProvider)'''
-recommendation = "A current hash is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current hash is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/digest-recognized-csharp/positive-01.cs", "csharp/digest-recognized-csharp/positive-02.cs"]
 negative = ["csharp/digest-recognized-csharp/negative-01.cs", "csharp/digest-recognized-csharp/negative-02.cs"]
 
@@ -577,7 +577,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "mac"
 algorithm_match = '''(HMACSHA256|HMACSHA384|HMACSHA512|HMACSHA3_256|HMACSHA3_384|HMACSHA3_512)'''
-recommendation = "A current MAC is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current MAC is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/mac-recognized-csharp/positive-01.cs", "csharp/mac-recognized-csharp/positive-02.cs"]
 negative = ["csharp/mac-recognized-csharp/negative-01.cs", "csharp/mac-recognized-csharp/negative-02.cs"]
 
@@ -632,7 +632,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''(Aes|AesGcm|AesCcm|ChaCha20Poly1305|AesCng|AesManaged|AesCryptoServiceProvider)'''
-recommendation = "A current cipher is in use. No action is needed; it is listed for the inventory."
+recommendation = "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/cipher-recognized-csharp/positive-01.cs", "csharp/cipher-recognized-csharp/positive-02.cs"]
 negative = ["csharp/cipher-recognized-csharp/negative-01.cs", "csharp/cipher-recognized-csharp/negative-02.cs"]
 
@@ -684,7 +684,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "mac"
 algorithm_match = '''(HmacSha(256|384|512)(Signature)?|HS(256|384|512))'''
-recommendation = "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory."
+recommendation = "A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/jwt-symmetric-recognized-csharp/positive-01.cs", "csharp/jwt-symmetric-recognized-csharp/positive-02.cs"]
 negative = ["csharp/jwt-symmetric-recognized-csharp/negative-01.cs", "csharp/jwt-symmetric-recognized-csharp/negative-02.cs"]
 
@@ -738,7 +738,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "ae"
 algorithm = "data-protection-algorithms"
-recommendation = "The ASP.NET Core Data Protection algorithms are chosen in code. No action is needed; it is listed for the inventory."
+recommendation = "The ASP.NET Core Data Protection algorithms are chosen in code. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/data-protection-algorithm-recognized-csharp/positive-01.cs", "csharp/data-protection-algorithm-recognized-csharp/positive-02.cs"]
 negative = ["csharp/data-protection-algorithm-recognized-csharp/negative-01.cs", "csharp/data-protection-algorithm-recognized-csharp/negative-02.cs"]
 

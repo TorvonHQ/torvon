@@ -1,3 +1,3 @@
-import { createECDH } from "crypto";
+import { generateKeyPairSync } from "crypto";
 
-export const ecdh = createECDH("secp256k1");
+export const pair = generateKeyPairSync("ec", { namedCurve: "P-256" });

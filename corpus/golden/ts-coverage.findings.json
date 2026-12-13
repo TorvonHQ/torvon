@@ -1,6 +1,6 @@
 {
   "coverage": {
-    "files_analyzed": 8,
+    "files_analyzed": 22,
     "files_with_parse_errors": 0,
     "findings_left_out": 0,
     "incomplete": [],
@@ -19,21 +19,19 @@
         "rules": 39
       },
       {
-        "files_analyzed": 8,
+        "files_analyzed": 22,
         "files_with_parse_errors": 0,
         "language": "ts",
-        "rules": 38
+        "rules": 70
       },
       {
         "files_analyzed": 0,
         "files_with_parse_errors": 0,
         "language": "js",
-        "rules": 38
+        "rules": 70
       }
     ],
-    "no_post_quantum_detection": [
-      "ts"
-    ],
+    "no_post_quantum_detection": [],
     "not_measured": [
       "Cloud and vault settings",
       "Runtime behavior",
@@ -41,20 +39,20 @@
       "Network traffic",
       "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
       "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
-      "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
       "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
       "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
       "Cryptographic APIs and libraries that no built-in rule covers",
-      "Post-quantum algorithms in languages other than Java",
+      "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
       "Committed key, keystore and certificate files",
       "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
       "Libraries that are not in the built-in list",
       "Whether the code calls a declared library",
       "Dependency files of Go, Python and other languages",
-      "package.json and the TypeScript and JavaScript lock files",
+      "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
       "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
       "Computed or unusual declarations in Maven, Gradle and .NET project files",
-      "Transitive dependencies, except those listed in packages.lock.json"
+      "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
     ],
     "skipped": {
       "binary": 0,
@@ -98,7 +96,73 @@
       "severity": "critical"
     },
     {
-      "algorithm": "unspecified",
+      "algorithm": "ECDH",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/agreement.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA-OAEP",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/agreement.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/agreement.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "rsa-private-key-operation-ts",
+      "severity": "high",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/agreement.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "rsa-private-key-operation-ts",
+      "severity": "high",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
       "family": "rsa",
@@ -113,6 +177,40 @@
       "severity": "high"
     },
     {
+      "algorithm": "RSA-OAEP-256",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/jwe.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "jwe-key-management-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "ECDH-ES+A256KW",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/jwe.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "jwe-key-management-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
       "algorithm": "rsa",
       "asset": "algorithm",
       "context": "main",
@@ -123,7 +221,7 @@
       "line": 3,
       "pqc": "vulnerable",
       "primitive": "unknown",
-      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-quantum-vulnerable-ts",
       "severity": "high"
     },
@@ -153,7 +251,7 @@
       "line": 4,
       "pqc": "vulnerable",
       "primitive": "unknown",
-      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-quantum-vulnerable-ts",
       "severity": "high"
     },
@@ -167,10 +265,12 @@
       "language": "ts",
       "line": 5,
       "pqc": "vulnerable",
-      "primitive": "unknown",
-      "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
-      "rule": "elliptic-curve-ts",
-      "severity": "high"
+      "primitive": "key-agree",
+      "recommendation": "An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "ecdh-key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
     },
     {
       "algorithm": "DH",
@@ -200,11 +300,446 @@
       "line": 7,
       "pqc": "vulnerable",
       "primitive": "key-agree",
-      "recommendation": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "recommendation": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
       "rule": "key-agreement-ts",
       "severity": "high",
       "status": "collectable-today",
       "track": "A"
+    },
+    {
+      "algorithm": "rsa-pss",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/keytypes.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/keytypes.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "x25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/keytypes.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "dsa",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "dsa",
+      "file": "src/keytypes.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "dh",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "diffie-hellman",
+      "file": "src/keytypes.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "secp256k1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/elliptic.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-key-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/elliptic.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-key-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "EC",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/elliptic.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "elliptic-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "ECDH",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/elliptic.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "elliptic-key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "Ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/forge.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "forge-ed25519-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/forge.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.",
+      "rule": "forge-rsa-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/forge.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.",
+      "rule": "forge-rsa-encryption-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "EC",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/jsrsasign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.",
+      "rule": "jsrsasign-key-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA256withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/jsrsasign.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "jsrsasign-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "Ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/nacl.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "nacl-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "X25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/nacl.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "nacl-key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "secp256k1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/noble.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "noble-curves-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "x25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/noble.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "noble-curves-key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/noble.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "noble-curves-key-generation-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/nodersa.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.",
+      "rule": "node-rsa-key-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/nodersa.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.",
+      "rule": "node-rsa-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/nodersa.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.",
+      "rule": "node-rsa-encryption-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "ecc",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/openpgp.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.",
+      "rule": "openpgp-key-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/libraries/selfsigned.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature.",
+      "rule": "selfsigned-certificate-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "Ed25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/sodium.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "sodium-signature-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "X25519",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/sodium.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "pqc": "vulnerable",
+      "primitive": "key-agree",
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "sodium-key-agreement-ts",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "ecdsa",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/libraries/ssh2.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 3,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "ssh2-key-ts",
+      "severity": "high"
     },
     {
       "algorithm": "RSA-SHA256",
@@ -217,7 +752,7 @@
       "line": 3,
       "pqc": "vulnerable",
       "primitive": "signature",
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "signature-quantum-vulnerable-ts",
       "severity": "high",
       "track": "B"
@@ -252,6 +787,7 @@
       "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.",
       "rule": "cipher-rsa-ts",
       "severity": "high",
+      "status": "collectable-today",
       "track": "A"
     },
     {
@@ -268,6 +804,7 @@
       "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break it at any key size. Plan a move to a post-quantum scheme.",
       "rule": "cipher-rsa-ts",
       "severity": "high",
+      "status": "collectable-today",
       "track": "A"
     },
     {
@@ -281,7 +818,7 @@
       "line": 4,
       "pqc": "vulnerable",
       "primitive": "signature",
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "jwt-asymmetric-algorithm-ts",
       "severity": "high",
       "track": "B"
@@ -297,7 +834,7 @@
       "line": 6,
       "pqc": "vulnerable",
       "primitive": "signature",
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "jose-asymmetric-algorithm-ts",
       "severity": "high",
       "track": "B"
@@ -312,10 +849,11 @@
       "language": "ts",
       "line": 1,
       "pqc": "vulnerable",
-      "primitive": "unknown",
-      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "primitive": "signature",
+      "recommendation": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "webcrypto-key-quantum-vulnerable-ts",
-      "severity": "high"
+      "severity": "high",
+      "track": "B"
     },
     {
       "algorithm": "P-384",
@@ -342,10 +880,11 @@
       "language": "ts",
       "line": 2,
       "pqc": "vulnerable",
-      "primitive": "unknown",
-      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "primitive": "signature",
+      "recommendation": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "webcrypto-key-quantum-vulnerable-ts",
-      "severity": "high"
+      "severity": "high",
+      "track": "B"
     },
     {
       "algorithm": "md5",
@@ -369,6 +908,34 @@
       "key_size": 2048,
       "language": "ts",
       "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/keytypes.ts",
+      "key_size": 3072,
+      "language": "ts",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/keytypes.ts",
+      "key_size": 2048,
+      "language": "ts",
+      "line": 6,
       "pqc": "not-flagged",
       "primitive": "unknown",
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
@@ -511,7 +1078,7 @@
       "line": 4,
       "pqc": "not-flagged",
       "primitive": "hash",
-      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "digest-recognized-ts",
       "severity": "informational"
     },
@@ -525,7 +1092,7 @@
       "line": 7,
       "pqc": "not-flagged",
       "primitive": "mac",
-      "recommendation": "A current MAC is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current MAC is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "mac-recognized-ts",
       "severity": "informational"
     },
@@ -539,9 +1106,173 @@
       "line": 5,
       "pqc": "not-flagged",
       "primitive": "hash",
-      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "forge-recognized-ts",
       "severity": "informational"
+    },
+    {
+      "algorithm": "X-Wing",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/libraries/sodium.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 5,
+      "pqc": "hybrid",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "sodium-kem-hybrid-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ML-KEM-768",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/libraries/sodium.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "post-quantum",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "sodium-kem-post-quantum-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ml-kem-768",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "pqc": "post-quantum",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-pair-generator-post-quantum-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ml-dsa-65",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "pqc": "post-quantum",
+      "primitive": "signature",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-pair-generator-post-quantum-ts",
+      "severity": "informational",
+      "track": "B"
+    },
+    {
+      "algorithm": "slh-dsa-sha2-128s",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 8,
+      "pqc": "post-quantum",
+      "primitive": "signature",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-pair-generator-post-quantum-ts",
+      "severity": "informational",
+      "track": "B"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 9,
+      "pqc": "not-flagged",
+      "primitive": "kem",
+      "recommendation": "A key encapsulation is in use. Whether it is post-quantum depends on the key it is given, which this rule does not resolve: an ml-kem key is post-quantum, an rsa, ec, x25519 or x448 key is not.",
+      "rule": "kem-operation-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "ml_kem768",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 10,
+      "pqc": "post-quantum",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "noble-post-quantum-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ml_dsa65",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 11,
+      "pqc": "post-quantum",
+      "primitive": "signature",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "noble-post-quantum-ts",
+      "severity": "informational",
+      "track": "B"
+    },
+    {
+      "algorithm": "ml_kem768_x25519",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 12,
+      "pqc": "hybrid",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "noble-post-quantum-hybrid-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ML-KEM-768",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 13,
+      "pqc": "post-quantum",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "webcrypto-post-quantum-ts",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "MLKEM768-X25519",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/postquantum.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 14,
+      "pqc": "hybrid",
+      "primitive": "kem",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "webcrypto-hybrid-ts",
+      "severity": "informational",
+      "track": "A"
     },
     {
       "algorithm": "unspecified",
@@ -595,7 +1326,7 @@
       "line": 8,
       "pqc": "not-flagged",
       "primitive": "block-cipher",
-      "recommendation": "A current cipher is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "cipher-recognized-ts",
       "severity": "informational"
     },
@@ -609,7 +1340,7 @@
       "line": 5,
       "pqc": "not-flagged",
       "primitive": "mac",
-      "recommendation": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.",
+      "recommendation": "A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used.",
       "rule": "jwt-symmetric-recognized-ts",
       "severity": "informational"
     },
@@ -623,7 +1354,7 @@
       "line": 1,
       "pqc": "not-flagged",
       "primitive": "unknown",
-      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "webcrypto-recognized-ts",
       "severity": "informational"
     },
@@ -637,7 +1368,7 @@
       "line": 4,
       "pqc": "not-flagged",
       "primitive": "unknown",
-      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "webcrypto-recognized-ts",
       "severity": "informational"
     },
@@ -651,7 +1382,7 @@
       "line": 5,
       "pqc": "not-flagged",
       "primitive": "unknown",
-      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "webcrypto-recognized-ts",
       "severity": "informational"
     }
@@ -677,6 +1408,54 @@
       "severity": "critical"
     },
     {
+      "count": 4,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/agreement.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/agreement.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 1
+        },
+        {
+          "context": "main",
+          "file": "src/webcrypto.ts",
+          "line": 2
+        }
+      ],
+      "recommendation": "A Web Crypto algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "webcrypto-key-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/agreement.ts",
+          "line": 6
+        },
+        {
+          "context": "main",
+          "file": "src/agreement.ts",
+          "line": 7
+        }
+      ],
+      "recommendation": "An RSA private-key operation is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum scheme.",
+      "rule": "rsa-private-key-operation-ts",
+      "severity": "high"
+    },
+    {
       "count": 1,
       "language": "ts",
       "locations": [
@@ -696,6 +1475,25 @@
       "locations": [
         {
           "context": "main",
+          "file": "src/jwe.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/jwe.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A token encryption key management algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "jwe-key-management-ts",
+      "severity": "high"
+    },
+    {
+      "count": 7,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
           "file": "src/keys.ts",
           "line": 3
         },
@@ -703,14 +1501,39 @@
           "context": "main",
           "file": "src/keys.ts",
           "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 4
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 5
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 6
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 7
         }
       ],
-      "recommendation": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-quantum-vulnerable-ts",
       "severity": "high"
     },
     {
-      "count": 3,
+      "count": 2,
       "language": "ts",
       "locations": [
         {
@@ -720,17 +1543,26 @@
         },
         {
           "context": "main",
-          "file": "src/keys.ts",
-          "line": 5
-        },
-        {
-          "context": "main",
           "file": "src/webcrypto.ts",
           "line": 2
         }
       ],
       "recommendation": "A named elliptic curve is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
       "rule": "elliptic-curve-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/keys.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "An elliptic-curve Diffie-Hellman key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "ecdh-key-agreement-ts",
       "severity": "high"
     },
     {
@@ -757,8 +1589,307 @@
           "line": 7
         }
       ],
-      "recommendation": "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "recommendation": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
       "rule": "key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/elliptic.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/libraries/elliptic.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "elliptic-key-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/elliptic.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "elliptic-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/elliptic.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "elliptic-key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/forge.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "forge-ed25519-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/forge.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.",
+      "rule": "forge-rsa-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/forge.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.",
+      "rule": "forge-rsa-encryption-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/jsrsasign.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.",
+      "rule": "jsrsasign-key-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/jsrsasign.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A public-key signature is in use. A sufficiently large quantum computer could break RSA, DSA and elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "jsrsasign-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/nacl.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "nacl-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/nacl.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "nacl-key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/noble.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "noble-curves-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/noble.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "noble-curves-key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/noble.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "noble-curves-key-generation-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/nodersa.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An RSA key is created. RSA is vulnerable to a sufficiently large quantum computer at any size. Plan a move to a post-quantum scheme.",
+      "rule": "node-rsa-key-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/nodersa.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An RSA signature is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum signature.",
+      "rule": "node-rsa-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/nodersa.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "RSA encryption is in use. A sufficiently large quantum computer could break RSA at any key size. Plan a move to a post-quantum key establishment.",
+      "rule": "node-rsa-encryption-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/openpgp.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A public-key algorithm that a sufficiently large quantum computer could break is chosen in code. Plan a move to a post-quantum scheme.",
+      "rule": "openpgp-key-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/selfsigned.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A self-signed certificate is created with a key that a sufficiently large quantum computer could break. Plan a move to a post-quantum signature.",
+      "rule": "selfsigned-certificate-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/sodium.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An elliptic-curve signature is in use. A sufficiently large quantum computer could break elliptic-curve signatures. Plan a move to a post-quantum signature.",
+      "rule": "sodium-signature-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/sodium.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "An elliptic-curve key agreement is in use. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum key establishment.",
+      "rule": "sodium-key-agreement-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/ssh2.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme.",
+      "rule": "ssh2-key-ts",
       "severity": "high"
     },
     {
@@ -771,7 +1902,7 @@
           "line": 3
         }
       ],
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "signature-quantum-vulnerable-ts",
       "severity": "high"
     },
@@ -818,7 +1949,7 @@
           "line": 4
         }
       ],
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "jwt-asymmetric-algorithm-ts",
       "severity": "high"
     },
@@ -832,27 +1963,8 @@
           "line": 6
         }
       ],
-      "recommendation": "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
       "rule": "jose-asymmetric-algorithm-ts",
-      "severity": "high"
-    },
-    {
-      "count": 2,
-      "language": "ts",
-      "locations": [
-        {
-          "context": "main",
-          "file": "src/webcrypto.ts",
-          "line": 1
-        },
-        {
-          "context": "main",
-          "file": "src/webcrypto.ts",
-          "line": 2
-        }
-      ],
-      "recommendation": "A Web Crypto algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme.",
-      "rule": "webcrypto-key-quantum-vulnerable-ts",
       "severity": "high"
     },
     {
@@ -870,13 +1982,23 @@
       "severity": "high"
     },
     {
-      "count": 1,
+      "count": 3,
       "language": "ts",
       "locations": [
         {
           "context": "main",
           "file": "src/keys.ts",
           "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 3
+        },
+        {
+          "context": "main",
+          "file": "src/keytypes.ts",
+          "line": 6
         }
       ],
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
@@ -992,7 +2114,7 @@
           "line": 4
         }
       ],
-      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "digest-recognized-ts",
       "severity": "informational"
     },
@@ -1006,7 +2128,7 @@
           "line": 7
         }
       ],
-      "recommendation": "A current MAC is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current MAC is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "mac-recognized-ts",
       "severity": "informational"
     },
@@ -1020,8 +2142,135 @@
           "line": 5
         }
       ],
-      "recommendation": "A current hash is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "forge-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/sodium.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "sodium-kem-hybrid-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/libraries/sodium.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "sodium-kem-post-quantum-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 3,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 6
+        },
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 7
+        },
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 8
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-pair-generator-post-quantum-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 9
+        }
+      ],
+      "recommendation": "A key encapsulation is in use. Whether it is post-quantum depends on the key it is given, which this rule does not resolve: an ml-kem key is post-quantum, an rsa, ec, x25519 or x448 key is not.",
+      "rule": "kem-operation-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 2,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 10
+        },
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 11
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "noble-post-quantum-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 12
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "noble-post-quantum-hybrid-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 13
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "webcrypto-post-quantum-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/postquantum.ts",
+          "line": 14
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "webcrypto-hybrid-ts",
       "severity": "informational"
     },
     {
@@ -1058,7 +2307,7 @@
           "line": 8
         }
       ],
-      "recommendation": "A current cipher is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "cipher-recognized-ts",
       "severity": "informational"
     },
@@ -1072,7 +2321,7 @@
           "line": 5
         }
       ],
-      "recommendation": "A token is signed with a shared secret (HMAC). No action is needed; it is listed for the inventory.",
+      "recommendation": "A token is signed with a shared secret (HMAC). Listed for the inventory; this rule does not assess how it is used.",
       "rule": "jwt-symmetric-recognized-ts",
       "severity": "informational"
     },
@@ -1096,55 +2345,154 @@
           "line": 5
         }
       ],
-      "recommendation": "A current Web Crypto algorithm is in use. No action is needed; it is listed for the inventory.",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
       "rule": "webcrypto-recognized-ts",
       "severity": "informational"
     }
   ],
-  "libraries": [],
+  "libraries": [
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 6,
+      "package": "jose",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-jose",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^5.9.6"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 7,
+      "package": "jsonwebtoken",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-jsonwebtoken",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^9.0.2"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 8,
+      "package": "node-forge",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-node-forge",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^1.3.1"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 9,
+      "package": "@noble/curves",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-noble-curves",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^1.8.1"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 10,
+      "package": "@noble/post-quantum",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-noble-post-quantum",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^0.4.1"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 11,
+      "package": "tweetnacl",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-tweetnacl",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^1.0.3"
+    },
+    {
+      "context": "main",
+      "file": "package.json",
+      "line": 15,
+      "package": "selfsigned",
+      "package_type": "npm",
+      "recommendation": "Record where the code calls this library and with which algorithms and key sizes.",
+      "relation": "direct",
+      "rule": "library-npm-selfsigned",
+      "severity": "informational",
+      "version": null,
+      "version_spec": "^2.4.1"
+    }
+  ],
   "schema": 1,
   "summary": {
     "by_context": {
-      "main": 40,
+      "main": 93,
       "test": 0
     },
     "by_language": {
+      "manifest": {
+        "critical": 0,
+        "high": 0,
+        "informational": 7,
+        "low": 0,
+        "medium": 0
+      },
       "ts": {
         "critical": 2,
-        "high": 20,
-        "informational": 11,
+        "high": 55,
+        "informational": 22,
         "low": 1,
         "medium": 6
       }
     },
     "by_severity": {
       "critical": 2,
-      "high": 20,
-      "informational": 11,
+      "high": 55,
+      "informational": 29,
       "low": 1,
       "medium": 6
     },
-    "findings": 40,
+    "findings": 93,
     "pqc": {
-      "hybrid": 0,
-      "libraries_not_classified": 0,
+      "hybrid": 3,
+      "libraries_not_classified": 7,
       "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
-      "not_flagged": 24,
-      "post_quantum": 0,
+      "not_flagged": 27,
+      "post_quantum": 7,
       "vulnerable": {
-        "key_exchange": 4,
-        "signature": 4,
-        "undetermined": 8
+        "key_exchange": 19,
+        "signature": 20,
+        "undetermined": 10
       },
       "vulnerable_by_family": {
-        "diffie_hellman": 1,
-        "dsa": 0,
+        "diffie_hellman": 2,
+        "dsa": 1,
         "elgamal": 0,
-        "elliptic_curve": 6,
-        "rsa": 8,
+        "elliptic_curve": 25,
+        "rsa": 20,
         "unknown": 1
       }
     }
   },
-  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-204"
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-290"
 }

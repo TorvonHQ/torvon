@@ -8,8 +8,10 @@ use torvon_cbom::{AssetKind, Pqc};
 
 use crate::anti_pattern::AntiPattern;
 use crate::example_path::{convention_fault, ExampleKind};
-use crate::rule::{Pattern, Rule, Status, Track};
+use crate::rule::{Language, Pattern, Rule, Status, Track};
 use crate::rule_problem::ProblemKind;
+
+const VARIANTS: &str = "by_algorithm";
 
 /// One disagreement between fields: the field to blame, the class and the words.
 pub(crate) struct Fault {
@@ -36,6 +38,8 @@ pub(crate) fn faults(rule: &Rule) -> Vec<Fault> {
     found.extend(secret_faults(rule));
     found.extend(key_size_faults(rule));
     found.extend(pqc_faults(rule));
+    found.extend(variant_faults(rule));
+    found.extend(import_faults(rule));
     found
 }
 
@@ -62,18 +66,25 @@ fn example_faults(rule: &Rule) -> Vec<Fault> {
 }
 
 fn track_status_faults(rule: &Rule) -> Vec<Fault> {
-    let Some(status) = rule.status else {
-        return Vec::new();
-    };
-    let detail = match rule.track {
-        None => "a status needs a track",
+    pairing_fault(rule.track, rule.status)
+        .map(|detail| fault("status", ProblemKind::Inconsistent, detail))
+        .into_iter()
+        .collect()
+}
+
+/// Why a track and a status cannot go together, if they cannot.
+fn pairing_fault(track: Option<Track>, status: Option<Status>) -> Option<&'static str> {
+    let status = status?;
+    match track {
+        None => Some("a status needs a track"),
         Some(Track::A) if status != Status::Collectable => {
-            "track A goes with the status collectable"
+            Some("track A goes with the status collectable")
         }
-        Some(Track::B) if status == Status::Collectable => "track B goes with a forgeable status",
-        Some(_) => return Vec::new(),
-    };
-    vec![fault("status", ProblemKind::Inconsistent, detail)]
+        Some(Track::B) if status == Status::Collectable => {
+            Some("track B goes with a forgeable status")
+        }
+        Some(_) => None,
+    }
 }
 
 fn algorithm_faults(rule: &Rule) -> Vec<Fault> {
@@ -191,12 +202,9 @@ fn pqc_faults(rule: &Rule) -> Vec<Fault> {
             "only a vulnerable rule has a family",
         ));
     }
-    if !vulnerable && (rule.track.is_some() || rule.status.is_some()) {
-        found.push(fault(
-            "track",
-            ProblemKind::Inconsistent,
-            "a track or status needs pqc = vulnerable",
-        ));
+    let marks = mark_faults(rule.pqc, rule.track.is_some(), rule.status.is_some());
+    for (field, detail) in marks {
+        found.push(fault(field, ProblemKind::Inconsistent, detail));
     }
     if rule.anti_pattern.is_some() && rule.pqc != Pqc::NotFlagged {
         found.push(fault(
@@ -206,4 +214,73 @@ fn pqc_faults(rule: &Rule) -> Vec<Fault> {
         ));
     }
     found
+}
+
+/// Why the pqc mark refuses a track or a status that is set, with the field that is set.
+fn mark_faults(pqc: Pqc, track: bool, status: bool) -> Vec<(&'static str, &'static str)> {
+    let mut found = Vec::new();
+    if track && pqc == Pqc::NotFlagged {
+        found.push((
+            "track",
+            "a track needs pqc = vulnerable, post-quantum or hybrid",
+        ));
+    }
+    if status && pqc != Pqc::Vulnerable {
+        found.push(("status", "a status needs pqc = vulnerable"));
+    }
+    found
+}
+
+/// True when `expression` has an `@algorithm` capture, not just a capture whose name starts
+/// with it. A text check only: strings and comments are not skipped, and the detector confirms
+/// the capture on the compiled query when it builds the rule.
+fn captures_algorithm(expression: &str) -> bool {
+    expression.match_indices("@algorithm").any(|(at, word)| {
+        expression[at + word.len()..]
+            .chars()
+            .next()
+            .is_none_or(|next| {
+                !(next.is_alphanumeric() || next == '_' || next == '-' || next == '.')
+            })
+    })
+}
+
+/// Each `by_algorithm` entry, with the rule's value standing in for one it leaves unset, must
+/// pass the checks the rule's own values pass.
+fn variant_faults(rule: &Rule) -> Vec<Fault> {
+    if rule.by_algorithm.is_empty() {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    let captures = matches!(&rule.pattern, Pattern::Query { expression, .. }
+        if captures_algorithm(expression));
+    if !captures {
+        let detail = "by_algorithm entries need a query that captures @algorithm";
+        found.push(fault(VARIANTS, ProblemKind::Inconsistent, detail));
+    }
+    for variant in &rule.by_algorithm {
+        let track = variant.track.or(rule.track);
+        let status = variant.status.or(rule.status);
+        if let Some(detail) = pairing_fault(track, status) {
+            found.push(fault(VARIANTS, ProblemKind::Inconsistent, detail));
+        }
+        for (_, detail) in mark_faults(rule.pqc, variant.track.is_some(), variant.status.is_some())
+        {
+            found.push(fault(VARIANTS, ProblemKind::Inconsistent, detail));
+        }
+        if variant.primitive.is_some() && rule.asset != AssetKind::Algorithm {
+            let detail = "only an algorithm asset has a primitive";
+            found.push(fault(VARIANTS, ProblemKind::BadValue, detail));
+        }
+    }
+    found
+}
+
+/// Only a TypeScript or JavaScript rule can require an import.
+fn import_faults(rule: &Rule) -> Vec<Fault> {
+    if rule.imports.is_empty() || matches!(rule.language, Language::Ts | Language::Js) {
+        return Vec::new();
+    }
+    let detail = "only a TypeScript or JavaScript rule can require an import";
+    vec![fault("pattern.imports", ProblemKind::Inconsistent, detail)]
 }

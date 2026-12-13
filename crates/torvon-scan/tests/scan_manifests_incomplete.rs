@@ -55,7 +55,7 @@ fn the_reports_say_what_the_manifest_check_does_not_cover() {
             "Libraries that are not in the built-in list",
             "Whether the code calls a declared library",
             "Dependency files of Go, Python and other languages",
-            "package.json and the TypeScript and JavaScript lock files",
+            "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
         ] {
             assert!(report.contains(statement), "{name}: {statement}");
         }

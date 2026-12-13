@@ -141,8 +141,12 @@ fn skipped_sources(source: &dyn FileSource, options: &ScanOptions) -> Vec<Incomp
         .collect()
 }
 
-/// False for a file that `--lang` excludes.
+/// False for a file that `--lang` excludes, and for a manifest of an installed package, which is
+/// never read.
 fn is_selected(path: &str, options: &ScanOptions) -> bool {
+    if ManifestFormat::is_installed_package_manifest(path) {
+        return false;
+    }
     if let Some(format) = ManifestFormat::of_path(path) {
         return format.selected_by(&options.languages);
     }

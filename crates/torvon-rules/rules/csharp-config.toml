@@ -264,7 +264,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "mac"
 algorithm_match = '''(HMACSHA256|HMACSHA384|HMACSHA512)'''
-recommendation = "The machineKey validation algorithm is an HMAC with SHA-2. No action is needed; it is listed for the inventory."
+recommendation = "The machineKey validation algorithm is an HMAC with SHA-2. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/machine-key-mac-recognized-csharp/positive-01.config", "csharp/machine-key-mac-recognized-csharp/positive-02.config"]
 negative = ["csharp/machine-key-mac-recognized-csharp/negative-01.config", "csharp/machine-key-mac-recognized-csharp/negative-02.config", "csharp/machine-key-mac-recognized-csharp/negative-03.config", "csharp/machine-key-mac-recognized-csharp/negative-04.config"]
 
@@ -294,7 +294,7 @@ severity = "info"
 asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''AES'''
-recommendation = "The machineKey uses AES. No action is needed; it is listed for the inventory."
+recommendation = "The machineKey uses AES. Listed for the inventory; this rule does not assess how it is used."
 positive = ["csharp/machine-key-cipher-recognized-csharp/positive-01.config", "csharp/machine-key-cipher-recognized-csharp/positive-02.config", "csharp/machine-key-cipher-recognized-csharp/positive-03.config"]
 negative = ["csharp/machine-key-cipher-recognized-csharp/negative-01.config", "csharp/machine-key-cipher-recognized-csharp/negative-02.config", "csharp/machine-key-cipher-recognized-csharp/negative-03.config"]
 

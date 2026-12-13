@@ -17,20 +17,20 @@
           "Network traffic",
           "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
           "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
-          "Other file kinds, including YAML and properties files, apart from the .NET configuration and dependency files that are read",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
           "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
           "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
           "Cryptographic APIs and libraries that no built-in rule covers",
-          "Post-quantum algorithms in languages other than Java",
+          "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
           "Committed key, keystore and certificate files",
           "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
           "Libraries that are not in the built-in list",
           "Whether the code calls a declared library",
           "Dependency files of Go, Python and other languages",
-          "package.json and the TypeScript and JavaScript lock files",
+          "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
           "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
           "Computed or unusual declarations in Maven, Gradle and .NET project files",
-          "Transitive dependencies, except those listed in packages.lock.json"
+          "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
         ],
         "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
         "skipped_files": 0
@@ -51,7 +51,7 @@
             }
           ],
           "message": {
-            "text": "RSA: An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
           },
           "properties": {
             "asset": "algorithm",
@@ -81,7 +81,7 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -251,10 +251,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
               },
               "help": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
               },
               "id": "key-generator-quantum-vulnerable-csharp",
               "properties": {
@@ -273,10 +273,10 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "help": {
-                "text": "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
               },
               "id": "key-pair-generator-quantum-vulnerable-ts",
               "properties": {

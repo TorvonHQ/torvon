@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use torvon_cbom::IncompleteReason;
-use torvon_rules::Rule;
+use torvon_cbom::{IncompleteReason, Primitive};
+use torvon_rules::{Rule, Severity, Status, Track};
 
 /// One detection of one rule at one line.
 #[derive(Debug, Clone)]
@@ -18,6 +18,13 @@ pub struct RawFinding {
     pub algorithm: String,
     /// Algorithm family; present exactly for a vulnerable rule.
     pub family: Option<torvon_cbom::Family>,
+    /// Quantum threat track: the rule's, or its `by_algorithm` entry's for this algorithm.
+    pub track: Option<Track>,
+    /// Collectable or forgeable, decided like `track`.
+    pub status: Option<Status>,
+    /// What the algorithm is for, decided like `track`; `None` for an asset that is not an
+    /// algorithm.
+    pub primitive: Option<Primitive>,
 }
 
 impl RawFinding {
@@ -55,5 +62,14 @@ impl FileAnalysis {
         self.findings
             .sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
         self.findings.dedup_by(|a, b| a.sort_key() == b.sort_key());
+    }
+}
+
+/// The severity a finding has: the rule's, or the key-size band's for a small key.
+#[must_use]
+pub fn severity_of(finding: &RawFinding) -> Severity {
+    match (&finding.rule.severity_by_key_size, finding.key_size) {
+        (Some(band), Some(bits)) if bits < band.below => band.severity,
+        _ => finding.rule.severity,
     }
 }

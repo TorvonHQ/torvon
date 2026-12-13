@@ -69,3 +69,64 @@ fn the_language_filter_keeps_the_libraries_of_its_package_manager() {
     let java = listed(&["rules", "list", "--lang", "java"]);
     assert!(!java.iter().any(|l| l.starts_with("library-nuget-")));
 }
+
+/// A tree with a `package.json` at the root and another in `packages/a/`, plus one source file.
+fn npm_tree() -> tempfile::TempDir {
+    let dir = tempfile::TempDir::new().expect("temp dir");
+    let files = [
+        (
+            "package.json",
+            "{\n  \"dependencies\": { \"jose\": \"^5.2.0\", \"express\": \"^4.0.0\" }\n}\n",
+        ),
+        (
+            "packages/a/package.json",
+            "{\n  \"devDependencies\": { \"node-forge\": \"^1.3.1\" }\n}\n",
+        ),
+        ("src/index.ts", "export const answer = 42;\n"),
+    ];
+    for (name, content) in files {
+        let path = dir.path().join(name);
+        std::fs::create_dir_all(path.parent().expect("parent")).expect("folder");
+        std::fs::write(path, content).expect("file written");
+    }
+    dir
+}
+
+#[test]
+fn npm_manifests_give_libraries_in_every_report_with_their_own_path() {
+    let tree = npm_tree();
+    let (out, output) = report_support::scan_to_dir(tree.path(), "json,cbom,html", &[]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("scanned 1 files (manifests 2)"), "{stderr}");
+    assert!(!stderr.contains("not-source"), "{stderr}");
+    let report: serde_json::Value =
+        serde_json::from_str(&report_support::written(&out, "torvon.findings.json"))
+            .expect("the findings are JSON");
+    let mut found: Vec<(String, String, String)> = report["libraries"]
+        .as_array()
+        .expect("a list")
+        .iter()
+        .map(|entry| {
+            let field = |name: &str| entry[name].as_str().unwrap_or_default().to_string();
+            (field("package"), field("file"), field("package_type"))
+        })
+        .collect();
+    found.sort();
+    let npm =
+        |package: &str, file: &str| (package.to_string(), file.to_string(), "npm".to_string());
+    assert_eq!(
+        found,
+        [
+            npm("jose", "package.json"),
+            npm("node-forge", "packages/a/package.json")
+        ]
+    );
+    let cbom = report_support::written(&out, "torvon.cbom.json");
+    assert!(cbom.contains("pkg:npm/jose"), "{cbom}");
+    assert_eq!(
+        torvon_cbom::validate_cbom(cbom.as_bytes()),
+        torvon_cbom::Verdict::Valid
+    );
+    let html = report_support::written(&out, "torvon-report.html");
+    assert!(html.contains("node-forge") && html.contains("packages/a/package.json"));
+}

@@ -1,5 +1,5 @@
 import { createECDH } from "crypto";
 
-export function make(curve) {
-  return createECDH(curve);
-}
+// generateKeyPairSync("ec", { namedCurve: "P-256" });
+const note = 'namedCurve: "P-384"';
+export const exchange = createECDH("secp256k1");

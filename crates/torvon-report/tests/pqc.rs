@@ -70,11 +70,11 @@ fn a_language_without_post_quantum_rules_is_named_when_analyzed() {
     let mut summary = ScanSummary::default();
     let none = build(&CbomContent::default(), &summary, &rules).pqc;
     assert!(none.no_post_quantum_detection.is_empty());
-    for language in [Language::Java, Language::Ts] {
+    for language in [Language::Java, Language::Ts, Language::Csharp] {
         summary.by_language.record(language, false);
     }
-    let both = build(&CbomContent::default(), &summary, &rules).pqc;
-    assert_eq!(both.no_post_quantum_detection, ["ts"]);
+    let all = build(&CbomContent::default(), &summary, &rules).pqc;
+    assert_eq!(all.no_post_quantum_detection, ["csharp"]);
 }
 
 #[test]

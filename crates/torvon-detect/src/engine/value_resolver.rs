@@ -82,18 +82,18 @@ fn text_at(node: Node<'_>, source: &[u8], constants: &Constants<'_>, depth: u8) 
         return None;
     }
     let value = match node.kind() {
-        kind if is_string_kind(kind) => quoted_inner(&node_text(node, source)?),
-        "verbatim_string_literal" => verbatim_inner(&node_text(node, source)?),
-        "type_identifier" | "property_identifier" => node_text(node, source),
+        kind if is_string_kind(kind) => quoted_inner(&owned_text(node, source)?),
+        "verbatim_string_literal" => verbatim_inner(&owned_text(node, source)?),
+        "type_identifier" | "property_identifier" => owned_text(node, source),
         "member_access_expression" => text_at(
             node.child_by_field_name("name")?,
             source,
             constants,
             depth + 1,
         ),
-        "identifier" if is_member_name(node, source, constants) => node_text(node, source),
+        "identifier" if is_member_name(node, source, constants) => owned_text(node, source),
         "identifier" => {
-            let target = constants.lookup(&node_text(node, source)?)?;
+            let target = constants.lookup(&owned_text(node, source)?)?;
             text_at(target, source, constants, depth + 1)
         }
         "parenthesized_expression"
@@ -130,9 +130,9 @@ fn number_at(
         return None;
     }
     match node.kind() {
-        kind if is_number_kind(kind) => node_text(node, source),
+        kind if is_number_kind(kind) => owned_text(node, source),
         "identifier" => {
-            let target = constants.lookup(&node_text(node, source)?)?;
+            let target = constants.lookup(&owned_text(node, source)?)?;
             number_at(target, source, constants, depth + 1)
         }
         "parenthesized_expression"
@@ -144,9 +144,12 @@ fn number_at(
 }
 
 /// True for a name that stands for itself and not for a variable of this file: the name after
-/// the dot in `Type.NAME` (an enum constant or a field of another type), and, in C#, a type
-/// written before the dot in `SHA1.Create()` or after `new` in `new SHA1Managed()`. A name
-/// that the file declares as a variable or assigns is never read as a type.
+/// the dot in `Type.NAME` (an enum constant or a field of another type), in C# a type written
+/// before the dot in `SHA1.Create()` or after `new` in `new SHA1Managed()`, and in TypeScript
+/// and JavaScript an object written before the dot in `ml_kem768.keygen()` (an imported name).
+/// A name that the file declares with a value or assigns is never read as itself; in TypeScript
+/// and JavaScript a declaration without a value or a parameter is not seen, so a rule reading
+/// such a name keeps a whole-name `algorithm_match`.
 fn is_member_name(node: Node<'_>, source: &[u8], constants: &Constants<'_>) -> bool {
     node.parent().is_some_and(|parent| {
         let field_name = match parent.kind() {
@@ -154,9 +157,15 @@ fn is_member_name(node: Node<'_>, source: &[u8], constants: &Constants<'_>) -> b
             "member_access_expression" => {
                 return is_member_access_name(parent, node)
                     || (is_member_access_receiver(parent, node)
-                        && !node_text(node, source).is_some_and(|n| constants.is_variable(&n)));
+                        && !owned_text(node, source).is_some_and(|n| constants.is_variable(&n)));
             }
             "object_creation_expression" => "type",
+            "member_expression" => {
+                return parent
+                    .child_by_field_name("object")
+                    .is_some_and(|object| object.id() == node.id())
+                    && !owned_text(node, source).is_some_and(|n| constants.is_variable(&n));
+            }
             _ => return false,
         };
         parent
@@ -179,11 +188,11 @@ fn is_member_access_receiver(access: Node<'_>, node: Node<'_>) -> bool {
 
 fn operator_is_plus(node: Node<'_>, source: &[u8]) -> bool {
     node.child_by_field_name("operator")
-        .and_then(|operator| node_text(operator, source))
+        .and_then(|operator| owned_text(operator, source))
         .is_some_and(|text| text == "+")
 }
 
-fn node_text(node: Node<'_>, source: &[u8]) -> Option<String> {
+fn owned_text(node: Node<'_>, source: &[u8]) -> Option<String> {
     let bytes = source.get(node.byte_range())?;
     (bytes.len() <= MAX_RESOLVED_BYTES * 4).then(|| String::from_utf8_lossy(bytes).into_owned())
 }

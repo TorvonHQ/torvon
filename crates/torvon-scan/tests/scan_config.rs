@@ -60,7 +60,7 @@ fn the_configuration_tree_shows_both_configuration_counts() {
     let (code, stdout, stderr) = run(&path);
     assert_eq!(code, Some(0), "no --fail-on, no gate");
     assert!(
-        stderr.contains("scanned 1 files (config 5, 1 config with parse errors)"),
+        stderr.contains("scanned 1 files (config 5, manifests 1, 1 config with parse errors)"),
         "{stderr}"
     );
     assert!(!stdout.contains("TreeMarkerPass"), "no secret in the CBOM");

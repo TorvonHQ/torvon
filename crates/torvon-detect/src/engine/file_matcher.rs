@@ -1,47 +1,30 @@
 //! Runs the compiled rules of one language over one file.
 
-use std::ops::{ControlFlow, Range};
+use std::collections::BTreeSet;
 
 use torvon_cbom::IncompleteReason;
-use torvon_rules::{AntiPattern, SearchScope, Severity};
-use tree_sitter::{
-    Node, QueryCursor, QueryCursorOptions, QueryCursorState, QueryMatch, StreamingIterator, Tree,
-};
+use torvon_rules::{AntiPattern, SearchScope};
 
 use super::bounded_parse::parse_within;
 use super::comment_mask::mask;
-use super::found::{FileAnalysis, RawFinding};
+use super::finding_record::{keep, Captured};
+use super::found::FileAnalysis;
+use super::import_gate::{ImportSet, MAX_BINDING_BYTES};
 use super::language_engine::{CompiledRule, LanguageEngine, Matcher};
-use super::limits::{FileClock, Limits, IN_PROGRESS_MATCHES};
+use super::limits::{FileClock, Limits};
 use super::line_index::LineIndex;
-use super::site_dedup::drop_generic_at_specific_sites;
-use super::text_guard;
+use super::match_capture::node_text;
+use super::query_run::{Hit, QueryRun};
+use super::site_dedup::{
+    drop_generic_at_specific_sites, drop_valueless_at_valued_sites, keep_fullest_per_rule_site,
+    RuleSiteCandidate,
+};
 use super::value_resolver::{resolve_number, resolve_text, Constants};
 
 const BYTE_ORDER_MARK: &[u8] = &[0xEF, 0xBB, 0xBF];
 
 /// How often a regex scan looks at the clock, in matches.
 const CLOCK_EVERY: usize = 64;
-
-/// A match of a query rule, with the nodes of the captures the engine reads.
-struct Hit<'tree> {
-    pattern: usize,
-    start: usize,
-    key_size: Option<Node<'tree>>,
-    /// True when the rule needs the size: no size, no finding.
-    key_size_required: bool,
-    algorithm: Option<Node<'tree>>,
-}
-
-/// What the combined query found: comment ranges, rule hits, the constants of the file, and
-/// why it stopped early.
-#[derive(Default)]
-struct QueryRun<'tree> {
-    comments: Vec<Range<usize>>,
-    hits: Vec<Hit<'tree>>,
-    constants: Constants<'tree>,
-    stopped: Option<IncompleteReason>,
-}
 
 /// The limits of a file and the clock that is running for it.
 struct Budget<'a> {
@@ -55,13 +38,7 @@ struct Scene<'a> {
     source: &'a [u8],
     masked: &'a [u8],
     lines: &'a LineIndex,
-}
-
-/// The values a hit captured, resolved and filtered.
-#[derive(Default)]
-struct Captured {
-    algorithm: Option<String>,
-    key_size: Option<String>,
+    imports: &'a ImportSet,
 }
 
 impl LanguageEngine {
@@ -98,6 +75,7 @@ impl LanguageEngine {
             source,
             masked: &masked,
             lines: &lines,
+            imports: &run.imports,
         };
         let mut seen = run.hits.len();
         self.keep_query_hits(&run, &scene, &mut found);
@@ -112,105 +90,38 @@ impl LanguageEngine {
         found
     }
 
-    fn run_query<'tree>(
-        &self,
-        tree: &'tree Tree,
-        source: &[u8],
-        limits: &Limits,
-        clock: &FileClock,
-    ) -> QueryRun<'tree> {
-        let mut run = QueryRun::default();
-        let mut cursor = QueryCursor::new();
-        cursor.set_match_limit(IN_PROGRESS_MATCHES);
-        let mut expired = false;
-        let mut progress = |_: &QueryCursorState| {
-            if clock.expired() {
-                expired = true;
-                ControlFlow::Break(())
-            } else {
-                ControlFlow::Continue(())
-            }
-        };
-        {
-            let options = QueryCursorOptions::new().progress_callback(&mut progress);
-            let mut matches =
-                cursor.matches_with_options(&self.query, tree.root_node(), source, options);
-            while let Some(found) = matches.next() {
-                if found.pattern_index < self.helper_patterns {
-                    self.note_helper(found, source, &mut run);
-                } else if run.hits.len() >= limits.matches {
-                    run.stopped = Some(IncompleteReason::MatchLimit);
-                    break;
-                } else {
-                    run.hits.push(self.hit_of(found));
-                }
-            }
-        }
-        if run.stopped.is_none() && expired {
-            run.stopped = Some(IncompleteReason::TimeLimit);
-        } else if run.stopped.is_none() && cursor.did_exceed_match_limit() {
-            run.stopped = Some(IncompleteReason::MatchLimit);
-        }
-        run
-    }
-
-    /// Records what a helper pattern found: a comment, a declaration or an assignment.
-    fn note_helper<'tree>(
-        &self,
-        found: &QueryMatch<'_, 'tree>,
-        source: &[u8],
-        run: &mut QueryRun<'tree>,
-    ) {
-        if let Some(comment) = capture_node(found, self.captures.comment) {
-            run.comments.push(comment.byte_range());
-        }
-        if let (Some(name), Some(value)) = (
-            capture_text(found, self.captures.const_name, source),
-            capture_node(found, self.captures.const_value),
-        ) {
-            run.constants.declare(name, value);
-        }
-        if let Some(name) = capture_text(found, self.captures.declared, source) {
-            run.constants.count_declaration(name);
-        }
-        if let Some(name) = capture_text(found, self.captures.assigned, source) {
-            run.constants.assign(name);
-        }
-    }
-
-    fn hit_of<'tree>(&self, found: &QueryMatch<'_, 'tree>) -> Hit<'tree> {
-        Hit {
-            pattern: found.pattern_index,
-            start: capture_node(found, self.captures.finding).map_or(0, |node| node.start_byte()),
-            key_size: capture_node(found, self.captures.key_size)
-                .or_else(|| capture_node(found, self.captures.key_size_maybe)),
-            key_size_required: capture_node(found, self.captures.key_size).is_some(),
-            algorithm: capture_node(found, self.captures.algorithm),
-        }
-    }
-
     fn keep_query_hits(&self, run: &QueryRun<'_>, scene: &Scene<'_>, found: &mut FileAnalysis) {
         let mut allowed: Vec<Option<bool>> = vec![None; self.rules.len()];
         let mut accepted = Vec::new();
+        // Rule and node of every hit that captured a value, resolved or not.
+        let mut valued = BTreeSet::new();
         for hit in &run.hits {
             let Some(&index) = self.query_rules.get(hit.pattern - self.helper_patterns) else {
                 continue;
             };
             let compiled = &self.rules[index];
-            if !applies(compiled, scene, &mut allowed[index]) {
+            if !applies(compiled, scene, &mut allowed[index])
+                || on_foreign_receiver(compiled, hit, scene)
+            {
                 continue;
+            }
+            if hit.algorithm.is_some() {
+                valued.insert((index, hit.start));
             }
             let Some(captured) = resolve_captures(compiled, hit, scene.source, &run.constants)
             else {
                 continue;
             };
-            accepted.push((
-                yields_to_specific_rule(compiled),
-                hit.start,
-                (compiled, hit, captured),
-            ));
+            accepted.push(RuleSiteCandidate {
+                rule: index,
+                site: (hit.start, hit.algorithm.map(|node| node.start_byte())),
+                fullness: captured.fullness(),
+                generic: yields_to_specific_rule(compiled),
+                payload: (compiled, hit, captured),
+            });
         }
-        for (compiled, hit, captured) in drop_generic_at_specific_sites(accepted) {
+        let fullest = keep_fullest_per_rule_site(drop_valueless_at_valued_sites(accepted, &valued));
+        for (compiled, hit, captured) in drop_generic_at_specific_sites(fullest) {
             keep(compiled, scene.lines.line_of(hit.start), &captured, found);
         }
     }
@@ -258,22 +169,15 @@ impl LanguageEngine {
     }
 }
 
-/// The node a capture slot holds in a match, when the match has that capture.
-fn capture_node<'tree>(found: &QueryMatch<'_, 'tree>, slot: Option<u32>) -> Option<Node<'tree>> {
-    let index = slot?;
-    found
-        .captures()
-        .iter()
-        .find(|capture| capture.index == index)
-        .map(|capture| capture.node)
-}
-
-/// The source text of a capture, when the match has it.
-fn capture_text(found: &QueryMatch<'_, '_>, slot: Option<u32>, source: &[u8]) -> Option<String> {
-    let node = capture_node(found, slot)?;
-    source
-        .get(node.byte_range())
-        .map(|text| String::from_utf8_lossy(text).into_owned())
+/// True when the hit's `@import_receiver` is a name that only imports of other modules bind.
+fn on_foreign_receiver(compiled: &CompiledRule, hit: &Hit<'_>, scene: &Scene<'_>) -> bool {
+    hit.import_receiver
+        .and_then(|node| node_text(node, scene.source, MAX_BINDING_BYTES))
+        .is_some_and(|name| {
+            scene
+                .imports
+                .binds_only_elsewhere(&compiled.rule.imports, name)
+        })
 }
 
 /// Resolves the captured nodes of `hit`. `None` drops the hit: an algorithm that cannot be
@@ -312,8 +216,8 @@ fn resolve_captures(
     })
 }
 
-/// True when the rule's file scope and context words allow it to run on this file. The answer
-/// for the context words is kept in `cache`, since many hits share one rule.
+/// True when the rule's file scope, context words and imports allow it to run on this file.
+/// The answer for the words and imports is kept in `cache`, since many hits share one rule.
 fn applies(compiled: &CompiledRule, scene: &Scene<'_>, cache: &mut Option<bool>) -> bool {
     if !compiled.rule.files.matches(scene.path) {
         return false;
@@ -322,35 +226,9 @@ fn applies(compiled: &CompiledRule, scene: &Scene<'_>, cache: &mut Option<bool>)
         SearchScope::Code => scene.masked,
         SearchScope::Everywhere => scene.source,
     };
-    *cache.get_or_insert_with(|| compiled.context.holds(text))
-}
-
-/// Records a finding, or counts it as rejected when no algorithm name can be kept.
-fn keep(compiled: &CompiledRule, line: u32, captured: &Captured, found: &mut FileAnalysis) {
-    let rule = &compiled.rule;
-    let (algorithm, key_size) = if rule.redact {
-        (rule.algorithm.clone(), None)
-    } else {
-        let name = captured
-            .algorithm
-            .as_deref()
-            .and_then(text_guard::algorithm)
-            .or_else(|| rule.algorithm.clone());
-        (
-            name,
-            captured.key_size.as_deref().and_then(text_guard::key_size),
-        )
-    };
-    match algorithm {
-        Some(algorithm) => found.findings.push(RawFinding {
-            rule: rule.clone(),
-            line,
-            key_size,
-            family: compiled.family_resolver.resolve(&algorithm),
-            algorithm,
-        }),
-        None => found.rejected += 1,
-    }
+    *cache.get_or_insert_with(|| {
+        compiled.context.holds(text) && scene.imports.admits(&compiled.rule.imports)
+    })
 }
 
 /// True for a rule that implements a generic anti-pattern and so gives way to a specific rule
@@ -360,13 +238,4 @@ fn yields_to_specific_rule(compiled: &CompiledRule) -> bool {
         .rule
         .anti_pattern
         .is_some_and(AntiPattern::yields_to_specific_rule)
-}
-
-/// The severity a finding has: the rule's, or the key-size band's for a small key.
-#[must_use]
-pub fn severity_of(finding: &RawFinding) -> Severity {
-    match (&finding.rule.severity_by_key_size, finding.key_size) {
-        (Some(band), Some(bits)) if bits < band.below => band.severity,
-        _ => finding.rule.severity,
-    }
 }

@@ -1,3 +1,3 @@
-import { generateKeyPairSync } from "crypto";
-
-export const pair = generateKeyPairSync("ec", { namedCurve: "P-256" });
+export async function make() {
+  return crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-384" }, true, ["sign", "verify"]);
+}

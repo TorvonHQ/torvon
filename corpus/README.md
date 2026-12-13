@@ -5,9 +5,9 @@ Small source files that rules must match (positive) or must not match (negative)
 ## Layout
 
 - `java/<rule-id>/positive-NN.java`, `negative-NN.java`
-- `go/<rule-id>/positive-NN.go`, `negative-NN.go`
 - `ts/<rule-id>/positive-NN.ts|tsx|mts|cts`, `negative-NN.<same>`; `js/<rule-id>/positive-NN.js|jsx|mjs|cjs`, `negative-NN.<same>` (the folder is the rule's language: `ts` or `js`)
 - `csharp/<rule-id>/positive-NN.cs`, `negative-NN.cs`
+- `libraries/<library-id>/positive-NN/<manifest file>`, `negative-NN/<manifest file>`: examples of the dependency-file catalogue.
 - `trees/<case>/`: small repositories scanned end to end by the tests.
 - `golden/<case>.cbom.json`: the expected CBOM of `trees/<case>`, generated with the tool and then reviewed by hand.
 
@@ -22,16 +22,34 @@ Small source files that rules must match (positive) or must not match (negative)
 
 ## TypeScript trees and what the rules do not measure
 
-Trees: `ts-mixed` (one finding of each early kind, a test file, a `.tsx` file and a declaration file), `ts-clean`, `ts-one-high`, `ts-coverage` (one use of each supported API in Node crypto, Web Crypto, TLS, tokens and node-forge) and `secrets` (shared with Java). Large hostile inputs are generated at run time by `hostile_tree.rs` and are not committed.
+Trees: `ts-mixed` (one finding of each early kind, a test file, a `.tsx` file and a declaration file), `ts-clean`, `ts-one-high`, `ts-coverage` (one use of each supported API in Node crypto, Web Crypto, TLS, tokens, JWE, post-quantum names and the third-party libraries, plus a `package.json`) and `secrets` (shared with Java). Large hostile inputs are generated at run time by `hostile_tree.rs` and are not committed.
 
 The TypeScript rules do not see these, by design (precision over recall):
 
 - `jwt.sign` with no `algorithm` option, an options object built elsewhere, a spread, a shorthand property (`{ algorithm }`), a quoted or computed key not written as a literal.
 - A variable without a same-file constant, a name assigned again, a class constant (`static readonly ALG`), a default parameter, and a first argument wrapped in `as` inside a query.
-- Import aliases (`import { createHash as h }`) and a function stored in a variable and called later.
+- Import aliases (`import { createHash as h }`, also for the third-party libraries) and a function stored in a variable and called later.
 - `rejectUnauthorized: false` and `alg: "none"`: validation settings, not algorithm choices.
 - `crypto.setEngine`, and the node-forge `forge.cipher` calls.
-- The package manifests.
+- A JWE `alg` value wrapped in `as`, and a comment between the arguments of a jose `import*` call.
+- Falcon, and `@noble/post-quantum` objects under an alias, a namespace or `require(...).name`.
+- In the third-party library rules (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned): a destructured namespace (`const { ed25519 } = forge.pki`), a bare `generate()` imported by name from `selfsigned`, `@noble/ed25519` and `@noble/secp256k1` calls (library entry only), BLS signatures, node-rsa `encryptPrivate` and `decryptPublic`, an openpgp `generateKey` without `type`, a `selfsigned` `keyType` the scan cannot resolve, and the flat names of `tweetnacl-ts` (`sign_keyPair`, `box_before`): only the `nacl.sign` and `nacl.box` namespace form is seen.
+
+The TypeScript rules may report these, which are not what they look for:
+
+- A library method name (`sign`, `verify`, `encrypt`, `decrypt`, `derive`) called on a local object of another API, in a file that imports the library: the receiver is checked against the imports, not traced to its value. A Node `createSign` signer in a node-forge file is reported as an RSA signature.
+- The same method name in a file that imports two libraries that use it: `key.sign(data)` in a file importing elliptic and node-rsa gives one finding of each.
+- A local function or variable named `encapsulate` or `crypto`, in a file that imports `crypto`.
+- A `name` pair holding a post-quantum Web Crypto name in an object unrelated to Web Crypto, in a file that uses `subtle`.
+
+A third-party library rule fires only in a file that imports the library with `import` or `require`; libsodium calls are found only through `libsodium-wrappers` and `libsodium-wrappers-sumo`. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not. The TypeScript rules read source only: `package.json`, `package-lock.json` and `npm-shrinkwrap.json` are read by the library catalogue (`libraries-npm.toml`, examples under `libraries/library-npm-*`).
+
+The npm library check does not see these:
+
+- `yarn.lock`, `pnpm-lock.yaml`, npm lock files of version 1 and lock files over the size limit.
+- A dependency declared through `overrides`, `resolutions` or `bundleDependencies` only.
+- A manifest under `node_modules`, whatever the excludes.
+- A lock file's direct dependencies are those the root or any workspace folder declares, without telling the workspaces apart.
 
 
 ## C# trees and what the rules do not measure

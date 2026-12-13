@@ -3,6 +3,7 @@
 //!
 //! Boundary: text in, rules out. No filesystem, no matching, no printing.
 
+mod algorithm_variant;
 mod anti_pattern;
 mod builtin_catalogue;
 mod config_grammar;
@@ -26,6 +27,7 @@ mod rule_text;
 mod scope_entry;
 mod text_enum;
 
+pub use algorithm_variant::AlgorithmVariant;
 pub use anti_pattern::AntiPattern;
 pub use builtin_catalogue::builtin_rules;
 pub use config_grammar::ConfigGrammar;

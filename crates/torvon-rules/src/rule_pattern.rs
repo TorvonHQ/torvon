@@ -1,27 +1,43 @@
-//! Reads the `[rule.pattern]` table: the kind, the expression and the context words.
+//! Reads the `[rule.pattern]` table: the kind, the expression, the context words and the
+//! npm packages a file must import.
 
 use toml::{Table, Value};
+use torvon_cbom::PackageType;
 
+use crate::library_check::package_fault;
 use crate::rule::{ContextWords, Pattern};
 use crate::rule_check::{regex_fault, PatternFault};
 use crate::rule_fields::{Presence, Reader};
 use crate::rule_limits::{MAX_CONTEXT_WORD_CHARS, MAX_ID_CHARS, MAX_PATTERN_CHARS};
 use crate::rule_problem::{echo, ProblemKind};
 
-const PATTERN_FIELDS: [&str; 4] = ["kind", "expression", "context_any", "context_all"];
+const PATTERN_FIELDS: [&str; 5] = [
+    "kind",
+    "expression",
+    "context_any",
+    "context_all",
+    "imports",
+];
 const PATTERN_PREFIX: &str = "pattern.";
 
+/// The `[rule.pattern]` table as read. Each part is `None` after a reported problem; `imports`
+/// is empty when the table names none.
+pub(crate) struct PatternTable {
+    pub(crate) pattern: Option<Pattern>,
+    pub(crate) imports: Option<Vec<String>>,
+}
+
 impl Reader<'_> {
-    pub(crate) fn pattern(&mut self, table: &Table) -> Option<Pattern> {
+    pub(crate) fn pattern(&mut self, table: &Table) -> PatternTable {
         let inner = match table.get("pattern") {
             Some(Value::Table(inner)) => inner,
             Some(_) => {
                 self.flag("pattern", ProblemKind::BadValue, "must be a table");
-                return None;
+                return PatternTable::absent();
             }
             None => {
                 self.flag("pattern", ProblemKind::MissingField, "missing");
-                return None;
+                return PatternTable::absent();
             }
         };
         self.prefix = PATTERN_PREFIX;
@@ -36,8 +52,35 @@ impl Reader<'_> {
             }
             _ => None,
         };
+        let imports = if inner.contains_key("imports") {
+            self.import_names(inner)
+        } else {
+            Some(Vec::new())
+        };
         self.prefix = "";
-        pattern
+        PatternTable { pattern, imports }
+    }
+
+    /// The `imports` of the pattern table: npm package names, at least one.
+    fn import_names(&mut self, inner: &Table) -> Option<Vec<String>> {
+        let names = self.list(inner, "imports", Presence::Optional)?;
+        if names.is_empty() {
+            self.flag(
+                "imports",
+                ProblemKind::BadValue,
+                "must name at least one package",
+            );
+            return None;
+        }
+        if let Some(name) = names
+            .iter()
+            .find(|n| package_fault(n, PackageType::Npm).is_some())
+        {
+            let detail = format!("\"{}\" is not an npm package name", echo(name));
+            self.flag("imports", ProblemKind::BadValue, detail);
+            return None;
+        }
+        Some(names)
     }
 
     /// The old `context` key is named in the message, so a rule author sees what replaced it.
@@ -111,6 +154,16 @@ impl Reader<'_> {
                 self.flag("kind", ProblemKind::BadValue, detail);
                 None
             }
+        }
+    }
+}
+
+impl PatternTable {
+    /// The table of a rule without a usable `[rule.pattern]`.
+    fn absent() -> Self {
+        Self {
+            pattern: None,
+            imports: Some(Vec::new()),
         }
     }
 }

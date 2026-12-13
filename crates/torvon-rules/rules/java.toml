@@ -377,7 +377,7 @@ primitive = "pke"
 algorithm_match = '''RSA(/.*)?'''
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/cipher-rsa-java/positive-01.java", "java/cipher-rsa-java/positive-02.java"]
 negative = ["java/cipher-rsa-java/negative-01.java", "java/cipher-rsa-java/negative-02.java", "java/cipher-rsa-java/negative-03.java"]
 
@@ -405,7 +405,7 @@ primitive = "pke"
 algorithm_match = '''(ElGamal|ECIES|IES|DHIES)(/.*|with.*)?'''
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/cipher-elgamal-ecies-java/positive-01.java", "java/cipher-elgamal-ecies-java/positive-02.java"]
 negative = ["java/cipher-elgamal-ecies-java/negative-01.java", "java/cipher-elgamal-ecies-java/negative-02.java", "java/cipher-elgamal-ecies-java/negative-03.java"]
 
@@ -606,7 +606,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''((SHA(224|256|384|512)|SHA512/(224|256)|SHA3-(224|256|384|512)|NONE|SM3|Whirlpool)with(RSA|ECDSA|DSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|Ed25519|Ed448|EdDSA|ECDSA|DSA|RSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["java/signature-quantum-vulnerable-java/positive-01.java", "java/signature-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/signature-quantum-vulnerable-java/negative-01.java", "java/signature-quantum-vulnerable-java/negative-02.java", "java/signature-quantum-vulnerable-java/negative-03.java"]
 
@@ -658,7 +658,7 @@ primitive = "key-agree"
 algorithm_match = '''(ECDH|ECDHC|ECMQV|DH|DiffieHellman|MQV|XDH|X25519|X448|ECDHwith.*|DHwith.*)'''
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/key-agreement-java/positive-01.java", "java/key-agreement-java/positive-02.java"]
 negative = ["java/key-agreement-java/negative-01.java", "java/key-agreement-java/negative-02.java", "java/key-agreement-java/negative-03.java"]
 
@@ -686,7 +686,7 @@ primitive = "kem"
 algorithm_match = '''(DHKEM.*|RSA-KEM|ECIES-KEM)'''
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/kem-quantum-vulnerable-java/positive-01.java", "java/kem-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/kem-quantum-vulnerable-java/negative-01.java", "java/kem-quantum-vulnerable-java/negative-02.java", "java/kem-quantum-vulnerable-java/negative-03.java"]
 
@@ -736,7 +736,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|ElGamal|Ed25519|Ed448|EdDSA|X25519|X448|XDH)'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
 positive = ["java/key-pair-generator-java/positive-01.java", "java/key-pair-generator-java/positive-02.java"]
 negative = ["java/key-pair-generator-java/negative-01.java", "java/key-pair-generator-java/negative-02.java", "java/key-pair-generator-java/negative-03.java"]
 
@@ -786,7 +786,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|ElGamal|Ed25519|Ed448|EdDSA|X25519|X448|XDH)'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
 positive = ["java/key-factory-java/positive-01.java", "java/key-factory-java/positive-02.java"]
 negative = ["java/key-factory-java/negative-01.java", "java/key-factory-java/negative-02.java", "java/key-factory-java/negative-03.java"]
 
@@ -983,7 +983,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(DH|DiffieHellman|DSA|EC|RSASSA-PSS|OAEP|ElGamal)'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
 positive = ["java/algorithm-parameters-quantum-vulnerable-java/positive-01.java", "java/algorithm-parameters-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/algorithm-parameters-quantum-vulnerable-java/negative-01.java", "java/algorithm-parameters-quantum-vulnerable-java/negative-02.java", "java/algorithm-parameters-quantum-vulnerable-java/negative-03.java"]
 
@@ -1195,7 +1195,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''DHPrivateKeySpec|DHPublicKeySpec|DSAPrivateKeySpec|DSAPublicKeySpec|ECPrivateKeySpec|ECPublicKeySpec|RSAPrivateKeySpec|RSAPublicKeySpec|RSAPrivateCrtKeySpec|RSAMultiPrimePrivateCrtKeySpec'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
 positive = ["java/key-spec-quantum-vulnerable-java/positive-01.java", "java/key-spec-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/key-spec-quantum-vulnerable-java/negative-01.java", "java/key-spec-quantum-vulnerable-java/negative-02.java", "java/key-spec-quantum-vulnerable-java/negative-03.java"]
 
@@ -1311,7 +1311,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''(RS|ES|PS)(256|384|512)'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["java/jwt-asymmetric-algorithm-java/positive-01.java", "java/jwt-asymmetric-algorithm-java/positive-02.java"]
 negative = ["java/jwt-asymmetric-algorithm-java/negative-01.java", "java/jwt-asymmetric-algorithm-java/negative-02.java", "java/jwt-asymmetric-algorithm-java/negative-03.java"]
 
@@ -1417,7 +1417,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "pke"
 algorithm_match = '''RSAEngine|RSABlindedEngine|RSABlindingEngine|RSACoreEngine|ElGamalEngine|NaccacheSternEngine|CramerShoupCoreEngine|IESEngine|OldIESEngine|EthereumIESEngine|SM2Engine|SM9Engine|ECIESKEMGenerator|ECIESKEMExtractor|RSAKEMGenerator|RSAKEMExtractor|RSAKeyEncapsulation|ECIESKeyEncapsulation|SM9KEMGenerator|SM9KEMExtractor|SAKKEKEMExtractor|SAKKEKEMSGenerator'''
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/bc-engine-quantum-vulnerable-java/positive-01.java", "java/bc-engine-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/bc-engine-quantum-vulnerable-java/negative-01.java", "java/bc-engine-quantum-vulnerable-java/negative-02.java", "java/bc-engine-quantum-vulnerable-java/negative-03.java"]
 
@@ -1440,7 +1440,7 @@ asset = "algorithm"
 primitive = "signature"
 algorithm_match = '''RSADigestSigner|PSSSigner|ISO9796d2Signer|ISO9796d2PSSSigner|X931Signer|GenericSigner|DSADigestSigner|DSASigner|ECDSASigner|ECNRSigner|ECGOST3410Signer|ECGOST3410_2012Signer|GOST3410Signer|DSTU4145Signer|SM2Signer|SM9Signer|Ed25519Signer|Ed25519ctxSigner|Ed25519phSigner|Ed448Signer|Ed448phSigner|ECCSISigner|BIP340Signer|BLSSigner|RSABlindSignatureClient|RSABlindSignatureServer'''
 track = "B"
-recommendation = "A signature scheme that a quantum computer could forge is in use. Plan a move to a post-quantum signature."
+recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
 positive = ["java/bc-signer-quantum-vulnerable-java/positive-01.java", "java/bc-signer-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/bc-signer-quantum-vulnerable-java/negative-01.java", "java/bc-signer-quantum-vulnerable-java/negative-02.java", "java/bc-signer-quantum-vulnerable-java/negative-03.java"]
 
@@ -1464,7 +1464,7 @@ primitive = "key-agree"
 algorithm_match = '''DHAgreement|DHBasicAgreement|DHUnifiedAgreement|ECDHBasicAgreement|ECDHCBasicAgreement|ECDHCUnifiedAgreement|ECDHCRawAgreement|ECDHRawAgreement|ECDHCStagedAgreement|ECMQVBasicAgreement|ECMQVRawAgreement|MQVBasicAgreement|X25519Agreement|X448Agreement|XDHBasicAgreement|XDHUnifiedAgreement|ECVKOAgreement|SM2KeyExchange|SM9KeyExchange'''
 track = "A"
 status = "collectable"
-recommendation = "A key establishment that a quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+recommendation = "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
 positive = ["java/bc-agreement-quantum-vulnerable-java/positive-01.java", "java/bc-agreement-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/bc-agreement-quantum-vulnerable-java/negative-01.java", "java/bc-agreement-quantum-vulnerable-java/negative-02.java", "java/bc-agreement-quantum-vulnerable-java/negative-03.java"]
 
@@ -1486,7 +1486,7 @@ severity = "high"
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''RSAKeyPairGenerator|ECKeyPairGenerator|DSAKeyPairGenerator|DHKeyPairGenerator|DHBasicKeyPairGenerator|ElGamalKeyPairGenerator|Ed25519KeyPairGenerator|Ed448KeyPairGenerator|X25519KeyPairGenerator|X448KeyPairGenerator|DSTU4145KeyPairGenerator|GOST3410KeyPairGenerator|SM2KeyPairGenerator|SM9EncMasterKeyPairGenerator|SM9SigMasterKeyPairGenerator|CramerShoupKeyPairGenerator|NaccacheSternKeyPairGenerator|BLSKeyPairGenerator|ECCSIKeyPairGenerator|EphemeralKeyPairGenerator|DHParametersGenerator|DSAParametersGenerator|ElGamalParametersGenerator|CramerShoupParametersGenerator|GOST3410ParametersGenerator'''
-recommendation = "An asymmetric algorithm that a quantum computer could break is in use. Plan a move to a post-quantum scheme."
+recommendation = "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
 positive = ["java/bc-key-pair-generator-quantum-vulnerable-java/positive-01.java", "java/bc-key-pair-generator-quantum-vulnerable-java/positive-02.java"]
 negative = ["java/bc-key-pair-generator-quantum-vulnerable-java/negative-01.java", "java/bc-key-pair-generator-quantum-vulnerable-java/negative-02.java", "java/bc-key-pair-generator-quantum-vulnerable-java/negative-03.java"]
 

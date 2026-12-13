@@ -39,7 +39,9 @@ fn too_large_configuration_files_are_named_and_decoys_are_only_counted() {
         [
             "App.config",
             "Web.Release.config",
-            "appsettings.Staging.json"
+            "appsettings.Staging.json",
+            // A dependency manifest, not a configuration decoy.
+            "package.json"
         ]
     );
 }

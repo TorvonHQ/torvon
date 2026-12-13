@@ -11,6 +11,25 @@ fn text_of(node: Node<'_>, source: &str) -> String {
 /// Collects declarations and assignments like the engine does, then resolves the first
 /// argument of the call `use(...)`.
 fn resolved(language: SourceLanguage, source: &str, number: bool) -> Option<String> {
+    resolved_in(language, source, number, |argument| Some(argument))
+}
+
+/// Resolves the object before the dot of the first argument of `use(...)`, as a rule that
+/// captures `object: (identifier) @algorithm` does.
+fn resolved_object(language: SourceLanguage, source: &str) -> Option<String> {
+    resolved_in(language, source, false, |argument| {
+        (argument.kind() == "member_expression")
+            .then(|| argument.child_by_field_name("object"))
+            .flatten()
+    })
+}
+
+fn resolved_in(
+    language: SourceLanguage,
+    source: &str,
+    number: bool,
+    pick: fn(Node<'_>) -> Option<Node<'_>>,
+) -> Option<String> {
     let mut parser = Parser::new();
     parser.set_language(&grammar(language)).expect("language");
     let tree = parser.parse(source, None).expect("parse");
@@ -44,7 +63,7 @@ fn resolved(language: SourceLanguage, source: &str, number: bool) -> Option<Stri
         let mut cursor = node.walk();
         stack.extend(node.children(&mut cursor));
     }
-    let argument = call?;
+    let argument = pick(call?)?;
     if number {
         resolve_number(argument, source.as_bytes(), &constants)
     } else {
@@ -153,4 +172,28 @@ fn a_type_assertion_is_not_unwrapped() {
         resolved(SourceLanguage::Ts, "use(<string>'md5');", false),
         None
     );
+}
+
+#[test]
+fn an_object_before_the_dot_stands_for_its_own_name() {
+    for language in GRAMMARS {
+        assert_eq!(
+            resolved_object(language, "use(ml_kem768.keygen);").as_deref(),
+            Some("ml_kem768")
+        );
+    }
+}
+
+#[test]
+fn an_object_the_file_declares_or_assigns_or_wraps_is_not_its_own_name() {
+    for language in GRAMMARS {
+        for source in [
+            "const ml_kem768 = make(); use(ml_kem768.keygen);",
+            "let ml_kem768 = make(); ml_kem768 = other(); use(ml_kem768.keygen);",
+            "use((ml_kem768).keygen);",
+            "use(lib.ml_kem768.keygen);",
+        ] {
+            assert_eq!(resolved_object(language, source), None, "{source}");
+        }
+    }
 }

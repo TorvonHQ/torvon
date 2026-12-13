@@ -281,6 +281,67 @@ fn the_typescript_language_filter_gives_the_same_findings_as_the_default_run() {
     assert_eq!(none.summary.files_analyzed, 0);
 }
 
+/// One rule of each area of Node, Web Crypto, token and library cryptography in `ts-coverage`.
+const TS_COVERAGE_AREAS: [&str; 57] = [
+    "key-pair-generator-quantum-vulnerable-ts",
+    "elliptic-curve-ts",
+    "ecdh-key-agreement-ts",
+    "dh-key-size-ts",
+    "key-agreement-ts",
+    "signature-weak-hash-ts",
+    "signature-quantum-vulnerable-ts",
+    "cipher-rsa-ts",
+    "cipher-legacy-ts",
+    "cipher-recognized-ts",
+    "digest-weak-ts",
+    "digest-recognized-ts",
+    "mac-weak-ts",
+    "mac-sha1-ts",
+    "mac-recognized-ts",
+    "webcrypto-key-quantum-vulnerable-ts",
+    "webcrypto-digest-weak-ts",
+    "webcrypto-recognized-ts",
+    "tls-recognized-ts",
+    "legacy-tls-ts",
+    "jwt-asymmetric-algorithm-ts",
+    "jwt-symmetric-recognized-ts",
+    "jose-asymmetric-algorithm-ts",
+    "forge-rsa-key-size-ts",
+    "forge-digest-weak-ts",
+    "forge-recognized-ts",
+    "rsa-private-key-operation-ts",
+    "jwe-key-management-ts",
+    "key-pair-generator-post-quantum-ts",
+    "kem-operation-ts",
+    "noble-post-quantum-ts",
+    "noble-post-quantum-hybrid-ts",
+    "webcrypto-post-quantum-ts",
+    "webcrypto-hybrid-ts",
+    "forge-ed25519-ts",
+    "forge-rsa-signature-ts",
+    "forge-rsa-encryption-ts",
+    "elliptic-key-ts",
+    "elliptic-signature-ts",
+    "elliptic-key-agreement-ts",
+    "noble-curves-signature-ts",
+    "noble-curves-key-agreement-ts",
+    "noble-curves-key-generation-ts",
+    "nacl-signature-ts",
+    "nacl-key-agreement-ts",
+    "sodium-signature-ts",
+    "sodium-key-agreement-ts",
+    "sodium-kem-hybrid-ts",
+    "sodium-kem-post-quantum-ts",
+    "node-rsa-key-ts",
+    "node-rsa-signature-ts",
+    "node-rsa-encryption-ts",
+    "jsrsasign-key-ts",
+    "jsrsasign-signature-ts",
+    "openpgp-key-ts",
+    "ssh2-key-ts",
+    "selfsigned-certificate-ts",
+];
+
 #[test]
 fn the_coverage_tree_finds_every_area_of_node_cryptography() {
     let outcome = scan(&tree("ts-coverage"));
@@ -292,36 +353,10 @@ fn the_coverage_tree_finds_every_area_of_node_cryptography() {
         .collect();
     rules.sort_unstable();
     rules.dedup();
-    for area in [
-        "key-pair-generator-quantum-vulnerable-ts",
-        "elliptic-curve-ts",
-        "dh-key-size-ts",
-        "key-agreement-ts",
-        "signature-weak-hash-ts",
-        "signature-quantum-vulnerable-ts",
-        "cipher-rsa-ts",
-        "cipher-legacy-ts",
-        "cipher-recognized-ts",
-        "digest-weak-ts",
-        "digest-recognized-ts",
-        "mac-weak-ts",
-        "mac-sha1-ts",
-        "mac-recognized-ts",
-        "webcrypto-key-quantum-vulnerable-ts",
-        "webcrypto-digest-weak-ts",
-        "webcrypto-recognized-ts",
-        "tls-recognized-ts",
-        "legacy-tls-ts",
-        "jwt-asymmetric-algorithm-ts",
-        "jwt-symmetric-recognized-ts",
-        "jose-asymmetric-algorithm-ts",
-        "forge-rsa-key-size-ts",
-        "forge-digest-weak-ts",
-        "forge-recognized-ts",
-    ] {
+    for area in TS_COVERAGE_AREAS {
         assert!(rules.contains(&area), "{area} is missing: {rules:?}");
     }
-    assert_eq!(outcome.summary.files_analyzed, 8);
+    assert_eq!(outcome.summary.files_analyzed, 22);
 }
 
 /// What `dotnet-mixed` holds, sorted: rule, file, context.
