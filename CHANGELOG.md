@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2](https://github.com/TorvonHQ/torvon/compare/v0.1.1...v0.1.2) - 2026-12-14
+
+### Features
+
+- close javascript and typescript detection gaps ([#25](https://github.com/TorvonHQ/torvon/pull/25))
+
 ### Added
 
 - npm dependency files: `package.json`, `package-lock.json` and `npm-shrinkwrap.json` (lock file versions 2 and 3) are read against a built-in list of cryptographic libraries.
