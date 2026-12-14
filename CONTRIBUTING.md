@@ -2,6 +2,8 @@
 
 Torvon Scan is an open source project of Torvon. Issues and pull requests are welcome.
 
+Everyone taking part in the project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Before your first pull request
 
 Read the [Contributor License Agreement](CLA.md). It lets the maintainer also license your contribution under other terms, including proprietary ones. A pull request is merged only after its author accepts it, once, with this comment on the pull request:
