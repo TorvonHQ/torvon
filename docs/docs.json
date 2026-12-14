@@ -65,6 +65,7 @@
       {
         "group": "Guides",
         "pages": [
+          "guides/github-action",
           "guides/ci"
         ]
       }

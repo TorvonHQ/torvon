@@ -150,10 +150,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the scan needs no git credentials
       - uses: TorvonHQ/scan-action@v1
         with:
           fail-on: high
 ```
+
+Inputs, examples (skipping paths, languages, monorepos) and troubleshooting: [GitHub Action guide](docs/guides/github-action.mdx).
 
 GitLab CI:
 

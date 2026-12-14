@@ -1,0 +1,241 @@
+---
+title: "GitHub Action"
+description: "Run Torvon Scan on every push and pull request with the Torvon/Scan Action: inputs, examples, outputs and troubleshooting."
+---
+
+[Torvon/Scan Action](https://github.com/TorvonHQ/scan-action) runs Torvon Scan on your GitHub runner. It writes the number of findings to the job summary, annotates the affected lines and, when the repository and run allow the upload, shows the findings in the Security tab. No Torvon account, API key or configuration file is needed.
+
+## Quick start
+
+Create `.github/workflows/torvon.yml`:
+
+```yaml
+name: torvon
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write # upload findings to code scanning
+  pull-requests: read # annotate changed files first
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the scan needs no git credentials
+      - uses: TorvonHQ/scan-action@v1
+```
+
+By default, findings do not fail the job. To change that, see [Fail the job on severe findings](#fail-the-job-on-severe-findings).
+
+## What you get
+
+| Where | What |
+|---|---|
+| Job summary | Number of findings per severity |
+| Annotations | Findings on the affected lines, files changed by the pull request first. GitHub limits how many are shown |
+| Security tab | Code scanning alerts, when the repository and run allow the upload |
+| Artifacts (opt-in) | The CBOM and the SARIF report |
+
+The summary, annotations and alerts show findings with severity `critical`, `high`, `medium` or `low`. Informational findings, including post-quantum uses, and declared libraries are not counted or shown there. They are in the CBOM; set `upload-artifacts: true` to keep it.
+
+No findings does not mean that a repository is safe. The scan reports what its built-in rules recognize; see [Limits](/reference/limits).
+
+## Examples
+
+### Fail the job on severe findings
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    fail-on: high
+```
+
+`fail-on` looks at every finding in the scanned folder, including old ones, so on an existing codebase it can fail from the first run. With `info`, the job can also fail on findings that the job summary does not show. To block only the alerts a pull request introduces, use the code scanning check in your repository settings instead.
+
+### Skip paths
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    exclude: |
+      **/test
+      **/fixtures
+      *.min.js
+```
+
+Write one glob pattern per line. Each pattern is compared with the whole path of a file or folder, relative to the folder in `path` and written with `/`:
+
+| Pattern | Skips |
+|---|---|
+| `**/test` | every folder or file named `test`, at any depth |
+| `**/test/**` | the contents of every folder named `test`: the same files as `**/test` |
+| `test` | `test` at the top of `path` only, not `src/test` |
+| `*.min.js` | every file ending in `.min.js`, at any depth |
+| `src/test` | one folder, by its path from `path` |
+| `{test,web}` | `test` or `web` at the top of `path` |
+
+- `*` also matches `/`.
+- Do not end a pattern with `/` or start it with `./`. `test/` and `./test` match nothing, with no warning.
+- The default excludes (`.git`, `node_modules`, `vendor`, `target`, `bin`, `obj`) still apply. The Action has no input to turn them off.
+- Excluded files are not scanned. They are absent from every report and do not count for `fail-on`.
+- A malformed pattern fails the job, whatever `fail-on` is set to.
+
+The patterns are those of the command's `--exclude` option. See [Excluding paths](/cli/flags-and-exit-codes#excluding-paths).
+
+### Skip paths inside a scanned folder
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    path: services/api
+    exclude: src/test
+```
+
+Write the patterns from the folder in `path`. Here `src/test` skips `services/api/src/test`. The pattern `services/api/src/test`, written from the repository root, skips nothing.
+
+### Scan only some languages
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    lang: java,ts
+```
+
+The values are `java`, `csharp`, `ts` and `js`. `ts` does not include `.js` files: list `ts,js` to scan both.
+
+- Dependency files of the languages left out are skipped too. With `lang: ts`, a `pom.xml` is not read.
+- .NET configuration files, such as `appsettings.json` and `web.config`, are read only when `csharp` is selected.
+- An unknown value fails the job, whatever `fail-on` is set to.
+- A language the folder does not contain leaves nothing to analyze. The job does not fail on that; see [Troubleshooting](#troubleshooting).
+
+### Keep the CBOM and SARIF
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  with:
+    upload-artifacts: true
+    artifact-name: crypto-reports
+```
+
+Artifacts are off by default. Read [Keep the reports private](#keep-the-reports-private) before you turn them on in a public repository.
+
+### Scan several folders of a monorepo
+
+```yaml
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [api, billing]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the scan needs no git credentials
+      - uses: TorvonHQ/scan-action@v1
+        with:
+          path: services/${{ matrix.service }}
+          category: torvon-${{ matrix.service }}
+```
+
+Give each folder its own `category`, so that its code scanning results are kept apart from the others. It is required when the Action runs more than once in the same job; otherwise the later uploads are rejected.
+
+### Use the results in a later step
+
+```yaml
+- uses: TorvonHQ/scan-action@v1
+  id: torvon
+- run: echo "$TOTAL findings, $CRITICAL critical"
+  env:
+    TOTAL: ${{ steps.torvon.outputs.findings }}
+    CRITICAL: ${{ steps.torvon.outputs.critical }}
+```
+
+Pass outputs to a script through `env`, as above, rather than writing `${{ }}` inside `run`. The [outputs](#outputs) are listed below.
+
+## Inputs
+
+All inputs are optional.
+
+| Input | Default | What it does |
+|---|---|---|
+| `path` | `.` | Folder to scan, inside the workspace |
+| `exclude` | empty | Glob patterns of paths to skip, one per line, relative to `path`. See [Skip paths](#skip-paths) |
+| `lang` | empty (all) | Languages to scan, comma-separated: `java`, `csharp`, `ts`, `js`. See [Scan only some languages](#scan-only-some-languages) |
+| `fail-on` | `none` | Fail on a finding at or above `critical`, `high`, `medium`, `low` or `info` |
+| `version` | set by the Action release | [Torvon Scan release](https://github.com/TorvonHQ/torvon/releases) to run |
+| `upload-sarif` | `true` | Upload findings to code scanning when the repository and run allow it |
+| `category` | empty | Code scanning category. Set it when the Action runs more than once in a job |
+| `upload-artifacts` | `false` | Store the CBOM and SARIF files as workflow artifacts |
+| `artifact-name` | empty | Artifact name. Empty generates a unique one |
+
+`TORVON_*` environment variables set in your workflow are ignored. Use the inputs.
+
+## Outputs
+
+| Output | What it holds |
+|---|---|
+| `findings` | Number of findings in the SARIF report |
+| `critical`, `high`, `medium`, `low`, `info` | Number of findings per severity. `info` is `0`: the Action's SARIF report leaves informational findings out |
+| `sarif-file` | Path of the SARIF report on the runner |
+| `cbom-file` | Path of the CBOM on the runner |
+| `sarif-uploaded` | `true` when the code scanning upload succeeded |
+
+Paths in the SARIF report are relative to the repository root. Paths in the CBOM are relative to the scanned folder.
+
+## Permissions
+
+| Permission | Used for | Without it |
+|---|---|---|
+| `contents: read` | Checkout | The checkout of a private repository fails |
+| `security-events: write` | Code scanning upload | The upload is skipped and the job continues |
+| `pull-requests: read` | Annotating the files a pull request changes first | Annotations are ordered by severity only |
+
+Private repositories may also need `actions: read` for the upload. A pull request from a fork gets a read-only token, so the upload is skipped there.
+
+## Runners
+
+The Action runs on Linux x86_64 and Windows x86_64 runners. macOS and ARM64 runners are not supported. Self-hosted runners need Bash, `curl`, `jq`, `sha256sum`, `tar` and `grep`; Windows runners also need the `tar.exe` that ships with Windows.
+
+## Flags without an input
+
+The Action has no input for `--strict`, `--sarif-inventory`, `--no-default-excludes`, `--max-file-size`, `--max-depth`, `--file-timeout` or `--max-matches`. To use them, [run the command yourself](/guides/ci#run-the-command-yourself).
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `No source files were analyzed` | Run `actions/checkout` before the Action, and check `path`, `exclude` and `lang`. The job does not fail on this, so read the job summary |
+| `Code scanning upload was skipped` | Check that code scanning is available for the repository, that the job has `security-events: write` and that the pull request is not from a fork. The upload step log has the reason |
+| `Could not read the changed files of the pull request` | Grant `pull-requests: read` |
+| `The annotation list is partial` | GitHub limits annotations per step. The Security tab and the SARIF report list the findings the annotations leave out. The CBOM also has the informational findings |
+| `Unsupported platform` | Use a Linux or Windows x86_64 runner |
+| `Download failed` | Check that `version` names an existing [release](https://github.com/TorvonHQ/torvon/releases) |
+| `Configuration error` | The message names the input to fix |
+| `The scan failed (CLI exit code 2)` | The log above the message has the error, for example a malformed `exclude` pattern or an unknown `lang` value |
+| `Torvon reported findings at or above fail-on` | A finding reached `fail-on`. The job summary lists the counts |
+
+Download, checksum, configuration and scan errors fail the job whatever `fail-on` is set to. A failed code scanning upload does not.
+
+## Versions and pinning
+
+The Action has its own version numbers, separate from Torvon Scan's. `@v1` follows the latest `v1` release of the Action; a change that breaks inputs, outputs or default behavior ships as `v2`.
+
+To run only Action code you have reviewed, pin it to a full commit SHA: `TorvonHQ/scan-action@<commit-sha>`. This does not pin the Torvon Scan binary, which is downloaded from the release named by `version`. Its SHA-256 is compared with the `SHA256SUMS` file of the same release, so a damaged download is detected, not a compromised release.
+
+## Keep the reports private
+
+Reports name files and lines of your code. The scan runs on your runner and Torvon Scan makes no network call. The Action's own steps contact only GitHub: to download the binary, to read the pull request's list of changed files and, depending on your inputs, to upload the reports. Nothing is sent to Torvon.
+
+The job summary shows only counts. Findings appear in annotations and the job log, which anyone who can see the run can read. They are uploaded to code scanning unless you set `upload-sarif: false`. On a public repository, other people can download workflow artifacts, which is why `upload-artifacts` is off by default.

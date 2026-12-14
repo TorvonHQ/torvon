@@ -54,6 +54,8 @@ The pattern is compared with the whole path relative to `<PATH>`, written with `
 
 Quote patterns that contain `*`, so that your shell does not expand them. A malformed pattern ends the run with exit code 2.
 
+In the [GitHub Action](/guides/github-action#skip-paths), the same patterns go in the `exclude` input, one per line, relative to its `path`.
+
 ## Severity names
 
 `--fail-on` takes `info` for the lowest level. The CBOM and the JSON report write the same level as `informational`.
