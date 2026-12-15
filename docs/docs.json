@@ -7,7 +7,6 @@
     "dark": "#1F57CC"
   },
   "background": {
-    "decoration": "grid",
     "color": {
       "light": "#FFFFFF",
       "dark": "#0A0E14"
