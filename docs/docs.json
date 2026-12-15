@@ -73,5 +73,6 @@
   },
   "appearance": {
     "default": "light"
-  }
+  },
+  "description": "Open source CLI and GitHub Action that finds quantum-vulnerable cryptography (RSA, ECDSA, ECDH) in your code and exports a CycloneDX CBOM and SARIF."
 }
