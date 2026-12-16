@@ -15,4 +15,4 @@ torvon-detect = { path = "../torvon-detect" }
 serde_json = "1.0.151"
 
 [dev-dependencies]
-jsonschema = { version = "0.58.6", default-features = false }
+jsonschema = { version = "0.61.2", default-features = false }
