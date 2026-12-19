@@ -10,7 +10,7 @@ name = "X25519MLKEM768"
 wire_id = 0x11EC
 class = "hybrid-mlkem"        # hybrid-mlkem | pure-mlkem | draft | classical
 phase = 1                      # 1 = complete handshake, 2 = first reply
-probe = "rustls"               # rustls | first-reply
+probe = "rustls"               # rustls | never
 
 [browser_default]
 groups = ["X25519MLKEM768", "X25519", "secp256r1", "secp384r1"]   # FR-008, in this order
@@ -34,7 +34,6 @@ Six rows as in FR-010, plus the findings in `cbom-properties.md`. Rules for the 
 
 - `fix` is one sentence and is true for every endpoint the row applies to (FR-022): no product names, no versions of a product, no dates.
 - No text states a requirement, deadline, fine or timeline (FR-023). `claim-checker` runs on this file.
-- The deprecated draft row names the standard group that replaces the draft: `X25519MLKEM768`.
 - The pure ML-KEM row carries the note that some deployments require a hybrid group.
 - Ordering for "most severe row": critical, high, medium, info; ties keep file order.
 

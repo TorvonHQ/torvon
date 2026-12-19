@@ -14,5 +14,5 @@ No fixture holds a certificate, a key or a signature.
 - Key exchange groups outside the probed set, such as MLKEM512, secp521r1 and x448.
 - Cipher suites, session resumption and client certificate authentication paths.
 - STARTTLS and protocols other than TLS.
-- In the first release: TLS 1.0 and 1.1, whether TLS 1.2 is accepted, TLS 1.2 RSA key transport and
-  the draft group `X25519Kyber768Draft00`.
+- The draft group `X25519Kyber768Draft00`.
+- In the first release: TLS 1.0 and 1.1, whether TLS 1.2 is accepted and TLS 1.2 RSA key transport.

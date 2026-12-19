@@ -43,11 +43,10 @@ Then `deny.toml` bans keep their names but gain `wrappers = ["torvon-net"]` so o
 **Decision.** `torvon-net` builds a TLS 1.3 or 1.2 ClientHello as bytes, sends it, reads the first TLS record(s) and classifies it, then closes. It never completes a handshake and never sends application data (the `HEAD /` of FR-006 uses the rustls path, not this one).
 
 - Group acceptance: offer a single `supported_groups` entry with a key share. A ServerHello or HelloRetryRequest naming that group means accepted; a `handshake_failure`/`illegal_parameter` alert, close or reset means not accepted (with the behaviour recorded).
-- `X25519Kyber768Draft00` (0x6399): the key share must be a well-formed 1,216-byte value (32-byte X25519 + 1,184-byte Kyber-768 public key), because servers validate the encoding before replying. The key is generated with a KEM library at probe time and discarded. This is a **Verify** item: encoding validity is enough for the server to answer, since the probe never reads the ciphertext.
 - Protocol versions: ClientHello with `legacy_version` 0x0301 / 0x0302 and no `supported_versions` for TLS 1.0/1.1; the version in the ServerHello is the answer.
 - RSA key transport: ClientHello for TLS 1.2 with only `TLS_RSA_WITH_*` suites. A ServerHello selecting one of them proves acceptance. No key exchange message is sent, so no decryption or padding oracle is exercised: this keeps "no active vulnerability testing" (Out of Scope) true.
 
-**Tests.** Phase 2 behaviour is tested against scripted byte servers (a listener that replays a canned first reply), because no available TLS server speaks Kyber draft 00 or TLS 1.0 by default. Each canned reply is a documented fixture.
+**Tests.** Phase 2 behaviour is tested against scripted byte servers (a listener that replays a canned first reply), because no available TLS server speaks TLS 1.0 by default. Each canned reply is a documented fixture.
 
 ## R1b. Large ClientHello failure (FR-027)
 

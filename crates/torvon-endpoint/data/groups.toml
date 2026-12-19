@@ -1,6 +1,6 @@
 # The key exchange groups the endpoint scan probes, in probe order.
 # wire_id: IANA "TLS Supported Groups" registry. phase: the release that probes the group.
-# probe: "rustls" completes a handshake, "first-reply" reads the server's first answer only.
+# probe: "rustls" completes a handshake, "never" lists a group that is only reported as not measured.
 
 [[group]]
 name = "X25519MLKEM768"
@@ -42,7 +42,7 @@ name = "X25519Kyber768Draft00"
 wire_id = 0x6399
 class = "draft"
 phase = 2
-probe = "first-reply"
+probe = "never"
 
 [[group]]
 name = "X25519"

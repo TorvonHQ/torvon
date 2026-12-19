@@ -29,8 +29,8 @@ pub enum GroupClass {
 pub enum ProbeKind {
     /// By completing a handshake that offers only this group.
     Rustls,
-    /// By reading the server's first reply.
-    FirstReply,
+    /// Listed, and always reported as not measured.
+    Never,
 }
 
 /// One key exchange group.

@@ -45,7 +45,7 @@ fn only_the_draft_group_waits_for_the_second_release() {
         let draft = group.class == GroupClass::Draft;
         assert_eq!(group.phase, if draft { 2 } else { 1 }, "{}", group.name);
         let probe = if draft {
-            ProbeKind::FirstReply
+            ProbeKind::Never
         } else {
             ProbeKind::Rustls
         };

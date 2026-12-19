@@ -153,10 +153,10 @@ Conventions for every task:
 
 ### Release 2 (R2)
 
-- [ ] T047 [US1] (R2) Add the failing tests `crates/torvon-net/tests/first_reply.rs` against scripted byte servers (a listener that replays a canned first reply, documented under `crates/torvon-net/tests/fixtures/first_reply/`): `X25519Kyber768Draft00` selected in a ServerHello, the same group in a HelloRetryRequest, an alert, a close, a reset; TLS 1.0 and TLS 1.1 ServerHello; a TLS 1.2 ServerHello selecting an RSA key transport suite; none of the tests reads past the first reply
-- [ ] T048 [US1] (R2) Create `crates/torvon-net/src/first_reply/client_hello.rs`, `key_share.rs` (a well-formed 1,216-byte draft key share from a KEM library, discarded after use; add the KEM dependency to `torvon-net` only), `reply.rs` (classify at most 3 records of at most 16,384 + 5 bytes); implement `HandshakeProbe` for it; make T047 pass
-- [ ] T049 [US1] (R2) Move any group that T006 put in phase 2 to the first-reply probe in `groups.toml`; add fixtures for the rows "RSA key transport" (critical), "Deprecated draft" (medium) and "Legacy protocol" (medium) and make `taxonomy_classify.rs` cover them with the "most severe row" rule; the `not_measured` list for Release 2 loses its Release 1 entries
-- [ ] T050 [US1] (R2) Add `commands/` wiring for the new probes in `probe_plan.rs`, extend the golden files of T044 and `scan_endpoint_cli.rs` for US1 scenarios 3 and 4, and run the checkpoint of T046 again
+- [ ] T047 [US1] (R2) Add the failing tests `crates/torvon-net/tests/first_reply.rs` against scripted byte servers (a listener that replays a canned first reply, documented under `crates/torvon-net/tests/fixtures/first_reply/`): an alert, a close, a reset; TLS 1.0 and TLS 1.1 ServerHello; a TLS 1.2 ServerHello selecting an RSA key transport suite; none of the tests reads past the first reply
+- [ ] T048 [US1] (R2) Create `crates/torvon-net/src/first_reply/client_hello.rs`, `reply.rs` (classify at most 3 records of at most 16,384 + 5 bytes); implement `HandshakeProbe` for it; make T047 pass
+- [ ] T049 [US1] (R2) Move any group that T006 put in phase 2 to the first-reply probe in `groups.toml`; add fixtures for the rows "RSA key transport" (critical) and "Legacy protocol" (medium) and make `taxonomy_classify.rs` cover them with the "most severe row" rule; the `not_measured` list for Release 2 loses its Release 1 entries
+- [ ] T050 [US1] (R2) Add `commands/` wiring for the new probes in `probe_plan.rs`, extend the golden files of T044 and `scan_endpoint_cli.rs` for US1 scenario 3, and run the checkpoint of T046 again
 
 **Checkpoint**: US1 stands alone for Release 1. A hybrid server reads as hybrid, a classical one as classical only, never the reverse.
 

@@ -21,7 +21,6 @@ fn every_row_is_listed_most_severe_first_with_its_severity() {
         ("kx-rsa-key-transport", Severity::Critical),
         ("kx-classical-only", Severity::High),
         ("kx-large-client-hello", Severity::High),
-        ("kx-deprecated-draft", Severity::Medium),
         ("kx-legacy-protocol", Severity::Medium),
         ("cert-classical-key", Severity::Medium),
         ("kx-hybrid-mlkem", Severity::Informational),
@@ -52,8 +51,7 @@ fn every_fix_is_one_sentence_without_dates_products_or_claims() {
 #[test]
 fn the_rows_say_what_the_contract_asks_of_them() {
     let taxonomy = builtin_taxonomy().expect("the taxonomy loads");
-    let draft = taxonomy.class("kx-deprecated-draft").expect("draft row");
-    assert!(draft.fix.contains("X25519MLKEM768"));
+    assert!(taxonomy.class("kx-deprecated-draft").is_none(), "the draft is never probed");
     let pure = taxonomy.class("kx-pure-mlkem").expect("pure row");
     assert!(pure.note.is_empty());
     let classical = taxonomy.class("kx-classical-only").expect("classical row");

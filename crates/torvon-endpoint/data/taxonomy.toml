@@ -29,14 +29,6 @@ fix = "Check the middleboxes in the path, such as a load balancer, a web applica
 note = ""
 
 [[class]]
-id = "kx-deprecated-draft"
-row = "Deprecated draft"
-severity = "medium"
-phase = 2
-fix = "Replace the draft group X25519Kyber768Draft00 with the standard group X25519MLKEM768 in the TLS terminator configuration."
-note = ""
-
-[[class]]
 id = "kx-legacy-protocol"
 row = "Legacy protocol"
 severity = "medium"

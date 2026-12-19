@@ -42,4 +42,4 @@ Certificate DER or PEM, public or private key bytes, signature bytes, raw server
 
 ## Findings
 
-`rule-id` values (stable, listed in `taxonomy.toml`): `kx-rsa-key-transport`, `kx-classical-only`, `kx-deprecated-draft`, `kx-legacy-protocol`, `kx-hybrid-mlkem`, `kx-pure-mlkem`, `kx-large-client-hello`, `cert-classical-key`, `cert-post-quantum-key`. The finding place is `endpoint`, written as `torvon:finding:<n>:endpoint` instead of `file`/`line`. `torvon validate` accepts either place and rejects a finding with both or neither.
+`rule-id` values (stable, listed in `taxonomy.toml`): `kx-rsa-key-transport`, `kx-classical-only`, `kx-legacy-protocol`, `kx-hybrid-mlkem`, `kx-pure-mlkem`, `kx-large-client-hello`, `cert-classical-key`, `cert-post-quantum-key`. The finding place is `endpoint`, written as `torvon:finding:<n>:endpoint` instead of `file`/`line`. `torvon validate` accepts either place and rejects a finding with both or neither.

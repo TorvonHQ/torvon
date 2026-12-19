@@ -64,7 +64,9 @@ The provider is recognized from the names in the leaf certificate, only for the 
 
 ## What is not measured
 
-Every output lists what this release does not test: TLS 1.0 and TLS 1.1, whether TLS 1.2 is accepted, TLS 1.2 RSA key transport and the draft group `X25519Kyber768Draft00`. It also does not examine:
+Every output lists what this release does not test: TLS 1.0 and TLS 1.1, whether TLS 1.2 is accepted, and TLS 1.2 RSA key transport. It also does not examine:
+
+- the draft group `X25519Kyber768Draft00`, which is never probed;
 
 - the origin server behind a CDN or proxy that ends the TLS connection;
 - addresses of a name other than the one probed;

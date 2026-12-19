@@ -126,7 +126,7 @@ specs/001-mintlify-docs/contracts/fact-sources.md
 1. **Build gate** (spec Phase 0): add `torvon-net` with only rustls + aws-lc-rs, build the matrix, record binary size, settle the **Verify** items of R1, R2, R3. Output: a short note appended to `research.md`.
 2. **Guards first** (tests before code): reshape the arch test, `deny.toml` wrappers, licence allow, source-level reachability test. `scan repo` goldens run unchanged.
 3. **Phase 1**: `torvon-endpoint` model, parser, taxonomy, to-CBOM → `torvon-net` rustls probe and verifier → report json/text → `scan endpoint` command and spinner → corpus, docs.
-4. **Phase 2**: first-reply engine, drafts and old versions, HEAD probe, html.
+4. **Phase 2**: first-reply engine, old versions, HEAD probe, html.
 
 Each numbered group ends with `scripts/check.sh --fast`, the full suite crate by crate, and the reviewers: `security-reviewer`, `architecture-reviewer`, `claim-checker` (docs), `rules-reviewer` for the data files and fixtures.
 

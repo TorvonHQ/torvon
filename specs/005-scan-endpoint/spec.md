@@ -34,9 +34,8 @@ A platform engineer runs `torvon scan endpoint api.example.com` and learns, from
 
 1. **Given** an endpoint that accepts `X25519MLKEM768`, **When** it is scanned, **Then** the key exchange is reported as hybrid ML-KEM with informational severity.
 2. **Given** an endpoint that accepts only X25519, P-256 or P-384 key exchange, **When** it is scanned, **Then** a high finding says no hybrid ML-KEM group is accepted and gives a one-sentence fix.
-3. **Given** an endpoint whose only post-quantum group is `X25519Kyber768Draft00`, **When** it is scanned, **Then** a medium finding says the group is a deprecated draft and names the standard group that replaces it.
-4. **Given** an endpoint that accepts TLS 1.2 RSA key transport, **When** it is scanned, **Then** a critical finding says so, whatever else the endpoint accepts.
-5. **Given** any endpoint, **When** it is scanned, **Then** the result names the group negotiated by a client that offers the default groups of current browsers, separately from the groups the endpoint accepts.
+3. **Given** an endpoint that accepts TLS 1.2 RSA key transport, **When** it is scanned, **Then** a critical finding says so, whatever else the endpoint accepts.
+4. **Given** any endpoint, **When** it is scanned, **Then** the result names the group negotiated by a client that offers the default groups of current browsers, separately from the groups the endpoint accepts.
 
 ---
 
@@ -118,7 +117,7 @@ A team keeps a list of endpoints in a file and runs the scan after each deploy, 
 
 **Key exchange**
 
-- **FR-007**: The command MUST determine, for each target, whether it accepts each group in the probed set: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`, `MLKEM1024`, `X25519Kyber768Draft00`, `X25519`, `secp256r1`, `secp384r1`.
+- **FR-007**: The command MUST determine, for each target, whether it accepts each group in the probed set: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`, `MLKEM1024`, `X25519`, `secp256r1`, `secp384r1`.
 - **FR-008**: The command MUST record the group negotiated by a client offering the default groups of current browsers.
 - **FR-009**: The command MUST determine which of TLS 1.0, 1.1, 1.2 and 1.3 the target accepts, and whether it accepts TLS 1.2 RSA key transport.
 - **FR-010**: Each target MUST be classified by the taxonomy below. The target's key exchange finding takes the most severe row that applies.
@@ -127,7 +126,6 @@ A team keeps a list of endpoints in a file and runs the scan after each deploy, 
 |---|---|---|
 | RSA key transport | accepts TLS 1.2 (or lower) RSA key transport | critical |
 | Classical only | accepts no ML-KEM group | high |
-| Deprecated draft | its only post-quantum group is `X25519Kyber768Draft00` | medium |
 | Legacy protocol | accepts TLS 1.0 or 1.1 | medium |
 | Hybrid ML-KEM | accepts a hybrid ML-KEM group | info |
 | Pure ML-KEM | accepts `MLKEM768` or `MLKEM1024` and no hybrid group | info, with a note that some deployments require hybrid |
@@ -183,18 +181,18 @@ The feature ships in two releases. Phase 1 is the smallest cut that answers the 
 **Phase 1 — complete handshake only (rustls).**
 
 - In: FR-001 to FR-005, FR-007 for the groups rustls implements (each tested by offering that group alone and checking whether the handshake completes), FR-008, FR-010 for the rows "Classical only", "Hybrid ML-KEM" and "Pure ML-KEM", FR-011 to FR-014, FR-015 and FR-016 from certificate evidence only (issuer and names, no HTTP request), FR-017 with `cbom`, `json` and `text`, FR-018 to FR-023, FR-026, FR-027 and FR-028.
-- User stories: US1 scenarios 1, 2 and 5; US2 complete; US3 scenarios 1 and 2 from the certificate; US4 complete.
+- User stories: US1 scenarios 1, 2 and 4; US2 complete; US3 scenarios 1 and 2 from the certificate; US4 complete.
 - US3 stays in Phase 1 because a CDN edge that negotiates hybrid ML-KEM would otherwise read as ready while the origin is not measured. Issuer-based detection is a data table, not a new engine.
 - The hybrid offer already carries a key share of about 1.2 KB, so the ClientHello spans more than one packet. Phase 1 therefore tests the large-ClientHello path without the hand-built engine (FR-027).
 
 **Phase 2 — first-reply engine and terminator.**
 
-- In: the hand-built ClientHello probe (research R1a), `X25519Kyber768Draft00`, FR-009 (TLS 1.0/1.1 and TLS 1.2 RSA key transport), the taxonomy rows "RSA key transport", "Deprecated draft" and "Legacy protocol", FR-006 (the `HEAD /` probe, adding header evidence to FR-015), and `html` output.
-- User stories: US1 scenarios 3 and 4; US3 scenario 3 and header evidence.
+- In: the hand-built ClientHello probe (research R1a), FR-009 (TLS 1.0/1.1 and TLS 1.2 RSA key transport), the taxonomy rows "RSA key transport" and "Legacy protocol", FR-006 (the `HEAD /` probe, adding header evidence to FR-015), and `html` output.
+- User stories: US1 scenario 3; US3 scenario 3 and header evidence.
 
 **Requirements added for the phased delivery**
 
-- **FR-026**: A check the running version does not perform MUST appear in every output as `not-measured` for that target, never as passed or absent. In Phase 1 this covers TLS 1.0/1.1, whether TLS 1.2 is accepted (whether TLS 1.3 is accepted is inferred from the handshakes), TLS 1.2 RSA key transport and `X25519Kyber768Draft00`. The text output MUST list the checks not measured.
+- **FR-026**: A check the running version does not perform MUST appear in every output as `not-measured` for that target, never as passed or absent. In Phase 1 this covers TLS 1.0/1.1, whether TLS 1.2 is accepted (whether TLS 1.3 is accepted is inferred from the handshakes), TLS 1.2 RSA key transport. `X25519Kyber768Draft00` is never probed and is always listed as not measured. The text output MUST list the checks not measured.
 - **FR-027**: When an offer containing only a hybrid ML-KEM group ends in a connection reset or timeout, while an offer of X25519 alone completes, the result MUST record this as a transport failure of the large ClientHello, distinct from a refusal by TLS alert, with severity high and a fix pointing at middleboxes in the path (load balancer, WAF, TLS inspection).
 - **FR-028**: The command MUST show progress with a spinner. `scan repo` has none today, so this feature adds it (module `tty_progress.rs`, chosen in `commands/progress_choice.rs`) and leaves `scan repo` unchanged. It is fed by progress events of the endpoint scan, which carry counts and fixed names only. `scan endpoint` has its own `-v/--verbose` flag with the same meaning as in `scan repo`:
   - One line on standard error, redrawn in place with `\r` and padded with spaces, with no ANSI sequences. Frames are braille (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`) on Linux, macOS and Windows Terminal, and `| / - \` on the classic Windows console, updated about every 80 ms on its own thread.
@@ -205,6 +203,7 @@ The feature ships in two releases. Phase 1 is the smallest cut that answers the 
 
 ## Out of Scope
 
+- Probing `X25519Kyber768Draft00`: a draft group replaced by `X25519MLKEM768`. It is listed as not measured.
 - STARTTLS (SMTP, IMAP, LDAP, PostgreSQL) and non-TLS protocols such as SSH and IPsec.
 - Cipher suite enumeration beyond what the key exchange taxonomy needs.
 - Client certificate authentication, proxies (HTTP CONNECT) and custom trust per target.
@@ -215,7 +214,7 @@ The feature ships in two releases. Phase 1 is the smallest cut that answers the 
 
 ## Assumptions
 
-- The TLS stack used for complete handshakes supports `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`, `MLKEM1024`; this is checked group by group in the build gate, and any group it cannot offer moves to the first-reply probe. ML-DSA certificates are inventoried from the bytes the server sends, whether or not the stack can validate them. Groups it does not implement, such as `X25519Kyber768Draft00`, and protocol versions below TLS 1.2 are detected from the server's first reply, without completing a handshake.
+- The TLS stack used for complete handshakes supports `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`, `MLKEM1024`; this is checked group by group in the build gate, and any group it cannot offer moves to the first-reply probe. ML-DSA certificates are inventoried from the bytes the server sends, whether or not the stack can validate them. Protocol versions below TLS 1.2 are detected from the server's first reply, without completing a handshake.
 - "Default groups of current browsers" means `X25519MLKEM768`, `X25519`, `secp256r1`, `secp384r1`, in that order. The list is data and is updated in releases.
 - The recognized providers list starts with large CDNs and cloud load balancers, and is data, updated in releases.
 - The target limit is 10,000 per run.
