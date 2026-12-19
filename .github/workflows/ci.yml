@@ -1,13 +1,26 @@
 name: CI
 
-# The gates. Run on pull requests, which are the only way into main.
+# The gates. Run on pull requests, which are the only way into main. A push to main only builds,
+# so that pull requests start from a warm cache: a cache saved by a pull request serves only it.
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to a pull request replaces the run of the old one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Part of the cache key, so the push and pull request runs must share it.
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
   gates:
@@ -23,28 +36,51 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      # The job always runs, so its name is always reported; text-only pull requests skip Rust.
+      - name: See whether the change needs the Rust gates
+        id: scope
+        shell: bash
+        run: |
+          rust=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            rust=$(git diff --name-only --no-renames HEAD^1 HEAD | bash scripts/ci-needs-rust.sh)
+          fi
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
+      - name: Check the docs
+        if: steps.scope.outputs.rust == 'false' && runner.os == 'Linux'
+        run: scripts/check-docs.sh
       - name: Install Rust
+        if: steps.scope.outputs.rust == 'true'
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: 1.98.0
           components: rustfmt, clippy
       - name: Restore the build cache
+        if: steps.scope.outputs.rust == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Build for the cache
+        if: github.event_name == 'push'
+        run: |
+          cargo clippy --workspace --all-targets
+          cargo test --workspace --no-run
+        shell: bash
       - name: Run format, lint, tests and file size check
+        if: github.event_name != 'push' && steps.scope.outputs.rust == 'true'
         run: scripts/check.sh
         shell: bash
       - name: Test the Linux installer and the packaging
-        if: runner.os == 'Linux'
+        if: github.event_name != 'push' && steps.scope.outputs.rust == 'true' && runner.os == 'Linux'
         run: |
           bash scripts/test-install.sh
           bash scripts/test-release-assets.sh
       - name: Test the Windows installer
-        if: runner.os == 'Windows'
+        if: github.event_name != 'push' && steps.scope.outputs.rust == 'true' && runner.os == 'Windows'
         shell: powershell
         run: ./scripts/test-install.ps1
 
   supply-chain:
-    if: github.repository == 'TorvonHQ/torvon' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'push' && (github.repository == 'TorvonHQ/torvon' || github.event_name == 'workflow_dispatch')
     name: Check dependencies and licenses
     runs-on: ubuntu-latest
     steps:
