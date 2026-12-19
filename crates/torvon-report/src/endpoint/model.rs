@@ -54,6 +54,8 @@ pub struct EndpointView {
     pub versions: Vec<(&'static str, &'static str)>,
     /// The group a browser-like client negotiates.
     pub negotiated: Option<String>,
+    /// `accepted`, `not-accepted` or `not-measured`.
+    pub rsa_key_transport: &'static str,
     /// Whether the server asked for a client certificate.
     pub client_auth_requested: bool,
     /// The recognized terminator; `None` when unknown.
@@ -144,6 +146,7 @@ fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Endpoi
             .map(|(version, answer)| (*version, acceptance_text(*answer)))
             .collect(),
         negotiated: result.default_negotiated.clone(),
+        rsa_key_transport: acceptance_text(result.rsa_key_transport),
         client_auth_requested: result.client_auth_requested,
         terminator: terminator(&result.terminator, taxonomy),
         unidentified_note: (result.status.is_measured()

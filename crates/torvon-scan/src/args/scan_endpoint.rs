@@ -75,7 +75,7 @@ pub struct ScanEndpointArgs {
     #[arg(long, value_name = "FILE")]
     pub ca_file: Option<PathBuf>,
 
-    /// No effect in this release: no HTTP request is sent.
+    /// Do not send the one HEAD request used to recognize the provider.
     #[arg(long)]
     pub no_http_probe: bool,
 

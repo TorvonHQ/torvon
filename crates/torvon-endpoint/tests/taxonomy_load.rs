@@ -51,7 +51,10 @@ fn every_fix_is_one_sentence_without_dates_products_or_claims() {
 #[test]
 fn the_rows_say_what_the_contract_asks_of_them() {
     let taxonomy = builtin_taxonomy().expect("the taxonomy loads");
-    assert!(taxonomy.class("kx-deprecated-draft").is_none(), "the draft is never probed");
+    assert!(
+        taxonomy.class("kx-deprecated-draft").is_none(),
+        "the draft is never probed"
+    );
     let pure = taxonomy.class("kx-pure-mlkem").expect("pure row");
     assert!(pure.note.is_empty());
     let classical = taxonomy.class("kx-classical-only").expect("classical row");
@@ -66,7 +69,7 @@ fn every_first_release_row_has_a_positive_and_a_negative_fixture() {
         .map(|entry| std::fs::read_to_string(entry.expect("entry").path()).expect("fixture"))
         .collect();
     // The `cert-` classes have their fixtures in `corpus/endpoint/certificate/`.
-    let key_exchange = |c: &&TaxonomyClass| c.phase == 1 && c.id.starts_with("kx-");
+    let key_exchange = |c: &&TaxonomyClass| c.id.starts_with("kx-");
     for class in classes().iter().filter(key_exchange) {
         let quoted = format!("\"{}\"", class.id);
         let has = |key: &str| {
@@ -88,7 +91,7 @@ fn every_first_release_row_has_a_positive_and_a_negative_fixture() {
 fn a_malformed_taxonomy_is_refused() {
     let row = |id: &str, severity: &str| {
         format!(
-            "[[class]]\nid = \"{id}\"\nrow = \"r\"\nseverity = \"{severity}\"\nphase = 1\nfix = \"f.\"\nnote = \"\"\n"
+            "[[class]]\nid = \"{id}\"\nrow = \"r\"\nseverity = \"{severity}\"\nfix = \"f.\"\nnote = \"\"\n"
         )
     };
     assert!(parse_taxonomy(&row("a", "high")).is_ok());

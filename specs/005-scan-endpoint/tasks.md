@@ -153,10 +153,14 @@ Conventions for every task:
 
 ### Release 2 (R2)
 
-- [ ] T047 [US1] (R2) Add the failing tests `crates/torvon-net/tests/first_reply.rs` against scripted byte servers (a listener that replays a canned first reply, documented under `crates/torvon-net/tests/fixtures/first_reply/`): an alert, a close, a reset; TLS 1.0 and TLS 1.1 ServerHello; a TLS 1.2 ServerHello selecting an RSA key transport suite; none of the tests reads past the first reply
-- [ ] T048 [US1] (R2) Create `crates/torvon-net/src/first_reply/client_hello.rs`, `reply.rs` (classify at most 3 records of at most 16,384 + 5 bytes); implement `HandshakeProbe` for it; make T047 pass
-- [ ] T049 [US1] (R2) Move any group that T006 put in phase 2 to the first-reply probe in `groups.toml`; add fixtures for the rows "RSA key transport" (critical) and "Legacy protocol" (medium) and make `taxonomy_classify.rs` cover them with the "most severe row" rule; the `not_measured` list for Release 2 loses its Release 1 entries
-- [ ] T050 [US1] (R2) Add `commands/` wiring for the new probes in `probe_plan.rs`, extend the golden files of T044 and `scan_endpoint_cli.rs` for US1 scenario 3, and run the checkpoint of T046 again
+- [X] T047 [US1] (R2) Add the failing tests `crates/torvon-net/tests/first_reply.rs` against scripted byte servers (a listener that replays a canned first reply, documented under `crates/torvon-net/tests/fixtures/first_reply/`): an alert, a close, a reset; TLS 1.0 and TLS 1.1 ServerHello; a TLS 1.2 ServerHello selecting an RSA key transport suite; none of the tests reads past the first reply
+  - Note (2026-12-19): `tests/first_reply.rs`; replies are built in the test, and one case runs against a rustls TLS 1.2 server.
+- [X] T048 [US1] (R2) Create `crates/torvon-net/src/first_reply/client_hello.rs`, `reply.rs` (classify at most 3 records of at most 16,384 + 5 bytes); implement `HandshakeProbe` for it; make T047 pass
+  - Note (2026-12-19): `first_reply/`; a separate trait, `FirstReplyProbe`, instead of `HandshakeProbe`, since no handshake is completed. DHE suites are offered for version detection.
+- [X] T049 [US1] (R2) Move any group that T006 put in phase 2 to the first-reply probe in `groups.toml`; add fixtures for the rows "RSA key transport" (critical) and "Legacy protocol" (medium) and make `taxonomy_classify.rs` cover them with the "most severe row" rule; the `not_measured` list for Release 2 loses its Release 1 entries
+  - Note (2026-12-19): No group moved. Fixtures `rsa-key-transport`, `legacy-protocol`, `legacy-classical`. The release phase was removed from the data tables.
+- [X] T050 [US1] (R2) Add `commands/` wiring for the new probes in `probe_plan.rs`, extend the golden files of T044 and `scan_endpoint_cli.rs` for US1 scenario 3, and run the checkpoint of T046 again
+  - Note (2026-12-19): Wired in `probe_plan.rs`; endpoint goldens updated. No CLI end-to-end case for RSA key transport: the test server does not offer it.
 
 **Checkpoint**: US1 stands alone for Release 1. A hybrid server reads as hybrid, a classical one as classical only, never the reverse.
 
@@ -255,15 +259,19 @@ Conventions for every task:
 
 The first work of Release 2, before every other (R2) task: Release 1 cannot name the provider of a custom domain, and response headers can.
 
-- [ ] T065 [US3] (R2) Add the failing tests `crates/torvon-net/tests/head_probe.rs`: one `HEAD /` per target over the established connection; only the status line and headers are read, at most 16 KiB, stopping at the blank line; a 301 is not followed; `--no-http-probe` sends nothing (US3 scenario 3); header evidence from `providers.toml` (`source = "header"`) is listed Headers and sources: the table in research.md, "Response headers per provider".
-- [ ] T066 [US3] (R2) Create `crates/torvon-net/src/head_probe.rs` using the rustls connection of the completed handshake, add header evidence to `terminator.rs`, add header fixtures, make `--no-http-probe` effective, and make T065 pass
+- [X] T065 [US3] (R2) Add the failing tests `crates/torvon-net/tests/head_probe.rs`: one `HEAD /` per target over the established connection; only the status line and headers are read, at most 16 KiB, stopping at the blank line; a 301 is not followed; `--no-http-probe` sends nothing (US3 scenario 3); header evidence from `providers.toml` (`source = "header"`) is listed Headers and sources: the table in research.md, "Response headers per provider".
+  - Note (2026-12-19): `tests/head_probe.rs`; header fixtures in `corpus/endpoint/terminator/`.
+- [X] T066 [US3] (R2) Create `crates/torvon-net/src/head_probe.rs` using the rustls connection of the completed handshake, add header evidence to `terminator.rs`, add header fixtures, make `--no-http-probe` effective, and make T065 pass
+  - Note (2026-12-19): `head_probe.rs`; header evidence in `providers.toml`. Fastly (specificity unchecked) and Netlify have no header rule.
 
 ## Block 7: Release 2 output
 
 **Purpose**: the HTML output, the only Release 2 item that no story owns.
 
-- [ ] T081 [P] (R2) Add the failing golden test `crates/torvon-report/tests/endpoint_html_golden.rs`: the HTML output has the same content as the text output, every dynamic value escaped, no script, no external resource, no certificate or key material
-- [ ] T082 (R2) Create `crates/torvon-report/src/endpoint/html.rs` (split by section if over 400 lines), accept `--format html` for `scan endpoint` in `args/scan_endpoint.rs` and in the format choice of `commands/scan_endpoint.rs`; make T081 pass
+- [X] T081 [P] (R2) Add the failing golden test `crates/torvon-report/tests/endpoint_html_golden.rs`: the HTML output has the same content as the text output, every dynamic value escaped, no script, no external resource, no certificate or key material
+  - Note (2026-12-19): Golden and escaping tests are in `tests/endpoint_golden.rs`, not a separate file.
+- [X] T082 (R2) Create `crates/torvon-report/src/endpoint/html.rs` (split by section if over 400 lines), accept `--format html` for `scan endpoint` in `args/scan_endpoint.rs` and in the format choice of `commands/scan_endpoint.rs`; make T081 pass
+  - Note (2026-12-19): `endpoint/html.rs`; `--format html` accepted.
 
 ## Block 8: Polish and cross-cutting
 

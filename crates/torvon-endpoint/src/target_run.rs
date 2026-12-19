@@ -41,7 +41,8 @@ impl TargetRunner<'_> {
             }
         };
         let mut result = self.scanner.scan(target, &addresses, position);
-        result.terminator = identify_terminator(&result.chain, self.providers);
+        result.terminator =
+            identify_terminator(&result.chain, &result.response_headers, self.providers);
         result
     }
 }

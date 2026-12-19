@@ -20,7 +20,7 @@ pub(super) fn escape_html(text: &str) -> String {
 
 /// Text from the scanned tree or a rule file as it goes into element content or a double-quoted
 /// attribute: control and invisible characters shown as escapes, then markup escaped.
-pub(super) fn shown(text: &str) -> String {
+pub(crate) fn shown(text: &str) -> String {
     escape_html(&visible(text))
 }
 

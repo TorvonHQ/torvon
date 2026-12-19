@@ -56,6 +56,7 @@ fn target(view: &EndpointView) -> Value {
         "reason": view.reason,
         "groups": pairs(view.groups.iter().map(|(n, v)| (n.as_str(), v.as_str()))),
         "versions": pairs(view.versions.iter().copied()),
+        "rsaKeyTransport": view.rsa_key_transport,
         "negotiatedGroup": view.negotiated,
         "clientAuthRequested": view.client_auth_requested,
         "terminator": terminator(view),

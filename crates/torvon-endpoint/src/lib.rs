@@ -6,6 +6,7 @@ mod certificate_findings;
 mod certificate_info;
 mod data_error;
 mod finding_text;
+mod first_reply;
 mod groups_load;
 mod not_measured;
 mod oid_table;
@@ -33,6 +34,7 @@ mod trust;
 pub use certificate_findings::certificate_class;
 pub use certificate_info::{certificate_info, CertificateInfo};
 pub use data_error::DataError;
+pub use first_reply::{FirstReplyProbe, LegacyOffer, LegacyRequest};
 pub use groups_load::{builtin_groups, parse_groups, Group, GroupClass, GroupTable, ProbeKind};
 pub use not_measured::not_probed;
 pub use probe::{

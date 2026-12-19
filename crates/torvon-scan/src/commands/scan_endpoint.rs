@@ -15,7 +15,7 @@ use torvon_endpoint::{
     builtin_groups, builtin_providers, builtin_taxonomy, GroupTable, Position, ProbeProgress,
     ProbeResult, Providers, Scanner, Target, TargetRunner,
 };
-use torvon_net::{in_parallel, RustlsProbe, SystemResolver, TrustAnchors};
+use torvon_net::{in_parallel, HandBuiltProbe, RustlsProbe, SystemResolver, TrustAnchors};
 
 /// The largest `--ca-file` read; system bundles are a fraction of it.
 const MAX_CA_BYTES: usize = 4 * 1024 * 1024;
@@ -41,6 +41,7 @@ pub fn run(args: &ScanEndpointArgs, quiet: bool) -> Result<ExitStatus, CliError>
         providers: &providers,
         progress: progress.as_ref(),
         timeout,
+        http_probe: !args.no_http_probe,
     };
     let concurrency =
         usize::try_from(args.concurrency).map_or(MAX_WORKERS, |asked| asked.min(MAX_WORKERS));
@@ -81,6 +82,7 @@ struct Probing<'a> {
     providers: &'a Providers,
     progress: &'a dyn ProbeProgress,
     timeout: Duration,
+    http_probe: bool,
 }
 
 /// Runs the targets, at most `concurrency` at once; the results keep their order.
@@ -93,8 +95,10 @@ fn probe_all(targets: Vec<Target>, probing: &Probing<'_>, concurrency: usize) ->
         scanner: Scanner {
             table: probing.table,
             probe: &probe,
+            first_reply: &HandBuiltProbe,
             progress: probing.progress,
             timeout: probing.timeout,
+            http_probe: probing.http_probe,
         },
         resolver: &resolver,
         providers: probing.providers,
@@ -147,8 +151,10 @@ fn check_formats(args: &ScanEndpointArgs) -> Result<(), CliError> {
     for format in &args.format {
         let refused = match format {
             EndpointFormat::Sarif => ("--format sarif", "SARIF describes source files"),
-            EndpointFormat::Html => ("--format html", "not available in this release"),
-            EndpointFormat::Cbom | EndpointFormat::Json | EndpointFormat::Text => continue,
+            EndpointFormat::Cbom
+            | EndpointFormat::Json
+            | EndpointFormat::Html
+            | EndpointFormat::Text => continue,
         };
         return Err(CliError::usage(refused.0, refused.1));
     }

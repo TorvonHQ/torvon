@@ -8,8 +8,9 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use torvon_endpoint::{
-    builtin_groups, parse_target, Behaviour, ChainValidation, HandshakeProbe, NoProbeProgress,
-    Outcome, Position, ProbeRequest, ProbeResult, Scanner, TargetOrigin, TlsVersion,
+    builtin_groups, parse_target, Acceptance, Behaviour, ChainValidation, FirstReplyProbe,
+    HandshakeProbe, LegacyRequest, NoProbeProgress, Outcome, Position, ProbeRequest, ProbeResult,
+    Scanner, TargetOrigin, TlsVersion,
 };
 
 #[derive(serde::Deserialize, Default)]
@@ -22,6 +23,9 @@ pub struct Fixture {
     #[serde(default)]
     pub tls_version: Option<String>,
     pub answers: BTreeMap<String, String>,
+    /// What the legacy checks answer; a check that is not listed is refused.
+    #[serde(default)]
+    pub legacy: BTreeMap<String, String>,
 }
 
 pub fn fixture(name: &str) -> Fixture {
@@ -58,6 +62,7 @@ fn completed(group: &str, version: TlsVersion) -> Outcome {
         chain: Vec::new(),
         validation: ChainValidation::Valid,
         client_auth_requested: false,
+        response_headers: Vec::new(),
     }
 }
 
@@ -107,6 +112,21 @@ impl HandshakeProbe for Scripted {
     }
 }
 
+impl FirstReplyProbe for Scripted {
+    fn first_reply(&self, request: &LegacyRequest<'_>) -> Acceptance {
+        match self
+            .fixture
+            .legacy
+            .get(request.offer.name())
+            .map(String::as_str)
+        {
+            Some("accepted") => Acceptance::Accepted,
+            Some("silent") => Acceptance::NotMeasured("the offer was not answered"),
+            _ => Acceptance::NotAccepted,
+        }
+    }
+}
+
 /// Scans `example.com` against `probe`.
 pub fn scan(probe: &Scripted) -> ProbeResult {
     let table = builtin_groups().expect("the table loads");
@@ -114,8 +134,10 @@ pub fn scan(probe: &Scripted) -> ProbeResult {
     let scanner = Scanner {
         table: &table,
         probe,
+        first_reply: probe,
         progress: &NoProbeProgress,
         timeout: Duration::from_secs(1),
+        http_probe: false,
     };
     let addresses = ["192.0.2.1".parse().expect("an address")];
     scanner.scan(target, &addresses, Position { index: 1, count: 1 })

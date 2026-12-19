@@ -19,8 +19,6 @@ pub struct TaxonomyClass {
     pub row: String,
     /// The severity of its finding.
     pub severity: Severity,
-    /// The release that can decide the class.
-    pub phase: u8,
     /// One sentence on what to do.
     pub fix: String,
     /// An extra sentence; may be empty.
@@ -33,7 +31,6 @@ struct ClassEntry {
     id: String,
     row: String,
     severity: String,
-    phase: u8,
     fix: String,
     note: String,
 }
@@ -116,7 +113,6 @@ fn class_of(entry: ClassEntry) -> Option<TaxonomyClass> {
         severity: Severity::parse(&entry.severity)?,
         id: entry.id,
         row: entry.row,
-        phase: entry.phase,
         fix: entry.fix,
         note: entry.note,
     })

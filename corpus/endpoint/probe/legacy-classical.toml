@@ -1,0 +1,16 @@
+# Classical only is more severe than the old version.
+expect_class = "kx-classical-only"
+absent_classes = ["kx-legacy-protocol"]
+
+[answers]
+X25519MLKEM768 = "alert"
+SecP256r1MLKEM768 = "alert"
+SecP384r1MLKEM1024 = "alert"
+MLKEM768 = "alert"
+MLKEM1024 = "alert"
+X25519 = "accepted"
+secp256r1 = "alert"
+secp384r1 = "alert"
+
+[legacy]
+"TLS 1.0" = "accepted"

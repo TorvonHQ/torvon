@@ -1,17 +1,14 @@
-//! The checks this release does not perform (FR-026). Every result lists them.
+//! The checks a result does not answer (FR-026). Every result lists them.
 
-use crate::groups_load::GroupTable;
-use crate::probe_result::{ProbeResult, TargetStatus};
+use crate::first_reply::LegacyOffer;
+use crate::groups_load::{GroupTable, ProbeKind};
+use crate::probe_result::{Acceptance, ProbeResult, TargetStatus};
 use crate::target::Target;
 
-/// The release whose probes this build runs.
-pub(crate) const RELEASE_PHASE: u8 = 1;
-/// The sentence written for a check of a later release.
-pub(crate) const LATER_RELEASE: &str = "not tested by this version";
-/// Checks of a later release that are not key exchange groups.
-const LATER_CHECKS: [&str; 4] = ["TLS 1.0", "TLS 1.1", "TLS 1.2", "TLS 1.2 RSA key transport"];
+/// The sentence written for a check that was not made.
+pub(crate) const NOT_TESTED: &str = "not tested";
 
-/// What no endpoint scan looks at, whatever the release.
+/// What no endpoint scan looks at, whatever it answers.
 const LIMITS: [&str; 7] = [
     "The origin server behind a CDN or proxy that ends the TLS connection.",
     "Addresses of a name other than the one probed.",
@@ -22,17 +19,31 @@ const LIMITS: [&str; 7] = [
     "Certificates other than the leaf, and leaf keys such as DSA, get no finding.",
 ];
 
-/// The names of the checks not performed, in a fixed order.
-pub(crate) fn checks(table: &GroupTable) -> Vec<String> {
-    let later_groups = table
+/// The checks not performed for `result`, in a fixed order: the legacy checks without an
+/// answer, the groups this tool never probes and the limits of every scan.
+pub(crate) fn not_measured(table: &GroupTable, result: &ProbeResult) -> Vec<String> {
+    let answered = |offer: LegacyOffer| {
+        let answer = match offer {
+            LegacyOffer::RsaKeyTransport => Some(result.rsa_key_transport),
+            _ => result
+                .versions
+                .iter()
+                .find(|(version, _)| *version == offer.name())
+                .map(|(_, answer)| *answer),
+        };
+        matches!(answer, Some(Acceptance::Accepted | Acceptance::NotAccepted))
+    };
+    let legacy = LegacyOffer::ALL
+        .into_iter()
+        .filter(|offer| !answered(*offer))
+        .map(|offer| offer.name().to_string());
+    let never = table
         .groups()
         .iter()
-        .filter(|group| group.phase > RELEASE_PHASE)
+        .filter(|group| group.probe == ProbeKind::Never)
         .map(|group| group.name.clone());
-    LATER_CHECKS
-        .iter()
-        .map(|check| (*check).to_string())
-        .chain(later_groups)
+    legacy
+        .chain(never)
         .chain(LIMITS.iter().map(|limit| (*limit).to_string()))
         .collect()
 }
@@ -45,6 +56,6 @@ pub fn not_probed(
     reason: &'static str,
 ) -> ProbeResult {
     let mut result = ProbeResult::without_probes(target, status, reason);
-    result.not_measured = checks(table);
+    result.not_measured = not_measured(table, &result);
     result
 }

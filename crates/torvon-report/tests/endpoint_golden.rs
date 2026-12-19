@@ -1,4 +1,4 @@
-//! The endpoint text and JSON reports against their golden files. `TORVON_BLESS=1` rewrites them;
+//! The endpoint text, JSON and HTML reports against their golden files. `TORVON_BLESS=1` rewrites them;
 //! review the diff by hand.
 #![allow(clippy::expect_used)] // integration tests fail loudly when setup fails
 
@@ -9,7 +9,10 @@ use torvon_endpoint::{
     CertificateInfo, ChainValidation, GroupAnswer, ProbeResult, TargetOrigin, TargetStatus,
     Terminator, TerminatorKind, ValidationFailure,
 };
-use torvon_report::{EndpointJsonReporter, EndpointReport, EndpointReporter, EndpointTextReporter};
+use torvon_report::{
+    EndpointHtmlReporter, EndpointJsonReporter, EndpointReport, EndpointReporter,
+    EndpointTextReporter,
+};
 
 fn result(host: &str, status: TargetStatus, reason: &'static str) -> ProbeResult {
     let table = builtin_groups().expect("groups");
@@ -25,7 +28,7 @@ fn measured(host: &str, accepted: &[&str]) -> ProbeResult {
         .groups()
         .iter()
         .map(|group| {
-            let answer = if group.phase > 1 {
+            let answer = if group.probe == torvon_endpoint::ProbeKind::Never {
                 GroupAnswer::NotMeasured("later")
             } else if accepted.contains(&group.name.as_str()) {
                 GroupAnswer::Accepted
@@ -101,4 +104,28 @@ fn the_text_report_matches_its_golden_file() {
 fn the_json_report_matches_its_golden_file() {
     let text = EndpointJsonReporter.render(&report()).expect("render");
     assert_golden("report.json", &text);
+}
+
+#[test]
+fn the_html_report_matches_its_golden_file() {
+    let text = EndpointHtmlReporter.render(&report()).expect("render");
+    assert_golden("report.html", &text);
+}
+
+#[test]
+fn a_certificate_name_cannot_add_markup_to_the_page() {
+    let mut hostile = with_chain(measured("b.example", &["X25519"]));
+    hostile.chain[0].subject = "CN=<script>x</script>\u{1b}".to_string();
+    let table = builtin_groups().expect("groups");
+    let taxonomy = builtin_taxonomy().expect("taxonomy");
+    let report = EndpointReport::build(&[hostile], &table, &taxonomy);
+    let page = EndpointHtmlReporter.render(&report).expect("render");
+    assert!(!page.contains("<script"), "{page}");
+    assert!(
+        page.contains("CN=&lt;script&gt;x&lt;/script&gt;\\u{001b}"),
+        "{page}"
+    );
+    for fetched in ["http://", "https://", "src=", "@import", "url("] {
+        assert!(!page.contains(fetched), "{fetched}");
+    }
 }

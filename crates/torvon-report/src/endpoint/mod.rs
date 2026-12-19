@@ -2,12 +2,14 @@
 
 mod certificate_json;
 mod certificate_text;
+mod html;
 mod json;
 mod model;
 mod text;
 
 use crate::error::ReportError;
 
+pub use html::EndpointHtmlReporter;
 pub use json::EndpointJsonReporter;
 pub use model::{EndpointFinding, EndpointReport, EndpointView, TerminatorView};
 pub use text::EndpointTextReporter;

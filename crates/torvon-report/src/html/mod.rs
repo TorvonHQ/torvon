@@ -8,7 +8,7 @@
 #![allow(clippy::format_collect, clippy::format_push_string)]
 
 mod coverage_section;
-mod escape;
+pub(crate) mod escape;
 mod findings_section;
 mod groups_section;
 mod libraries_section;

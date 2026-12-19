@@ -1,0 +1,5 @@
+# A near miss.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "via" = "1.1 googlex.example" }
+expect = "unknown"

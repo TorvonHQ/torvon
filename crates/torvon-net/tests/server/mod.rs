@@ -29,6 +29,7 @@ pub fn probe(port: u16, groups: &[&str], allow_tls12: bool) -> Outcome {
         address: localhost(),
         groups: groups.iter().map(|g| (*g).to_string()).collect(),
         allow_tls12,
+        head_request: false,
         timeout: Duration::from_secs(3),
     })
 }

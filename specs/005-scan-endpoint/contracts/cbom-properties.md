@@ -22,6 +22,7 @@ All names are public contract (constitution VII). All are additive; `torvon:cont
 | `torvon:terminator-kind` | same | `cdn`, `reverse-proxy`, `cloud-load-balancer`, absent when unknown |
 | `torvon:terminator-evidence:<n>` | same | evidence rule id |
 | `torvon:origin-not-measured` | same | `true` when the terminator is a recognized CDN or reverse proxy |
+| `torvon:rsa-key-transport` | same, measured targets | `accepted`, `not-accepted` or `not-measured` |
 | `torvon:client-auth-requested` | same | `true` when the server asked for a client certificate |
 | `torvon:other-address:<n>` | same | an address not measured |
 

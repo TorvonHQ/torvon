@@ -1,0 +1,5 @@
+# The header Vercel documents.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "server" = "Vercel" }
+expect = "Vercel"

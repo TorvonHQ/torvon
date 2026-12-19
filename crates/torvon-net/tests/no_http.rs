@@ -1,4 +1,4 @@
-//! Release 1 sends no HTTP request: after a handshake nothing is sent.
+//! Without the HTTP probe, nothing is sent after a handshake (`--no-http-probe`).
 #![allow(clippy::expect_used)] // integration tests fail loudly when setup fails
 
 use std::net::{IpAddr, Ipv4Addr};
@@ -26,6 +26,7 @@ fn a_probe_sends_no_application_data() {
         address: IpAddr::V4(Ipv4Addr::LOCALHOST),
         groups: vec!["X25519".to_string()],
         allow_tls12: true,
+        head_request: false,
         timeout: Duration::from_secs(5),
     });
     assert!(matches!(outcome, Outcome::Completed { .. }), "{outcome:?}");

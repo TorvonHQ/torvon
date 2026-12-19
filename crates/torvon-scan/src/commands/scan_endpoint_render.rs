@@ -11,7 +11,10 @@ use crate::stream_writer::write_line;
 use torvon_cbom::to_cbom_json;
 use torvon_detect::contract_severity;
 use torvon_endpoint::{findings_of, to_cbom, GroupTable, ProbeResult, Taxonomy};
-use torvon_report::{EndpointJsonReporter, EndpointReport, EndpointReporter, EndpointTextReporter};
+use torvon_report::{
+    EndpointHtmlReporter, EndpointJsonReporter, EndpointReport, EndpointReporter,
+    EndpointTextReporter,
+};
 use torvon_vfs::OutputFile;
 
 fn scan_error(error: impl Display) -> CliError {
@@ -40,11 +43,16 @@ pub fn render_all(
             text: to_cbom_json(&content, &stamp).map_err(scan_error)?,
         });
     }
-    let reporters: [(EndpointFormat, OutputFile, &dyn EndpointReporter); 2] = [
+    let reporters: [(EndpointFormat, OutputFile, &dyn EndpointReporter); 3] = [
         (
             EndpointFormat::Json,
             OutputFile::FindingsJson,
             &EndpointJsonReporter,
+        ),
+        (
+            EndpointFormat::Html,
+            OutputFile::ReportHtml,
+            &EndpointHtmlReporter,
         ),
         (
             EndpointFormat::Text,

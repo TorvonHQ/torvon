@@ -43,7 +43,6 @@ fn every_code_point_is_the_registry_one() {
 fn only_the_draft_group_waits_for_the_second_release() {
     for group in builtin_groups().expect("the table loads").groups() {
         let draft = group.class == GroupClass::Draft;
-        assert_eq!(group.phase, if draft { 2 } else { 1 }, "{}", group.name);
         let probe = if draft {
             ProbeKind::Never
         } else {
@@ -68,7 +67,7 @@ fn table(groups: &str, default: &str) -> String {
 
 fn group(name: &str, wire_id: u16, extra: &str) -> String {
     format!(
-        "[[group]]\nname = \"{name}\"\nwire_id = {wire_id}\nclass = \"classical\"\nphase = 1\nprobe = \"rustls\"\n{extra}"
+        "[[group]]\nname = \"{name}\"\nwire_id = {wire_id}\nclass = \"classical\"\nprobe = \"rustls\"\n{extra}"
     )
 }
 

@@ -9,7 +9,6 @@ Embedded in `torvon-endpoint` like rule files, never read from the scanned targe
 name = "X25519MLKEM768"
 wire_id = 0x11EC
 class = "hybrid-mlkem"        # hybrid-mlkem | pure-mlkem | draft | classical
-phase = 1                      # 1 = complete handshake, 2 = first reply
 probe = "rustls"               # rustls | never
 
 [browser_default]
@@ -25,7 +24,6 @@ All nine groups of FR-007 are listed. `wire_id`s are filled from the IANA TLS Su
 id = "kx-classical-only"
 row = "Classical only"
 severity = "high"
-phase = 1
 fix = "Enable TLS 1.3 and a hybrid ML-KEM key exchange group such as X25519MLKEM768 in the TLS terminator configuration."
 note = ""
 ```

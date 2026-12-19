@@ -49,14 +49,6 @@ fn sarif_is_refused_by_name() {
 }
 
 #[test]
-fn html_is_not_available_yet() {
-    assert_refused(
-        &["a.example", "--format", "cbom,html"],
-        "not available in this release",
-    );
-}
-
-#[test]
 fn concurrency_starts_at_one() {
     assert_refused(&["a.example", "--concurrency", "0"], "--concurrency");
 }

@@ -10,7 +10,7 @@ use crate::groups_load::GroupTable;
 use crate::probe_result::{Acceptance, GroupAnswer, ProbeResult};
 use crate::target::{SniChoice, Target};
 use crate::target_findings::findings_of;
-use crate::taxonomy::CLASSICAL_ONLY;
+use crate::taxonomy::{CLASSICAL_ONLY, RSA_KEY_TRANSPORT};
 use crate::taxonomy_load::{Taxonomy, TaxonomyClass};
 use crate::terminator::Terminator;
 use crate::to_cbom_cert::add_certificates;
@@ -41,7 +41,11 @@ pub fn to_cbom(
         content.assets.push(asset);
         let found = findings_of(result, table, taxonomy);
         for class in found.key_exchange {
-            let family = (class.id == CLASSICAL_ONLY).then_some(Family::EllipticCurve);
+            let family = match class.id.as_str() {
+                CLASSICAL_ONLY => Some(Family::EllipticCurve),
+                RSA_KEY_TRANSPORT => Some(Family::Rsa),
+                _ => None,
+            };
             content
                 .findings
                 .push(finding(index, class, place.clone(), family));
@@ -114,6 +118,10 @@ fn properties(result: &ProbeResult) -> Vec<(String, String)> {
         let number = version.trim_start_matches("TLS ");
         let name = format!("{}{number}", names::VERSION_PREFIX);
         add(name, acceptance_text(*acceptance));
+    }
+    if result.status.is_measured() {
+        let rsa = acceptance_text(result.rsa_key_transport);
+        add(names::RSA_KEY_TRANSPORT.into(), rsa);
     }
     if result.client_auth_requested {
         add(names::CLIENT_AUTH_REQUESTED.into(), "true");

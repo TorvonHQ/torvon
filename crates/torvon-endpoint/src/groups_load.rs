@@ -43,8 +43,6 @@ pub struct Group {
     pub wire_id: u16,
     /// What kind of key exchange it is.
     pub class: GroupClass,
-    /// The release that probes it.
-    pub phase: u8,
     /// How it is probed.
     pub probe: ProbeKind,
 }

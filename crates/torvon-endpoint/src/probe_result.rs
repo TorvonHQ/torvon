@@ -53,6 +53,8 @@ pub enum Behaviour {
     Reset,
     /// Nothing came back in time.
     Timeout,
+    /// The server answered with a protocol version that was not offered.
+    OlderVersion,
 }
 
 impl Behaviour {
@@ -63,6 +65,7 @@ impl Behaviour {
             Self::Closed => "closed",
             Self::Reset => "reset",
             Self::Timeout => "timeout",
+            Self::OlderVersion => "older-version",
         }
     }
 }
@@ -174,6 +177,8 @@ pub struct ProbeResult {
     pub rsa_key_transport: Acceptance,
     /// The certificates the server sent, leaf first.
     pub chain: Vec<CertificateInfo>,
+    /// The response headers read as terminator evidence; never written to an output.
+    pub response_headers: Vec<(String, String)>,
     /// What terminated the connection.
     pub terminator: Terminator,
     /// How the chain validated.
@@ -196,8 +201,9 @@ impl ProbeResult {
             groups: Vec::new(),
             default_negotiated: None,
             versions: Vec::new(),
-            rsa_key_transport: Acceptance::NotMeasured("not tested by this version"),
+            rsa_key_transport: Acceptance::NotMeasured("not tested"),
             chain: Vec::new(),
+            response_headers: Vec::new(),
             terminator: Terminator::Unknown,
             validation: ChainValidation::NotRun,
             client_auth_requested: false,

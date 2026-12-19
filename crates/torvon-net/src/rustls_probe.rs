@@ -1,7 +1,7 @@
-//! A probe that completes a handshake offering exactly the groups asked for. No application data
-//! is sent; the connection is closed after the handshake.
+//! A probe that completes a handshake offering exactly the groups asked for. The connection is
+//! closed after the handshake; the only application data is one `HEAD /`, when asked for.
 
-use std::net::SocketAddr;
+use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -16,6 +16,7 @@ use torvon_endpoint::{
 };
 
 use crate::handshake::{drive, flush};
+use crate::head_probe::response_headers;
 use crate::tcp_connect::connect;
 use crate::trust_store::TrustAnchors;
 use crate::verifier::{AcceptEveryChain, NoteClientAuth};
@@ -120,7 +121,36 @@ impl<'a> RustlsProbe<'a> {
             chain,
             validation,
             client_auth_requested: asked,
+            response_headers: Vec::new(),
         })
+    }
+}
+
+/// Adds the answer to one `HEAD /` to a completed handshake.
+fn with_headers(
+    mut outcome: Outcome,
+    connection: &mut ClientConnection,
+    stream: &mut TcpStream,
+    request: &ProbeRequest<'_>,
+) -> Outcome {
+    if let Outcome::Completed {
+        response_headers: headers,
+        ..
+    } = &mut outcome
+    {
+        let host = host_header(request);
+        *headers = response_headers(connection, stream, &host, request.timeout);
+    }
+    outcome
+}
+
+/// The `Host` value: the server name, or the address as written, with a port other than 443.
+fn host_header(request: &ProbeRequest<'_>) -> String {
+    let port = request.target.port();
+    match request.target.effective_sni() {
+        Some(name) if port == 443 => name.to_string(),
+        Some(name) => format!("{name}:{port}"),
+        None => request.target.host_port(),
     }
 }
 
@@ -148,7 +178,13 @@ impl HandshakeProbe for RustlsProbe<'_> {
         let driven = drive(&mut connection, &mut stream, request.timeout);
         let asked = asked.load(Ordering::Relaxed);
         let outcome = match driven {
-            Ok(()) => self.completed(&connection, &name, asked),
+            Ok(()) => self.completed(&connection, &name, asked).map(|done| {
+                if request.head_request {
+                    with_headers(done, &mut connection, &mut stream, request)
+                } else {
+                    done
+                }
+            }),
             // A server that requires a certificate ends the handshake after it has shown its
             // group and chain: both were measured.
             Err(failed) => Some(

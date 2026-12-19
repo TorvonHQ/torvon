@@ -23,8 +23,10 @@ fn scan(server: &Server) -> ProbeResult {
     let scanner = Scanner {
         table: &table,
         probe: &probe,
+        first_reply: &torvon_net::HandBuiltProbe,
         progress: &NoProbeProgress,
         timeout: Duration::from_secs(3),
+        http_probe: false,
     };
     scanner.scan(
         target(server.port),

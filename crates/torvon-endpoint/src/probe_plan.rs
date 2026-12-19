@@ -3,8 +3,9 @@
 use std::net::IpAddr;
 use std::time::Duration;
 
+use crate::first_reply::{FirstReplyProbe, LegacyOffer, LegacyRequest};
 use crate::groups_load::{Group, GroupClass, GroupTable, ProbeKind};
-use crate::not_measured::{checks, not_probed, RELEASE_PHASE};
+use crate::not_measured::{not_measured, not_probed};
 use crate::probe::{HandshakeProbe, Outcome, ProbeRequest};
 use crate::probe_result::{ProbeResult, TargetStatus};
 use crate::probe_tally::Tally;
@@ -39,15 +40,19 @@ pub struct Scanner<'a> {
     pub table: &'a GroupTable,
     /// What performs one probe.
     pub probe: &'a dyn HandshakeProbe,
+    /// What asks for the old versions and RSA key transport.
+    pub first_reply: &'a dyn FirstReplyProbe,
     /// Where stages are reported.
     pub progress: &'a dyn ProbeProgress,
     /// The limit for each connection step.
     pub timeout: Duration,
+    /// Whether the browser offer is followed by one `HEAD /` (FR-006).
+    pub http_probe: bool,
 }
 
 impl Scanner<'_> {
     /// Probes `target` at the first of `addresses`, which must be sorted. One connection per
-    /// group and one for the browser offer, one after the other. A target whose first
+    /// group, one for the browser offer and one per legacy check, one after the other. A target whose first
     /// connection fails is given up.
     pub fn scan(&self, target: Target, addresses: &[IpAddr], position: Position) -> ProbeResult {
         let Some((&address, others)) = addresses.split_first() else {
@@ -59,22 +64,27 @@ impl Scanner<'_> {
             );
         };
         let offers = self.offers();
+        let count = offers.len() + LegacyOffer::ALL.len();
         let host_port = target.host_port();
         let mut tally = Tally::default();
-        for (number, offer) in offers.iter().enumerate() {
+        let started = |number: usize, name: &str| {
             self.progress.probe_started(&ProbeStep {
                 target_index: position.index,
                 target_count: position.count,
                 host_port: &host_port,
                 probe_index: number + 1,
-                probe_count: offers.len(),
-                probe_name: offer.name,
+                probe_count: count,
+                probe_name: name,
             });
+        };
+        for (number, offer) in offers.iter().enumerate() {
+            started(number, offer.name);
             let outcome = self.probe.probe(&ProbeRequest {
                 target: &target,
                 address,
                 groups: offer.groups.clone(),
                 allow_tls12: offer.allow_tls12,
+                head_request: self.http_probe && offer.tests.is_none(),
                 timeout: self.timeout,
             });
             if let (0, Outcome::Failed(failure)) = (number, &outcome) {
@@ -83,21 +93,46 @@ impl Scanner<'_> {
             }
             tally.record(offer.tests, &outcome);
         }
+        if !tally.gave_up() {
+            self.ask_legacy(&target, address, &mut tally, |number, name| {
+                started(offers.len() + number, name);
+            });
+        }
         self.progress.target_finished(position.index);
         let mut result = tally.into_result(self.table, target);
         result.address = Some(address);
         result.other_addresses = others.to_vec();
-        result.not_measured = checks(self.table);
+        result.not_measured = not_measured(self.table, &result);
         result
     }
 
-    /// One offer per group this release completes a handshake for, then the browser offer.
+    /// The old versions and RSA key transport, one connection each.
+    fn ask_legacy(
+        &self,
+        target: &Target,
+        address: IpAddr,
+        tally: &mut Tally,
+        started: impl Fn(usize, &str),
+    ) {
+        for (number, offer) in LegacyOffer::ALL.into_iter().enumerate() {
+            started(number, offer.name());
+            let request = LegacyRequest {
+                target,
+                address,
+                offer,
+                timeout: self.timeout,
+            };
+            tally.record_legacy(offer, self.first_reply.first_reply(&request));
+        }
+    }
+
+    /// One offer per group this tool completes a handshake for, then the browser offer.
     fn offers(&self) -> Vec<Offer<'_>> {
         let mut offers: Vec<Offer<'_>> = self
             .table
             .groups()
             .iter()
-            .filter(|g| g.phase <= RELEASE_PHASE && g.probe == ProbeKind::Rustls)
+            .filter(|g| g.probe == ProbeKind::Rustls)
             .map(alone)
             .collect();
         offers.push(Offer {

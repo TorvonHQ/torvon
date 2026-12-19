@@ -59,6 +59,13 @@ fn target_lines(target: &EndpointView) -> Vec<String> {
         .map(|(name, _)| name.as_str())
         .collect();
     lines.push(format!("  accepted groups: {}", accepted.join(", ")));
+    let versions: Vec<String> = target
+        .versions
+        .iter()
+        .map(|(version, answer)| format!("{version} {answer}"))
+        .collect();
+    lines.push(format!("  versions: {}", versions.join(", ")));
+    lines.push(format!("  RSA key transport: {}", target.rsa_key_transport));
     if target.client_auth_requested {
         lines.push("  the server asked for a client certificate".to_string());
     }

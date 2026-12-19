@@ -1,0 +1,5 @@
+# A near miss.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "x-azure" = "0abc" }
+expect = "unknown"

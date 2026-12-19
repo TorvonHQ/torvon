@@ -23,8 +23,10 @@ fn scan_within(port: u16, timeout: Duration) -> ProbeResult {
     let scanner = Scanner {
         table: &table,
         probe: &probe,
+        first_reply: &torvon_net::HandBuiltProbe,
         progress: &NoProbeProgress,
         timeout,
+        http_probe: false,
     };
     let target =
         parse_target(&format!("127.0.0.1:{port}"), TargetOrigin::Argument(0)).expect("a target");
@@ -75,9 +77,9 @@ fn an_answer_that_is_not_tls_is_a_tls_error_without_the_server_text() {
 }
 
 #[test]
-fn a_target_costs_at_most_ten_connections() {
+fn a_target_costs_at_most_thirteen_connections() {
     let server = start(Options::default());
     assert_eq!(scan(server.port).status, TargetStatus::Ok);
     let offers = server.offered.lock().expect("lock").len();
-    assert!((1..=10).contains(&offers), "{offers}");
+    assert!((1..=13).contains(&offers), "{offers}");
 }

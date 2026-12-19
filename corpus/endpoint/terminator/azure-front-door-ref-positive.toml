@@ -1,0 +1,5 @@
+# The header Azure Front Door documents.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "x-azure-ref" = "0abc" }
+expect = "Azure Front Door"

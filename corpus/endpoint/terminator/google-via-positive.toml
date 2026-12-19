@@ -1,0 +1,5 @@
+# The header Google Cloud Load Balancing documents.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "via" = "1.1 google" }
+expect = "Google Cloud Load Balancing"

@@ -51,6 +51,8 @@ pub struct Options {
     /// Drop, unread, any `ClientHello` longer than one packet.
     pub drop_large_hello: bool,
     pub identity: Identity,
+    /// Written back once a request ends in a blank line.
+    pub http_response: Option<String>,
 }
 
 impl Default for Options {
@@ -61,6 +63,7 @@ impl Default for Options {
             client_auth: ClientAuth::None,
             drop_large_hello: false,
             identity: Identity::SelfSigned,
+            http_response: None,
         }
     }
 }
@@ -75,6 +78,8 @@ pub struct Server {
     pub certificates: Vec<Vec<u8>>,
     /// Application data received after handshakes, in bytes.
     pub application_bytes: Arc<AtomicUsize>,
+    /// The application data itself.
+    pub request: Arc<Mutex<Vec<u8>>>,
 }
 
 fn self_signed() -> (CertificateDer<'static>, PrivatePkcs8KeyDer<'static>) {
@@ -205,10 +210,15 @@ pub fn start(options: Options) -> Server {
     let drop_large = options.drop_large_hello;
     let application_bytes = Arc::new(AtomicUsize::new(0));
     let received = Arc::clone(&application_bytes);
+    let response = options.http_response;
+    let request = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&request);
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
-            if let Some(connection) = serve(stream, &config, &log, drop_large) {
-                received.fetch_add(connection, Ordering::SeqCst);
+            if let Some((mut connection, mut stream)) = serve(stream, &config, &log, drop_large) {
+                let data = exchange(&mut connection, &mut stream, response.as_deref());
+                received.fetch_add(data.len(), Ordering::SeqCst);
+                seen.lock().expect("lock").extend(data);
             }
         }
     });
@@ -218,6 +228,7 @@ pub fn start(options: Options) -> Server {
         ca_pem,
         certificates,
         application_bytes,
+        request,
     }
 }
 
@@ -226,7 +237,7 @@ fn serve(
     config: &Arc<ServerConfig>,
     log: &Mutex<Vec<Vec<u16>>>,
     drop_large: bool,
-) -> Option<usize> {
+) -> Option<(ServerConnection, TcpStream)> {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let mut header = [0u8; 5];
     if stream.read_exact(&mut header).is_err() {
@@ -259,20 +270,31 @@ fn serve(
     }
     let _ = connection.complete_io(&mut stream);
     let _ = stream.flush();
-    Some(application_data(&mut connection, &mut stream))
+    Some((connection, stream))
 }
 
-/// How much the client sends after the handshake, until it closes.
-fn application_data(connection: &mut ServerConnection, stream: &mut TcpStream) -> usize {
-    let mut total = 0;
+/// What the client sends after the handshake, until it closes; answers once with `response`.
+fn exchange(
+    connection: &mut ServerConnection,
+    stream: &mut TcpStream,
+    mut response: Option<&str>,
+) -> Vec<u8> {
+    let mut data = Vec::new();
     let mut buffer = [0u8; 1024];
     loop {
         while let Ok(read @ 1..) = connection.reader().read(&mut buffer) {
-            total += read;
+            data.extend_from_slice(&buffer[..read]);
+        }
+        if data.windows(4).any(|w| w == b"\r\n\r\n") {
+            if let Some(text) = response.take() {
+                let _ = connection.writer().write_all(text.as_bytes());
+                connection.send_close_notify();
+                while connection.wants_write() && connection.write_tls(stream).is_ok() {}
+            }
         }
         match connection.read_tls(stream) {
             Ok(1..) if connection.process_new_packets().is_ok() => {}
-            _ => return total,
+            _ => return data,
         }
     }
 }

@@ -1,0 +1,5 @@
+# The header Amazon CloudFront documents.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "via" = "1.1 x.cloudfront.net (CloudFront)" }
+expect = "Amazon CloudFront"

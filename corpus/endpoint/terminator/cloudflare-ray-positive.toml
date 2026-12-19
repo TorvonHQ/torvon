@@ -1,0 +1,5 @@
+# The header Cloudflare documents.
+issuer = "CN=Example CA"
+sans = ["leaf.example"]
+headers = { "cf-ray" = "abc-GRU" }
+expect = "Cloudflare"

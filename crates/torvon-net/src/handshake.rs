@@ -72,6 +72,7 @@ fn io_outcome(error: &io::Error) -> Outcome {
 fn tls_outcome(error: &rustls::Error) -> Outcome {
     match error {
         rustls::Error::AlertReceived(_) => Outcome::Refused(Behaviour::Alert),
+        rustls::Error::PeerIncompatible(_) => Outcome::Refused(Behaviour::OlderVersion),
         rustls::Error::InvalidMessage(_) => Outcome::Failed(ConnectFailure::NotTls),
         // The server answered with something this client cannot use: nothing is concluded.
         _ => Outcome::NotRun("the server's answer could not be used"),

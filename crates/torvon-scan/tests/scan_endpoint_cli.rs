@@ -203,7 +203,7 @@ fn verbose_adds_lines_on_stderr_and_changes_nothing_else() {
     assert_eq!(plain.status.code(), verbose.status.code());
     let lines = String::from_utf8(verbose.stderr).expect("UTF-8");
     assert!(
-        lines.contains("reading 1 targets") && lines.contains("probe 1/9: "),
+        lines.contains("reading 1 targets") && lines.contains("probe 1/13: "),
         "{lines}"
     );
     assert!(!String::from_utf8_lossy(&plain.stderr).contains("probe 1/"));

@@ -28,6 +28,9 @@ fn every_fixture_gets_the_classes_it_expects_and_none_it_forbids() {
         "classical-only",
         "tls12-only",
         "hybrid-offer-reset",
+        "rsa-key-transport",
+        "legacy-protocol",
+        "legacy-classical",
     ] {
         let server = fixture(name);
         let expected: Vec<String> = std::iter::once(server.expect_class.clone())
@@ -46,10 +49,7 @@ fn a_tls_1_2_server_is_recorded_as_not_accepting_tls_1_3() {
     assert!(result
         .versions
         .contains(&("TLS 1.3", Acceptance::NotAccepted)));
-    assert!(result
-        .versions
-        .iter()
-        .any(|(v, a)| *v == "TLS 1.2" && matches!(a, Acceptance::NotMeasured(_))));
+    assert!(result.versions.contains(&("TLS 1.2", Acceptance::Accepted)));
 }
 
 #[test]

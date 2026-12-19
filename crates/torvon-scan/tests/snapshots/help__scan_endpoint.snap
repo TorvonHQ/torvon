@@ -22,7 +22,7 @@ Options:
       --timeout <DURATION>  Time allowed for each step of a connection [default: 5s]
       --concurrency <N>     Targets probed at the same time [default: 4]
       --ca-file <FILE>      PEM trust anchors that replace the system store
-      --no-http-probe       No effect in this release: no HTTP request is sent
+      --no-http-probe       Do not send the one HEAD request used to recognize the provider
   -v, --verbose             Print the stages of the scan on stderr
   -h, --help                Print help
 

@@ -1,8 +1,9 @@
 //! What the outcomes of one target's probes say about it.
 
 use crate::certificate_info::{certificate_info, CertificateInfo};
+use crate::first_reply::LegacyOffer;
 use crate::groups_load::GroupTable;
-use crate::not_measured::LATER_RELEASE;
+use crate::not_measured::NOT_TESTED;
 use crate::probe::{CertificateBytes, ConnectFailure, Outcome, TlsVersion};
 use crate::probe_result::{
     Acceptance, Behaviour, ChainValidation, GroupAnswer, ProbeResult, TargetStatus,
@@ -21,6 +22,8 @@ pub(crate) struct Tally {
     /// The chain of the browser offer, or else of the first handshake that completed.
     chain: Vec<CertificateBytes>,
     client_auth_requested: bool,
+    headers: Vec<(String, String)>,
+    legacy: Vec<(LegacyOffer, Acceptance)>,
     timeouts: usize,
     refusals: usize,
     gave_up: Option<ConnectFailure>,
@@ -32,6 +35,20 @@ impl Tally {
         self.gave_up = Some(failure);
     }
 
+    pub(crate) fn gave_up(&self) -> bool {
+        self.gave_up.is_some()
+    }
+
+    /// Adds the answer to a legacy offer.
+    pub(crate) fn record_legacy(&mut self, offer: LegacyOffer, answer: Acceptance) {
+        self.legacy.push((offer, answer));
+    }
+
+    fn legacy_answer(&self, offer: LegacyOffer) -> Acceptance {
+        let found = self.legacy.iter().find(|(asked, _)| *asked == offer);
+        found.map_or(Acceptance::NotMeasured(NOT_TESTED), |(_, answer)| *answer)
+    }
+
     /// Adds the outcome of the offer that tests `group`, or of the browser offer.
     pub(crate) fn record(&mut self, group: Option<&str>, outcome: &Outcome) {
         if let Outcome::Completed {
@@ -40,8 +57,10 @@ impl Tally {
             validation,
             client_auth_requested,
             chain,
+            response_headers,
         } = outcome
         {
+            self.headers.extend_from_slice(response_headers);
             self.versions_seen.push(*version);
             self.first_validation.get_or_insert(*validation);
             self.client_auth_requested |= client_auth_requested;
@@ -71,7 +90,8 @@ impl Tally {
                 ConnectFailure::NotTls => (TargetStatus::TlsError, "the answer was not TLS"),
             };
         }
-        if !self.versions_seen.is_empty() {
+        let legacy = self.legacy.iter().any(|(_, a)| *a == Acceptance::Accepted);
+        if !self.versions_seen.is_empty() || legacy {
             return (TargetStatus::Ok, "the target was measured");
         }
         if self.refusals > 0 && self.timeouts == self.refusals {
@@ -92,13 +112,15 @@ impl Tally {
             .iter()
             .map(|group| {
                 let answer = self.answers.iter().find(|(name, _)| *name == group.name);
-                let missing = GroupAnswer::NotMeasured(LATER_RELEASE);
+                let missing = GroupAnswer::NotMeasured(NOT_TESTED);
                 (group.name.clone(), answer.map_or(missing, |(_, a)| *a))
             })
             .collect();
-        result.versions = versions(&self.versions_seen);
+        result.versions = self.versions();
+        result.rsa_key_transport = self.legacy_answer(LegacyOffer::RsaKeyTransport);
         result.client_auth_requested = self.client_auth_requested;
         result.chain = read_chain(&self.chain);
+        result.response_headers = self.headers;
         let browser = self.browser;
         result.validation = browser
             .as_ref()
@@ -137,20 +159,29 @@ fn answer_of(group: &str, outcome: &Outcome) -> GroupAnswer {
     }
 }
 
-/// Only TLS 1.3 is inferred from the handshakes; the other versions belong to a later release.
-fn versions(seen: &[TlsVersion]) -> Vec<(&'static str, Acceptance)> {
-    let later = Acceptance::NotMeasured(LATER_RELEASE);
-    let tls13 = if seen.contains(&TlsVersion::Tls13) {
-        Acceptance::Accepted
-    } else if seen.is_empty() {
-        Acceptance::NotMeasured("no handshake completed")
-    } else {
-        Acceptance::NotAccepted
-    };
-    vec![
-        (TlsVersion::Tls10.as_str(), later),
-        (TlsVersion::Tls11.as_str(), later),
-        (TlsVersion::Tls12.as_str(), later),
-        (TlsVersion::Tls13.as_str(), tls13),
-    ]
+impl Tally {
+    /// TLS 1.3 is inferred from the handshakes; a handshake in TLS 1.2 also settles that one.
+    fn versions(&self) -> Vec<(&'static str, Acceptance)> {
+        let tls13 = if self.versions_seen.contains(&TlsVersion::Tls13) {
+            Acceptance::Accepted
+        } else if self.versions_seen.is_empty() {
+            Acceptance::NotMeasured("no handshake completed")
+        } else {
+            Acceptance::NotAccepted
+        };
+        let older = |version: TlsVersion, offer: LegacyOffer| {
+            let answer = if self.versions_seen.contains(&version) {
+                Acceptance::Accepted
+            } else {
+                self.legacy_answer(offer)
+            };
+            (version.as_str(), answer)
+        };
+        vec![
+            older(TlsVersion::Tls10, LegacyOffer::Tls10),
+            older(TlsVersion::Tls11, LegacyOffer::Tls11),
+            older(TlsVersion::Tls12, LegacyOffer::Tls12),
+            (TlsVersion::Tls13.as_str(), tls13),
+        ]
+    }
 }

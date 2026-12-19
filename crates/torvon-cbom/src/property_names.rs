@@ -49,6 +49,8 @@ pub mod endpoint {
     pub const NEGOTIATED_GROUP: &str = "torvon:negotiated-group";
     /// Prefix of the answers per TLS version: `torvon:version:<tls-version>`.
     pub const VERSION_PREFIX: &str = "torvon:version:";
+    /// Whether TLS 1.2 or lower RSA key transport is accepted.
+    pub const RSA_KEY_TRANSPORT: &str = "torvon:rsa-key-transport";
     /// Position of a certificate in the chain; `0` is the leaf.
     pub const CHAIN_POSITION: &str = "torvon:chain-position";
     /// Subject name of a certificate.

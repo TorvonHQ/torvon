@@ -35,12 +35,13 @@ impl TerminatorKind {
     }
 }
 
-/// Which part of the leaf certificate a rule reads.
+/// Which part of the leaf certificate, or which response header, a rule reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum EvidenceSource {
     Issuer,
     San,
+    Header,
 }
 
 /// How the text is compared.
@@ -50,6 +51,8 @@ pub(crate) enum Comparison {
     Contains,
     Suffix,
     Equals,
+    /// The header is there, whatever its value.
+    Present,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -59,7 +62,11 @@ pub(crate) struct EvidenceRule {
     pub(crate) source: EvidenceSource,
     #[serde(rename = "match")]
     pub(crate) comparison: Comparison,
+    #[serde(default)]
     pub(crate) value: String,
+    /// The header a `header` rule reads, in lower case.
+    #[serde(default)]
+    pub(crate) header: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -90,8 +97,12 @@ pub fn parse_providers(text: &str) -> Result<Providers, DataError> {
         problem,
     };
     let table: Providers = toml::from_str(text).map_err(|_| fail("not a provider table"))?;
-    let empty =
-        |p: &Provider| p.evidence.is_empty() || p.evidence.iter().any(|e| e.value.is_empty());
+    let unusable = |e: &EvidenceRule| {
+        let needs_value = e.comparison != Comparison::Present;
+        let is_header = e.source == EvidenceSource::Header;
+        e.value.is_empty() == needs_value || e.header.is_some() != is_header
+    };
+    let empty = |p: &Provider| p.evidence.is_empty() || p.evidence.iter().any(unusable);
     if table.list.iter().any(empty) {
         return Err(fail("a provider has nothing to match"));
     }

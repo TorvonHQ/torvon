@@ -54,7 +54,7 @@ A CBOM from [`scan endpoint`](/reference/scan-endpoint) has one TLS `protocol` c
 | Properties | Content |
 |---|---|
 | `torvon:address`, `torvon:sni`, `torvon:status`, `torvon:status-reason` | What was probed and how it ended |
-| `torvon:group:<name>`, `torvon:negotiated-group`, `torvon:version:<version>` | Key exchange answers |
+| `torvon:group:<name>`, `torvon:negotiated-group`, `torvon:version:<version>`, `torvon:rsa-key-transport` | Key exchange and protocol answers |
 | `torvon:terminator`, `torvon:terminator-kind`, `torvon:terminator-evidence:<n>`, `torvon:origin-not-measured` | Provider in front |
 | `torvon:chain-position`, `torvon:validation`, `torvon:validation-reason`, `torvon:cert:<field>` | Certificate metadata |
 | `torvon:client-auth-requested`, `torvon:other-address:<n>`, `torvon:not-measured:<n>` | Other facts and what was not tested |

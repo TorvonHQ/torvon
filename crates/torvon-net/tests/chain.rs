@@ -23,6 +23,7 @@ fn measure(port: u16, host: &str, anchors: &TrustAnchors) -> (ChainValidation, u
             address: IpAddr::V4(Ipv4Addr::LOCALHOST),
             groups: vec!["X25519".to_string()],
             allow_tls12: true,
+            head_request: false,
             timeout: Duration::from_secs(5),
         });
     let Outcome::Completed {
@@ -92,6 +93,7 @@ fn a_server_with_an_ml_dsa_certificate_presents_it_because_it_is_offered() {
             address: IpAddr::V4(Ipv4Addr::LOCALHOST),
             groups: vec!["X25519".to_string()],
             allow_tls12: false,
+            head_request: false,
             timeout: Duration::from_secs(5),
         });
     let Outcome::Completed { chain, .. } = outcome else {

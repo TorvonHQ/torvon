@@ -67,6 +67,8 @@ pub struct ProbeRequest<'a> {
     pub groups: Vec<String>,
     /// Whether TLS 1.2 may be offered besides TLS 1.3.
     pub allow_tls12: bool,
+    /// Whether to send one `HEAD /` after the handshake and read the response headers.
+    pub head_request: bool,
     /// The limit for each connection step.
     pub timeout: Duration,
 }
@@ -86,6 +88,8 @@ pub enum Outcome {
         validation: ChainValidation,
         /// Whether the server asked for a client certificate.
         client_auth_requested: bool,
+        /// The response headers of the `HEAD /`, names in lower case; empty when none was sent.
+        response_headers: Vec<(String, String)>,
     },
     /// The server did not complete a handshake, in the way recorded.
     Refused(Behaviour),
