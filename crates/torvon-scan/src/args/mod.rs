@@ -17,7 +17,7 @@ use validate::ValidateArgs;
 #[derive(Debug, Parser)]
 #[command(
     name = "torvon",
-    about = "Find quantum-vulnerable cryptography in source code and emit a CycloneDX 1.6 CBOM",
+    about = "Find quantum-vulnerable cryptography, reported as a CycloneDX 1.6 CBOM",
     after_help = help_text::ROOT_AFTER,
     subcommand_required = true,
     arg_required_else_help = true

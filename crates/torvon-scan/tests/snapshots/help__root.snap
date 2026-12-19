@@ -2,7 +2,7 @@
 source: crates/torvon-scan/tests/help.rs
 expression: "stdout_of(&[\"--help\"])"
 ---
-Find quantum-vulnerable cryptography in source code and emit a CycloneDX 1.6 CBOM
+Find quantum-vulnerable cryptography, reported as a CycloneDX 1.6 CBOM
 
 Usage: torvon [OPTIONS] <COMMAND>
 
