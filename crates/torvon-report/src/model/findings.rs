@@ -82,8 +82,8 @@ fn sort_key<'a>((finding, asset): &Pair<'a>) -> SortKey<'a> {
         (
             language_rank(&finding.language),
             &finding.language,
-            &finding.location.file,
-            finding.location.line,
+            finding.place.path(),
+            finding.place.line(),
             &finding.rule_id,
         ),
         (
@@ -108,8 +108,8 @@ fn view((finding, asset): Pair<'_>) -> FindingView {
         severity: finding.severity,
         context: finding.context,
         language: finding.language.clone(),
-        file: finding.location.file.clone(),
-        line: finding.location.line,
+        file: finding.place.path().to_string(),
+        line: finding.place.line(),
         recommendation: finding.recommendation.clone(),
         pqc: finding.pqc,
         // A CBOM read from elsewhere may lack the family of a vulnerable finding.

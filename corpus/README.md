@@ -70,3 +70,7 @@ The C# rules do not see these, by design (precision over recall):
 - Type names written with a namespace or an alias are not found: see above. The same applies to every rule that reads a type name.
 - Several rules can report the same line on purpose (for example `legacy-tls-csharp`, `hardcoded-protocol-choice-csharp` and `security-context-set-as-system-default-csharp` on one assignment, or `key-generator-quantum-vulnerable-csharp` with `elliptic-curve-csharp`): each states a different fact.
 - `CryptoConfig.AddAlgorithm`, which edits the algorithm-name mapping of the application domain: recorded, not implemented (anti-pattern 11 is not applicable to .NET).
+
+## Endpoint scan
+
+What `scan endpoint` does not measure is listed in [endpoint/README.md](endpoint/README.md).

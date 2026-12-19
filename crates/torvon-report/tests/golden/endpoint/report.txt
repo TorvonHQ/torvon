@@ -1,0 +1,35 @@
+a.example:443: Hybrid ML-KEM (informational); client negotiates X25519MLKEM768
+  fix: Keep a hybrid ML-KEM key exchange group enabled in the TLS terminator configuration.
+  accepted groups: X25519MLKEM768, X25519
+  terminator: The provider was not identified. If a CDN or load balancer is in front, the origin may not have been measured. To measure it, run `torvon scan endpoint` against the origin IP or host, using `--sni` for the host name.
+b.example:443: Classical only (high); client negotiates X25519
+  fix: Enable TLS 1.3 and a hybrid ML-KEM key exchange group such as X25519MLKEM768 in the TLS terminator configuration.
+  accepted groups: X25519
+  terminator: matches Vercel (cdn), evidence: vercel-san
+  origin not measured: Run `torvon scan endpoint` against the origin address from inside the network, using `--sni` for the host name.
+  certificate 0: rsa 2048 key, signed with rsa-pkcs1-sha256, valid 2026-01-02T00:00:00Z to 2027-03-04T00:00:00Z
+    subject: CN=b.example
+    issuer: CN=Example CA
+    sha256: abababababababababababababababababababababababababababababababab
+  chain validation: invalid (untrusted-issuer)
+  also: Classical certificate key (medium)
+  fix: Plan to replace the certificate with one that has a post-quantum signature key once the clients and the issuer of this endpoint support it.
+c.example:443: Pure ML-KEM (informational); client negotiates MLKEM768
+  fix: Enable a hybrid ML-KEM key exchange group such as X25519MLKEM768 alongside the pure ML-KEM group in the TLS terminator configuration.
+  accepted groups: MLKEM768
+  terminator: The provider was not identified. If a CDN or load balancer is in front, the origin may not have been measured. To measure it, run `torvon scan endpoint` against the origin IP or host, using `--sni` for the host name.
+d.example:443: not measured (refused): the connection was refused
+
+Not measured:
+  - Addresses of a name other than the one probed.
+  - Certificate revocation.
+  - Certificates other than the leaf, and leaf keys such as DSA, get no finding.
+  - Cipher suites, session resumption and client certificate authentication paths.
+  - Key exchange groups outside the probed set, such as MLKEM512, secp521r1 and x448.
+  - STARTTLS and protocols other than TLS.
+  - TLS 1.0
+  - TLS 1.1
+  - TLS 1.2
+  - TLS 1.2 RSA key transport
+  - The origin server behind a CDN or proxy that ends the TLS connection.
+  - X25519Kyber768Draft00

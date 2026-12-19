@@ -19,7 +19,7 @@ Say what you ran, what you expected and what happened, with the output of `torvo
 - Fork the repository and branch from `main`, naming the branch as [Branch names](#branch-names) says.
 - The title follows [Conventional Commits](https://www.conventionalcommits.org/): it becomes the commit on `main` and decides the next version.
 - A new or changed rule needs at least one positive and one negative example in `corpus/`.
-- No network access and no telemetry. Findings, reports and errors never contain key or certificate material.
+- No telemetry. Only `scan endpoint` uses the network, only to the targets given, and only through `torvon-net`. Findings, reports and errors never contain key or certificate material.
 - `scripts/check.sh` passes.
 
 ## Branch names

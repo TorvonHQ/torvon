@@ -1,0 +1,4 @@
+# A name under cloudfront.net.
+issuer = "CN=Example CA"
+sans = ["*.cloudfront.net"]
+expect = "Amazon CloudFront"

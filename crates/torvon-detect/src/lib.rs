@@ -15,6 +15,7 @@ mod skip_naming;
 mod tree_sitter_detector;
 
 pub use analysis::context_of;
+pub use assembly::contract_severity;
 pub use detector::{Detector, ScanError, ScanOptions, ScanOutcome};
 pub use engine::{
     severity_of, EngineError, FileAnalysis, LanguageEngine, Limits, RawFinding,

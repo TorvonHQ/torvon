@@ -1,0 +1,4 @@
+# An ECDSA leaf under a post-quantum intermediate.
+chain = ["ecdsa", "ml-dsa-65"]
+expect_class = "cert-classical-key"
+absent_classes = ["cert-post-quantum-key"]

@@ -2,12 +2,14 @@
 
 pub mod choices;
 pub mod rules_list;
+pub mod scan_endpoint;
 pub mod scan_repo;
 pub mod validate;
 
 use crate::help_text;
 use clap::{Args, Parser, Subcommand};
 use rules_list::RulesListArgs;
+use scan_endpoint::ScanEndpointArgs;
 use scan_repo::ScanRepoArgs;
 use validate::ValidateArgs;
 
@@ -89,6 +91,9 @@ pub enum ScanSource {
     /// Scan a local repository checkout.
     #[command(after_help = help_text::SCAN_REPO_AFTER)]
     Repo(ScanRepoArgs),
+    /// Check the key exchange and certificates of TLS endpoints.
+    #[command(after_help = help_text::SCAN_ENDPOINT_AFTER)]
+    Endpoint(ScanEndpointArgs),
 }
 
 /// Actions on the accepted languages.

@@ -54,6 +54,16 @@ string_enum! {
     }
 }
 
+/// What only a component of a network endpoint scan carries. Such an asset is never merged with
+/// another one.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct EndpointAsset {
+    /// The stable reference of the component.
+    pub bom_ref: String,
+    /// Its `torvon:` properties as name and value, in the order written.
+    pub properties: Vec<(String, String)>,
+}
+
 /// A cryptographic asset and every place it was seen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CryptoAsset {
@@ -67,6 +77,8 @@ pub struct CryptoAsset {
     pub key_size: Option<u32>,
     /// Where it was seen; never empty.
     pub locations: Vec<Location>,
+    /// Set only for a component of a network endpoint scan.
+    pub endpoint: Option<EndpointAsset>,
 }
 
 impl CryptoAsset {
@@ -94,7 +106,15 @@ impl CryptoAsset {
             primitive,
             key_size,
             locations,
+            endpoint: None,
         })
+    }
+
+    /// The same asset as a component of an endpoint scan.
+    #[must_use]
+    pub fn on_endpoint(mut self, endpoint: EndpointAsset) -> Self {
+        self.endpoint = Some(endpoint);
+        self
     }
 }
 

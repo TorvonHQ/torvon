@@ -19,6 +19,8 @@ torvon-vfs = { path = "../torvon-vfs" }
 torvon-rules = { path = "../torvon-rules" }
 torvon-detect = { path = "../torvon-detect" }
 torvon-report = { path = "../torvon-report" }
+torvon-endpoint = { path = "../torvon-endpoint" }
+torvon-net = { path = "../torvon-net" }
 clap = { version = "4", features = ["derive", "env", "wrap_help", "string"] }
 
 [dev-dependencies]
@@ -28,6 +30,8 @@ tempfile = "3.27.0"
 serde_json = "1.0.151"
 # Self dev-dependency: enables the test-only fault trigger for the test binaries only.
 torvon-scan = { path = ".", features = ["fault-injection"] }
+# The TLS server the endpoint command is tested against.
+torvon-net = { path = "../torvon-net", features = ["test-server"] }
 
 [features]
 # Test-only: lets TORVON_FAULT=panic force an internal failure. Never enabled in release builds.

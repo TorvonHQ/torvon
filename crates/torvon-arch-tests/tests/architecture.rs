@@ -17,9 +17,15 @@ const ALLOWED: &[(&str, &[&str])] = &[
         "torvon-detect",
         &["torvon-cbom", "torvon-vfs", "torvon-rules"],
     ),
+    ("torvon-endpoint", &["torvon-cbom"]),
     (
         "torvon-report",
-        &["torvon-cbom", "torvon-rules", "torvon-detect"],
+        &[
+            "torvon-cbom",
+            "torvon-rules",
+            "torvon-detect",
+            "torvon-endpoint",
+        ],
     ),
     (
         "torvon-scan",
@@ -29,8 +35,11 @@ const ALLOWED: &[(&str, &[&str])] = &[
             "torvon-rules",
             "torvon-detect",
             "torvon-report",
+            "torvon-endpoint",
+            "torvon-net",
         ],
     ),
+    ("torvon-net", &["torvon-endpoint"]),
     ("torvon-arch-tests", &[]),
 ];
 
@@ -62,8 +71,18 @@ const FORBIDDEN_EXTERNAL: &[&str] = &[
     "quinn",
 ];
 
-/// The crate whose dependency graph must stay free of network libraries.
-const NETWORK_FREE_ROOT: &str = "torvon-scan";
+/// The crates whose dependency graphs must stay free of network libraries. `torvon-net` is the one
+/// crate allowed to use them, and only the composing crate `torvon-scan` may depend on it, so the
+/// repository scan layers can never reach network code. `torvon-scan` leaves this list when it
+/// starts depending on `torvon-net`; its repository path is then guarded by the source-level test.
+const NETWORK_FREE_ROOTS: &[&str] = &[
+    "torvon-cbom",
+    "torvon-vfs",
+    "torvon-rules",
+    "torvon-detect",
+    "torvon-report",
+    "torvon-endpoint",
+];
 
 fn allowed_map() -> BTreeMap<&'static str, BTreeSet<&'static str>> {
     ALLOWED
@@ -125,18 +144,6 @@ fn internal_dependencies_respect_layering() {
     );
 }
 
-#[test]
-fn no_network_crates_in_the_dependency_graph() {
-    let meta = MetadataCommand::new().exec().expect("cargo metadata");
-    let hits: Vec<String> = meta
-        .packages
-        .iter()
-        .filter(|p| FORBIDDEN_EXTERNAL.contains(&p.name.as_str()))
-        .map(|p| p.name.clone())
-        .collect();
-    assert!(hits.is_empty(), "network-capable crates present: {hits:?}");
-}
-
 /// The resolved graph of normal and build dependencies, by package name.
 ///
 /// Fails closed: a missing resolve section or an unknown package is an error, never an empty graph.
@@ -171,31 +178,48 @@ fn resolved_graph(meta: &Metadata) -> Result<DependencyGraph, String> {
 }
 
 #[test]
-fn the_cli_dependency_graph_has_no_network_library() {
+fn network_free_roots_have_no_network_library() {
     let meta = MetadataCommand::new()
         .features(CargoOpt::AllFeatures)
         .exec()
         .expect("cargo metadata");
     let graph = resolved_graph(&meta).expect("resolved graph");
+    let mut lines = Vec::new();
+    for root in NETWORK_FREE_ROOTS {
+        assert!(
+            graph.has_dependencies(root),
+            "the graph does not contain {root}: the gate would check nothing"
+        );
+        let hits = find_forbidden(&graph, root, FORBIDDEN_EXTERNAL);
+        println!(
+            "network gate: root {root}, {} crates checked, {} forbidden names, {} found",
+            graph.crate_count(),
+            FORBIDDEN_EXTERNAL.len(),
+            hits.len()
+        );
+        lines.extend(hits.iter().map(ToString::to_string));
+    }
     assert!(
-        graph.has_dependencies(NETWORK_FREE_ROOT) && graph.crate_count() > 1,
-        "the graph does not contain {NETWORK_FREE_ROOT}: the gate would check nothing"
+        lines.is_empty(),
+        "network-capable crates reach a network-free crate:\n{}",
+        lines.join("\n")
     );
-    let hits = find_forbidden(&graph, NETWORK_FREE_ROOT, FORBIDDEN_EXTERNAL);
-    println!(
-        "network gate: root {NETWORK_FREE_ROOT}, {} crates checked, {} forbidden names, {} found",
-        graph.crate_count(),
-        FORBIDDEN_EXTERNAL.len(),
-        hits.len()
-    );
-    let lines: Vec<String> = hits.iter().map(ToString::to_string).collect();
-    assert!(
-        hits.is_empty(),
-        "network-capable crates reach {NETWORK_FREE_ROOT}:
-{}",
-        lines.join(
-            "
-"
-        )
-    );
+}
+
+#[test]
+fn only_torvon_net_depends_on_a_network_library_directly() {
+    let meta = MetadataCommand::new().exec().expect("cargo metadata");
+    let hits: Vec<String> = meta
+        .workspace_packages()
+        .iter()
+        .filter(|pkg| pkg.name.as_str() != "torvon-net")
+        .flat_map(|pkg| {
+            pkg.dependencies
+                .iter()
+                .filter(|dep| dep.kind != DependencyKind::Development)
+                .filter(|dep| FORBIDDEN_EXTERNAL.contains(&dep.name.as_str()))
+                .map(move |dep| format!("{} -> {}", pkg.name, dep.name))
+        })
+        .collect();
+    assert!(hits.is_empty(), "direct network dependencies: {hits:?}");
 }

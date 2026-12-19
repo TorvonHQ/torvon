@@ -1,0 +1,4 @@
+# A name that only looks like vercel.app.
+issuer = "CN=Example CA"
+sans = ["notvercel.app", "app.vercel.app.example"]
+expect = "unknown"

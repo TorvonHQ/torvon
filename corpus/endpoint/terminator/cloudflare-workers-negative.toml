@@ -1,0 +1,4 @@
+# A name that only looks like workers.dev.
+issuer = "CN=Example CA"
+sans = ["notworkers.dev", "app.workers.dev.example"]
+expect = "unknown"

@@ -3,7 +3,8 @@
 
 /// Shown after the options of `torvon --help`.
 pub const ROOT_AFTER: &str = "\
-Reads files only. Makes no network calls. Never prints key material.
+Only `scan endpoint` connects to the network, to the targets given. Designed never to print key
+material.
 
 Exit codes:
   0  completed, no finding at or above --fail-on
@@ -36,6 +37,20 @@ Examples:
   torvon scan repo ./my-service
   torvon scan repo . --format cbom | jq .
   torvon scan repo . --out ./report --fail-on high --strict";
+
+/// Shown after the options of `torvon scan endpoint --help`.
+pub const SCAN_ENDPOINT_AFTER: &str = "\
+Connects only to the targets given. Scan only hosts you may connect to.
+
+Exit codes:
+  0  scan completed; no finding at or above --fail-on (default: never fails on findings)
+  1  scan completed; at least one finding at or above --fail-on, or with --strict a
+     target that was not measured
+  2  usage error, output error or internal failure
+
+Examples:
+  torvon scan endpoint example.com
+  torvon scan endpoint --targets hosts.txt --out ./report --fail-on high";
 
 /// Shown after the options of `torvon validate --help`.
 pub const VALIDATE_AFTER: &str = "\

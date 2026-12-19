@@ -1,0 +1,4 @@
+# A name under vercel.app.
+issuer = "CN=Example CA"
+sans = ["*.vercel.app"]
+expect = "Vercel"

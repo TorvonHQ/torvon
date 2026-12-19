@@ -9,12 +9,15 @@ mod property_names;
 mod serial_number;
 mod validation;
 
+/// Names of the properties on the components of a network endpoint scan.
+pub use property_names::endpoint as endpoint_properties;
+
 pub use build_stamp::{BuildStamp, InvalidEpoch};
 pub use contract::{
-    AssetKind, CbomContent, Context, ContractError, Coverage, CryptoAsset, Family, Finding,
-    IncompleteEntry, IncompleteReason, LibraryFinding, Location, PackageType, Pqc, Primitive,
-    Relation, Severity, Status, Track, CONTRACT_VERSION, MAX_INCOMPLETE_ENTRIES,
-    MAX_INCOMPLETE_PATH_BYTES,
+    AssetKind, CbomContent, Context, ContractError, Coverage, CryptoAsset, EndpointAsset,
+    EndpointRef, Family, Finding, IncompleteEntry, IncompleteReason, LibraryFinding, Location,
+    PackageType, Place, Pqc, Primitive, Relation, Severity, Status, Track, CONTRACT_VERSION,
+    MAX_INCOMPLETE_ENTRIES, MAX_INCOMPLETE_PATH_BYTES,
 };
 pub use mapping::{
     contract_version_of, from_cbom_json, from_document, normalize, to_cbom_json, ReadError,

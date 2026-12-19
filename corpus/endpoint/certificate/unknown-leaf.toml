@@ -1,0 +1,3 @@
+# An algorithm not known is inventoried and nothing is claimed.
+chain = ["unknown:1.2.3"]
+absent_classes = ["cert-classical-key", "cert-post-quantum-key"]

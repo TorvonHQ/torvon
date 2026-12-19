@@ -1,0 +1,14 @@
+# The server speaks TLS 1.2 only, so no ML-KEM group can be used.
+expect_class = "kx-classical-only"
+absent_classes = ["kx-hybrid-mlkem", "kx-large-client-hello"]
+tls_version = "TLS 1.2"
+
+[answers]
+X25519MLKEM768 = "alert"
+SecP256r1MLKEM768 = "alert"
+SecP384r1MLKEM1024 = "alert"
+MLKEM768 = "alert"
+MLKEM1024 = "alert"
+X25519 = "accepted"
+secp256r1 = "alert"
+secp384r1 = "alert"

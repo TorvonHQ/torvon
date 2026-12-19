@@ -1,0 +1,4 @@
+# A name under pages.dev.
+issuer = "CN=Example CA"
+sans = ["*.pages.dev"]
+expect = "Cloudflare"

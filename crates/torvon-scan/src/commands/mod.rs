@@ -6,6 +6,9 @@ pub mod progress_choice;
 pub mod report_destination;
 pub mod report_render;
 pub mod rules_list;
+pub mod scan_endpoint;
+pub mod scan_endpoint_render;
+pub mod scan_endpoint_targets;
 pub mod scan_repo;
 pub mod scan_summary_line;
 pub mod validate;
@@ -27,6 +30,9 @@ pub fn dispatch(
         Command::Scan {
             source: ScanSource::Repo(args),
         } => scan_repo::run(&args, quiet, rules),
+        Command::Scan {
+            source: ScanSource::Endpoint(args),
+        } => scan_endpoint::run(&args, quiet),
         Command::Validate(args) => validate::run(&args, quiet),
         Command::Rules {
             action: RulesAction::List(args),

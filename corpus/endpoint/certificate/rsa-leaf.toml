@@ -1,0 +1,4 @@
+# An RSA leaf.
+chain = ["rsa"]
+expect_class = "cert-classical-key"
+absent_classes = ["cert-post-quantum-key"]

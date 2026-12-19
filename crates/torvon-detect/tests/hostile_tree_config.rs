@@ -56,7 +56,7 @@ fn the_tree_ends_in_time_and_keeps_the_real_finding() {
         .content
         .findings
         .iter()
-        .map(|f| f.location.file.as_str())
+        .map(|f| f.place.path())
         .collect();
     assert!(files.contains(&"appsettings.json"), "{files:?}");
     assert!(
@@ -74,8 +74,8 @@ fn a_byte_order_mark_does_not_move_the_line_of_a_finding() {
             .content
             .findings
             .iter()
-            .filter(|f| f.location.file == file)
-            .map(|f| f.location.line)
+            .filter(|f| f.place.path() == file)
+            .map(|f| f.place.line())
             .collect()
     };
     let plain = lines_of("appsettings.json");

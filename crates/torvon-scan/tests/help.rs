@@ -23,6 +23,11 @@ fn scan_repo_help_matches_the_approved_text() {
 }
 
 #[test]
+fn scan_endpoint_help_matches_the_approved_text() {
+    insta::assert_snapshot!("scan_endpoint", stdout_of(&["scan", "endpoint", "--help"]));
+}
+
+#[test]
 fn validate_help_matches_the_approved_text() {
     insta::assert_snapshot!("validate", stdout_of(&["validate", "--help"]));
 }

@@ -42,7 +42,8 @@ impl CbomContent {
 mod tests {
     use super::{CbomContent, ContractError};
     use crate::contract::{
-        AssetKind, Context, CryptoAsset, Finding, Location, Pqc, Primitive, Severity, Status, Track,
+        AssetKind, Context, CryptoAsset, Finding, Location, Place, Pqc, Primitive, Severity,
+        Status, Track,
     };
 
     fn content(asset_index: usize) -> CbomContent {
@@ -62,7 +63,7 @@ mod tests {
             severity: Severity::Medium,
             status: Some(Status::EphemeralForgeable),
             language: "go".to_string(),
-            location: place,
+            place: Place::File(place),
             recommendation: String::new(),
             context: Context::Main,
             pqc: Pqc::NotFlagged,

@@ -1,7 +1,7 @@
 //! A reported issue about an asset.
 
 use super::contract_error::ContractError;
-use super::location::Location;
+use super::place::Place;
 use super::pqc::{Family, Pqc};
 use super::string_enum::string_enum;
 
@@ -68,8 +68,9 @@ pub struct Finding {
     pub status: Option<Status>,
     /// Language identifier of the scanned file (`java`, `go`, `csharp`, `ts`, `python`, `manifest`).
     pub language: String,
-    /// Where the rule fired; one of the asset's locations.
-    pub location: Location,
+    /// Where the rule fired: a file, or a network endpoint. Its location is one of the
+    /// asset's locations.
+    pub place: Place,
     /// Catalog text on what to do; may be empty.
     pub recommendation: String,
     /// Production code or test code.
@@ -95,7 +96,8 @@ impl Finding {
 
 #[cfg(test)]
 mod tests {
-    use super::{Context, ContractError, Finding, Location, Pqc, Severity, Status, Track};
+    use super::{Context, ContractError, Finding, Pqc, Severity, Status, Track};
+    use crate::contract::{Location, Place};
 
     fn finding(rule_id: &str) -> Finding {
         Finding {
@@ -105,7 +107,7 @@ mod tests {
             severity: Severity::High,
             status: Some(Status::LongLivedForgeable),
             language: "java".to_string(),
-            location: Location::new("a.java", None),
+            place: Place::File(Location::new("a.java", None)),
             recommendation: String::new(),
             context: Context::Main,
             pqc: Pqc::NotFlagged,

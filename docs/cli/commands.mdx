@@ -1,6 +1,6 @@
 ---
 title: "Commands"
-description: "The commands of the torvon tool: scan repo, validate, rules list and langs list."
+description: "The commands of the torvon tool: scan repo, scan endpoint, validate, rules list and langs list."
 ---
 
 ```text
@@ -10,6 +10,7 @@ torvon [OPTIONS] <COMMAND>
 | Command | What it does |
 |---|---|
 | `torvon scan repo <PATH>` | Scan a local repository checkout |
+| `torvon scan endpoint [TARGET]...` | Check the TLS endpoints you name; see [Endpoint scan](/reference/scan-endpoint) |
 | `torvon validate <FILE>` | Validate a CBOM file against the CycloneDX 1.6 schema and the `torvon:` properties |
 | `torvon rules list` | List the detection rules built into this binary |
 | `torvon langs list` | List the values `--lang` accepts |
@@ -24,7 +25,7 @@ torvon [OPTIONS] <COMMAND>
 | `-h`, `--help` | Print help |
 | `-V`, `--version` | Print the version |
 
-No command makes a network call, and they are designed never to print key or certificate material. `scan repo` writes only the reports you ask for.
+Only `scan endpoint` connects to the network, to the targets you give it. The commands are designed never to print key or certificate material. `scan repo` writes only the reports you ask for.
 
 ## scan repo
 
@@ -42,6 +43,14 @@ torvon scan repo . --out ./report --fail-on high --strict
 - Environment variables named `TORVON_*` override the matching options. `TORVON_VERBOSE=1` acts as `--verbose`, and `--quiet` wins over it.
 
 Every option is on [Flags and exit codes](/cli/flags-and-exit-codes).
+
+## scan endpoint
+
+Makes TLS handshakes with the targets you name and reports key exchange, certificates and, when it can tell, the provider in front. Scan only hosts you are allowed to connect to. See [Endpoint scan](/reference/scan-endpoint).
+
+```sh
+torvon scan endpoint example.com
+```
 
 ## validate
 

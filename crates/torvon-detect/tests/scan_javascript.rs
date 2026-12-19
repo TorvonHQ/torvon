@@ -42,7 +42,7 @@ fn the_javascript_tree_gives_one_finding_per_use_and_tags_the_test_file() {
         .content
         .findings
         .iter()
-        .map(|f| (f.rule_id.clone(), f.location.file.clone(), f.context))
+        .map(|f| (f.rule_id.clone(), f.place.path().to_string(), f.context))
         .collect();
     seen.sort();
     let expected = [
@@ -123,7 +123,11 @@ fn each_language_filter_gives_that_languages_findings_of_the_mixed_tree() {
         };
         let only = scan_with(&tree("mixed-java-ts-js"), &options);
         let key = |f: &torvon_cbom::Finding| {
-            (f.rule_id.clone(), f.location.file.clone(), f.location.line)
+            (
+                f.rule_id.clone(),
+                f.place.path().to_string(),
+                f.place.line(),
+            )
         };
         let expected: Vec<_> = all
             .content

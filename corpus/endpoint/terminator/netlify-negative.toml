@@ -1,0 +1,4 @@
+# A name that only looks like netlify.app.
+issuer = "CN=Example CA"
+sans = ["notnetlify.app", "app.netlify.app.example"]
+expect = "unknown"

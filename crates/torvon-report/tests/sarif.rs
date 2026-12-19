@@ -3,7 +3,7 @@
 
 mod report_fixture;
 
-use report_fixture::{build, content, empty_rules, seed, FindingSeed, TOOL};
+use report_fixture::{build, content, empty_rules, file_of, seed, FindingSeed, TOOL};
 use serde_json::Value;
 use torvon_cbom::{
     Context, IncompleteEntry, IncompleteReason, LibraryFinding, Location, PackageType, Relation,
@@ -181,7 +181,7 @@ fn severities_map_to_error_warning_and_note() {
 #[test]
 fn an_unknown_line_points_to_line_one_and_an_unknown_key_size_is_left_out() {
     let mut data = content(&[seed("R", Severity::Low, "go", "a.go", 1)]);
-    data.findings[0].location.line = None;
+    file_of(&mut data.findings[0]).line = None;
     data.assets[0].key_size = None;
     let document = parse(&render(&build(
         &data,
@@ -330,7 +330,7 @@ const HOSTILE: &str = "x\u{1b}[31m\u{202e}y\\z";
 fn hostile_report() -> Report {
     let mut data = content(&[seed("R", Severity::High, "java", "a.java", 1)]);
     data.findings[0].rule_id = format!("R{HOSTILE}");
-    data.findings[0].location.file = format!("d <&>/f{HOSTILE}.java");
+    file_of(&mut data.findings[0]).file = format!("d <&>/f{HOSTILE}.java");
     data.findings[0].recommendation = format!("fix{HOSTILE}");
     data.assets[0].algorithm = format!("RSA{HOSTILE}");
     let input = ReportInput {
@@ -372,7 +372,7 @@ fn texts_use_the_display_escape_and_the_uri_is_percent_encoded() {
 #[test]
 fn non_ascii_names_are_percent_encoded_by_byte() {
     let mut data = content(&[seed("R", Severity::Low, "go", "a.go", 1)]);
-    data.findings[0].location.file = "açúcar/信.go".to_string();
+    file_of(&mut data.findings[0]).file = "açúcar/信.go".to_string();
     let run = run_of(&build(&data, &ScanSummary::default(), &empty_rules()));
     assert_eq!(
         run["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],

@@ -5,7 +5,9 @@ use super::property_list::properties_of;
 use super::read_coverage::read_coverage;
 use super::read_finding::read_findings;
 use super::read_library::read_libraries;
-use crate::contract::{AssetKind, CbomContent, ContractError, CryptoAsset, Location, Primitive};
+use crate::contract::{
+    AssetKind, CbomContent, ContractError, CryptoAsset, EndpointAsset, Location, Primitive,
+};
 use crate::property_names as names;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -132,9 +134,35 @@ fn read_asset(component: &Value, properties: &[(&str, &str)]) -> Result<CryptoAs
         .map(|(_, value)| value.parse().map_err(|_| ReadError::BadNumber("key-size")))
         .transpose()?;
     let locations = read_locations(component)?;
-    Ok(CryptoAsset::new(
-        kind, algorithm, primitive, key_size, locations,
-    )?)
+    let mut asset = CryptoAsset::new(kind, algorithm, primitive, key_size, locations)?;
+    asset.endpoint = read_endpoint(component, properties)?;
+    Ok(asset)
+}
+
+/// The endpoint data of a component that says it came from the network.
+fn read_endpoint(
+    component: &Value,
+    properties: &[(&str, &str)],
+) -> Result<Option<EndpointAsset>, ReadError> {
+    if !properties
+        .iter()
+        .any(|(name, _)| *name == names::endpoint::SOURCE)
+    {
+        return Ok(None);
+    }
+    let kept = |name: &str| {
+        name.starts_with(names::NAMESPACE)
+            && !name.starts_with(names::FINDING_PREFIX)
+            && name != names::KEY_SIZE
+    };
+    Ok(Some(EndpointAsset {
+        bom_ref: text_at(component, "/bom-ref", "bom-ref")?.to_string(),
+        properties: properties
+            .iter()
+            .filter(|(name, _)| kept(name))
+            .map(|(name, value)| ((*name).to_string(), (*value).to_string()))
+            .collect(),
+    }))
 }
 
 fn read_locations(component: &Value) -> Result<Vec<Location>, ReadError> {

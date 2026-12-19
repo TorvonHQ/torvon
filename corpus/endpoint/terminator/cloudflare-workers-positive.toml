@@ -1,0 +1,4 @@
+# A name under workers.dev.
+issuer = "CN=Example CA"
+sans = ["*.workers.dev"]
+expect = "Cloudflare"

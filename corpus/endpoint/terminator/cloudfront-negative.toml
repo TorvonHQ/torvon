@@ -1,0 +1,4 @@
+# A name that only looks like cloudfront.net.
+issuer = "CN=Example CA"
+sans = ["notcloudfront.net", "app.cloudfront.net.example"]
+expect = "unknown"

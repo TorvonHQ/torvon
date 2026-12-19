@@ -12,7 +12,7 @@ If you cannot use GitHub, write to <security@torvon.io>. Email is not encrypted,
 
 Include the version (`torvon --version`), the platform, the steps to reproduce and the impact. Do not include real keys, certificates or private code. We aim to acknowledge reports within 5 business days and to keep you informed until a fix is released.
 
-Things we treat as vulnerabilities include: key or certificate material in any output, any network access, any change to the scanned files other than the reports written to `--out`, and a crafted file that crashes the scan or makes it run without bound.
+Things we treat as vulnerabilities include: key or certificate material in any output, any network access other than the connections and name lookups of `scan endpoint` to the targets given, any change to the scanned files other than the reports written to `--out`, and a crafted file that crashes the scan or makes it run without bound.
 
 ## Checking a release
 

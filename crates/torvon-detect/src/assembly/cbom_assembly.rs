@@ -31,7 +31,7 @@ pub fn assemble(
                 severity: rule_values::severity(severity_of(raw)),
                 status: raw.status.map(rule_values::status),
                 language: file.language.name().to_string(),
-                location: place,
+                place: place.into(),
                 recommendation: raw.rule.recommendation.clone(),
                 context: file.context,
                 pqc: raw.rule.pqc,

@@ -1,0 +1,88 @@
+---
+title: "Endpoint scan"
+description: "torvon scan endpoint: arguments, formats, exit codes, progress, and what it measures and does not measure on a TLS endpoint."
+---
+
+`torvon scan endpoint` connects to the TLS endpoints you name and reports which key exchange groups they accept, the certificates they send and, when it can tell, the provider that ends the connection.
+
+Scan only hosts you are allowed to connect to. The command is useful only there. It resolves their names with the system resolver, makes TLS handshakes with them, sends no HTTP request and connects to no other host. No command sends telemetry.
+
+```sh
+torvon scan endpoint example.com
+torvon scan endpoint example.com:8443 --format text
+torvon scan endpoint --targets hosts.txt --out ./report --fail-on high
+```
+
+## Targets
+
+A target is a host name, an IPv4 address or a bracketed IPv6 address, with an optional port (443 by default), or an `https://` URL. The path of a URL is ignored.
+
+With `--targets <FILE>`, write one target per line. Blank lines and lines starting with `#` are skipped, and `sni=NAME` may follow a target. A line that cannot be read is reported as `targets-file-line-N` with status `invalid`; its text is not repeated. One run accepts at most 10,000 targets.
+
+A name with several addresses is probed at one of them; the others are listed as not measured.
+
+## Options
+
+| Option | Default | Effect |
+|---|---|---|
+| `--targets <FILE>` | | Read targets from a file |
+| `--sni <NAME>` | | Server name to send, for a single target |
+| `-f`, `--format` | `cbom` | `cbom`, `json` or `text`; repeat or comma-separate. `TORVON_FORMAT` |
+| `-o`, `--out <DIR>` | stdout | Directory for output files; required for several formats. `TORVON_OUT` |
+| `--fail-on <LEVEL>` | `none` | Exit 1 on a finding at or above `critical`, `high`, `medium`, `low` or `info`. `TORVON_FAIL_ON` |
+| `--strict` | off | Exit 1 when a target was not measured |
+| `--timeout <DURATION>` | `5s` | Time allowed for each step (name lookup, TCP connect, handshake), such as `500ms`, `5s` or `2m` |
+| `--concurrency <N>` | `4` | Targets probed at the same time, at most 256 |
+| `--ca-file <FILE>` | system store | PEM trust anchors that replace the system store |
+| `--no-http-probe` | off | No effect in this release: no HTTP request is sent |
+| `-v`, `--verbose` | off | Print the stages of the scan on stderr |
+
+## Findings
+
+| Rule id | Severity | When |
+|---|---|---|
+| `kx-classical-only` | high | Every probed hybrid and pure ML-KEM offer was refused |
+| `kx-large-client-hello` | high | No hybrid group was accepted, a hybrid offer was reset or timed out, no large offer got an alert, and the X25519 offer completed |
+| `cert-classical-key` | medium | The leaf certificate has an RSA, ECDSA or EdDSA key |
+| `kx-hybrid-mlkem` | informational | A hybrid ML-KEM group was accepted |
+| `kx-pure-mlkem` | informational | A pure ML-KEM group was accepted and no hybrid group was |
+| `cert-post-quantum-key` | informational | The leaf certificate has an ML-DSA or SLH-DSA key |
+
+Each finding carries one sentence on what to do. Only the leaf key gets a certificate finding; another key algorithm, such as DSA, gets none, and the rest of the chain is listed, not judged.
+
+## Certificates
+
+For each certificate the server sends, the output gives subject, issuer, key algorithm and size or curve, signature algorithm, validity dates and SHA-256 fingerprint. It never holds the certificate or its key. At most 16 certificates of a chain are reported.
+
+The chain is checked against the system trust store, or against `--ca-file`. The result is recorded and does not stop the scan or change the exit code. Revocation is not checked. On systems where `SSL_CERT_FILE` or `SSL_CERT_DIR` is set, those replace the system store.
+
+## Who ends the connection
+
+The provider is recognized from the names in the leaf certificate, only for the default domains of these providers: Amazon CloudFront, Azure Front Door, Cloudflare (Pages and Workers), Netlify and Vercel. A match is evidence, not proof. When the provider is a CDN, the output says the origin was not measured.
+
+**A custom domain is not recognized** unless its certificate also names one of the default domains. The output then says the provider was not identified. If a CDN or load balancer is in front, the origin may not have been measured. To measure it, run the scan against the origin IP or host, using `--sni` for the host name.
+
+## What is not measured
+
+Every output lists what this release does not test: TLS 1.0 and TLS 1.1, whether TLS 1.2 is accepted, TLS 1.2 RSA key transport and the draft group `X25519Kyber768Draft00`. It also does not examine:
+
+- the origin server behind a CDN or proxy that ends the TLS connection;
+- addresses of a name other than the one probed;
+- key exchange groups outside the probed set, such as `MLKEM512`, `secp521r1` and `x448`;
+- cipher suites, session resumption and client certificate authentication paths;
+- STARTTLS and protocols other than TLS;
+- certificate revocation.
+
+A target with no findings, or one that was not measured, is not shown to be safe.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Completed; no finding at or above `--fail-on`. Targets may be unmeasured unless `--strict` is set |
+| 1 | A finding at or above `--fail-on`, or, with `--strict`, a target not measured |
+| 2 | Usage error, output error or internal failure |
+
+## Progress
+
+On a terminal, one line on stderr shows the target and probe under way, and is erased at the end. With `-v`, each stage is a line, also in CI or when stderr is redirected. Without `-v`, no progress is shown when `CI` or `GITHUB_ACTIONS` is set or stderr is redirected. `-q` turns off progress and the closing count. Standard output is the same either way.

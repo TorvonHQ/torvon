@@ -4,6 +4,7 @@
 //! the files and the command line chooses the formats.
 
 mod display_text;
+mod endpoint;
 mod error;
 mod findings_json;
 mod html;
@@ -12,6 +13,10 @@ mod reporter;
 mod sarif;
 
 pub use display_text::visible;
+pub use endpoint::{
+    EndpointFinding, EndpointJsonReporter, EndpointReport, EndpointReporter, EndpointTextReporter,
+    EndpointView, TerminatorView,
+};
 pub use error::ReportError;
 pub use findings_json::FindingsJsonReporter;
 pub use html::HtmlReporter;

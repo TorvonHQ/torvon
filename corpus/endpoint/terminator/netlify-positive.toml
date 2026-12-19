@@ -1,0 +1,4 @@
+# A name under netlify.app.
+issuer = "CN=Example CA"
+sans = ["*.netlify.app"]
+expect = "Netlify"

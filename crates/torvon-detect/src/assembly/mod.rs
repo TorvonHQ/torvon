@@ -7,3 +7,4 @@ mod library_assembly;
 mod rule_values;
 
 pub use cbom_assembly::assemble;
+pub use rule_values::severity as contract_severity;

@@ -13,6 +13,7 @@ mod crypto_asset;
 mod finding;
 mod library;
 mod location;
+mod place;
 mod pqc;
 
 pub use cbom_content::CbomContent;
@@ -21,8 +22,9 @@ pub use contract_version::CONTRACT_VERSION;
 pub use coverage::{
     Coverage, IncompleteEntry, IncompleteReason, MAX_INCOMPLETE_ENTRIES, MAX_INCOMPLETE_PATH_BYTES,
 };
-pub use crypto_asset::{AssetKind, CryptoAsset, Primitive};
+pub use crypto_asset::{AssetKind, CryptoAsset, EndpointAsset, Primitive};
 pub use finding::{Context, Finding, Severity, Status, Track};
 pub use library::{LibraryFinding, PackageType, Relation};
 pub use location::Location;
+pub use place::{EndpointRef, Place};
 pub use pqc::{Family, Pqc};

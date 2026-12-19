@@ -66,7 +66,7 @@ fn the_tree_ends_in_time_and_keeps_the_real_findings() {
         .content
         .findings
         .iter()
-        .map(|f| f.location.file.as_str())
+        .map(|f| f.place.path())
         .collect();
     assert!(files.contains(&"src/real.ts"), "{files:?}");
     assert!(
@@ -137,5 +137,5 @@ fn a_file_over_the_size_limit_is_listed_by_name() {
         .content
         .findings
         .iter()
-        .any(|f| f.location.file == "src/real.ts"));
+        .any(|f| f.place.path() == "src/real.ts"));
 }

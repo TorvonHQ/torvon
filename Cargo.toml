@@ -7,6 +7,8 @@ members = [
   "crates/torvon-detect",
   "crates/torvon-report",
   "crates/torvon-scan",
+  "crates/torvon-endpoint",
+  "crates/torvon-net",
   "crates/torvon-arch-tests",
 ]
 

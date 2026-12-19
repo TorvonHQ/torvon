@@ -24,6 +24,8 @@ These are in `metadata.properties`.
 
 On the tool component, `torvon:cyclonedx-version` holds the CycloneDX version the tool targets.
 
+A CBOM from `scan endpoint` has only `torvon:contract-version` here.
+
 ## Finding properties
 
 Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the asset component it is about. `<n>` numbers the findings in the document.
@@ -32,8 +34,8 @@ Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the
 |---|---|
 | `rule-id` | The rule that matched. Required |
 | `severity` | `critical`, `high`, `medium`, `low` or `informational`. Required |
-| `language` | Language of the scanned file. Required |
-| `file` | Relative path of the file. Required |
+| `language` | Required | Language of the scanned file, or `tls` for an endpoint finding |
+| `file` | Relative path of the file. Required. An endpoint finding has `endpoint` instead |
 | `line` | Line of the finding, a number. Optional |
 | `recommendation` | Recommendation text. Optional |
 | `context` | `main` for production code, `test` for a test directory or file. `main` when absent |
@@ -44,6 +46,18 @@ Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the
 | `package-type`, `relation`, `version-spec` | For a dependency finding: the package manager (`maven`, `nuget` or `npm`), direct, transitive or unknown, and the version text the manifest wrote |
 
 On an asset component, `torvon:key-size` holds the key size in bits when a rule found one.
+
+## Endpoint components
+
+A CBOM from [`scan endpoint`](/reference/scan-endpoint) has one TLS `protocol` component per target and one `certificate` component per certificate. They carry `torvon:source` = `network` and `torvon:endpoint`; a finding names the endpoint in `torvon:finding:<n>:endpoint` instead of a file and line.
+
+| Properties | Content |
+|---|---|
+| `torvon:address`, `torvon:sni`, `torvon:status`, `torvon:status-reason` | What was probed and how it ended |
+| `torvon:group:<name>`, `torvon:negotiated-group`, `torvon:version:<version>` | Key exchange answers |
+| `torvon:terminator`, `torvon:terminator-kind`, `torvon:terminator-evidence:<n>`, `torvon:origin-not-measured` | Provider in front |
+| `torvon:chain-position`, `torvon:validation`, `torvon:validation-reason`, `torvon:cert:<field>` | Certificate metadata |
+| `torvon:client-auth-requested`, `torvon:other-address:<n>`, `torvon:not-measured:<n>` | Other facts and what was not tested |
 
 ## Quantum-vulnerable marks
 

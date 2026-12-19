@@ -1,0 +1,56 @@
+---
+title: "Endpoints in CI"
+description: "Check the TLS endpoints you operate on a schedule with torvon scan endpoint, and fail the job on severe findings."
+---
+
+Use [`scan endpoint`](/reference/scan-endpoint) to check the endpoints you operate. List only hosts you are allowed to connect to.
+
+## The targets file
+
+```text
+# hosts.txt
+www.example.com
+api.example.com:8443
+192.0.2.10 sni=www.example.com
+```
+
+The last line measures an origin directly, when a CDN or load balancer is in front of the public name. The job must be able to reach that address.
+
+## The command
+
+```sh
+torvon scan endpoint --targets hosts.txt --format cbom,text --out ./report --fail-on high --strict
+```
+
+- `--fail-on high` fails the job when an endpoint accepts none of the probed ML-KEM groups, when a hybrid offer is reset or times out while an X25519 offer completes, or on any other finding of that severity.
+- `--strict` also fails it when a target was not measured, including a line that cannot be read or a name that does not resolve. It does not fail on a measured target with no finding. Without it, such a target does not change the exit code.
+
+## GitHub Actions
+
+`scan endpoint` is not in releases up to v0.1.2. The job installs the latest release, so use it once a release includes the command; see [Installation](/installation).
+
+```yaml
+name: endpoints
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: torvon scan endpoint --targets hosts.txt --format cbom,text --out report --fail-on high --strict
+```
+
+Reports name your hosts, addresses and certificates. Decide who may read them before you store them.
+
+A scan from a CI runner sees what is reachable from there. An endpoint that answers differently by network or region is measured as the runner sees it.

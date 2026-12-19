@@ -4,7 +4,7 @@
 
 Find cryptography use that built-in rules recognize in your code, and see which of it is marked as breakable by a quantum computer.
 
-- **Runs on your machine:** no network, no telemetry, read-only on the scanned code.
+- **Runs on your machine:** `scan repo` is read-only on the code it reads. `scan repo`, `validate`, `rules` and `langs` make no network call, and no command sends telemetry. `scan endpoint` connects only to the targets you name; point it only at hosts you are allowed to connect to.
 - **Withholds secret values:** it is designed never to write key or certificate material to its reports. Reports still name your files and lines.
 - **Open inventory format:** CycloneDX 1.6 CBOM, plus HTML, JSON and SARIF.
 - **Shows where to look first:** marks quantum-vulnerable use and, when the call shows it, whether secrecy or signatures are at stake.
@@ -79,7 +79,7 @@ Open `report/torvon-report.html` to read the results.
 
 ## What is not analyzed
 
-No findings does not mean that a repository is safe. Among other things, Torvon/Scan does not examine:
+No findings does not mean that a repository is safe. Among other things, `scan repo` does not examine the following (for the network check, see [Endpoint scan](docs/reference/scan-endpoint.mdx#what-is-not-measured)):
 
 - source code in other languages, including Go and Python;
 - `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
@@ -116,6 +116,7 @@ Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript d
 
 ```sh
 torvon scan repo <PATH>      # scan a local checkout
+torvon scan endpoint <HOST>  # check the TLS setup of a host you may connect to
 torvon validate <FILE>       # check a CBOM: CycloneDX 1.6 schema and torvon: properties
 torvon rules list            # built-in rules
 torvon langs list            # accepted languages
@@ -126,7 +127,7 @@ torvon langs list            # accepted languages
 | Exit code | Meaning |
 |---|---|
 | 0 | completed and no gate tripped. By default `--fail-on` is `none`, so findings do not change the exit code. Exit 0 is possible with files skipped, partly analyzed or none analyzed |
-| 1 | a finding at or above `--fail-on`, or, with `--strict`, a source file or folder skipped or cut short by a size, depth, time or match limit, or unreadable |
+| 1 | a finding at or above `--fail-on`, or, with `--strict`, a source file or folder skipped or cut short by a size, depth, time or match limit, or unreadable, or, for `scan endpoint`, a target not measured |
 | 2 | usage error, I/O error, internal failure or, for `validate`, an invalid document |
 
 ## Use in CI

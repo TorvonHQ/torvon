@@ -81,7 +81,7 @@ fn the_same_legacy_protocol_in_configuration_and_in_code_gives_two_findings() {
         .findings
         .iter()
         .filter(|f| f.rule_id == "legacy-tls-config-csharp" || f.rule_id.contains("protocol"))
-        .map(|f| f.location.file.as_str())
+        .map(|f| f.place.path())
         .collect();
     assert!(files.contains(&"appsettings.Production.json"), "{files:?}");
     assert!(files.contains(&"src/Program.cs"), "{files:?}");

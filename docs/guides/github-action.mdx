@@ -236,6 +236,6 @@ To run only Action code you have reviewed, pin it to a full commit SHA: `TorvonH
 
 ## Keep the reports private
 
-Reports name files and lines of your code. The scan runs on your runner and Torvon Scan makes no network call. The Action's own steps contact only GitHub: to download the binary, to read the pull request's list of changed files and, depending on your inputs, to upload the reports. Nothing is sent to Torvon.
+Reports name files and lines of your code. The scan runs on your runner and `scan repo` makes no network call. The Action's own steps contact only GitHub: to download the binary, to read the pull request's list of changed files and, depending on your inputs, to upload the reports. Nothing is sent to Torvon.
 
 The job summary shows only counts. Findings appear in annotations and the job log, which anyone who can see the run can read. They are uploaded to code scanning unless you set `upload-sarif: false`. On a public repository, other people can download workflow artifacts, which is why `upload-artifacts` is off by default.

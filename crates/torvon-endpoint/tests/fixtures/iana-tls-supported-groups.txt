@@ -1,0 +1,12 @@
+# Entries of the IANA "TLS Supported Groups" registry used by groups.toml, read 2026-12-17 from
+# https://www.iana.org/assignments/tls-parameters/tls-parameters-8.csv
+# decimal value | name
+23 | secp256r1
+24 | secp384r1
+29 | x25519
+513 | MLKEM768
+514 | MLKEM1024
+4587 | SecP256r1MLKEM768
+4588 | X25519MLKEM768
+4589 | SecP384r1MLKEM1024
+25497 | X25519Kyber768Draft00
