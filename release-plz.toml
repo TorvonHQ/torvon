@@ -100,7 +100,7 @@ git_release_enable = true
 git_release_draft = true
 changelog_update = true
 changelog_path = "CHANGELOG.md"
-changelog_include = ["torvon-cbom", "torvon-vfs", "torvon-rules", "torvon-detect", "torvon-report", "torvon-arch-tests"]
+changelog_include = ["torvon-cbom", "torvon-vfs", "torvon-rules", "torvon-detect", "torvon-report", "torvon-endpoint", "torvon-net", "torvon-arch-tests"]
 
 [[package]]
 name = "torvon-cbom"
@@ -125,3 +125,17 @@ version_group = "torvon"
 [[package]]
 name = "torvon-arch-tests"
 version_group = "torvon"
+
+# These crates are newer than tag v0.1.2. With the shared tag name, release-plz looks for them in
+# the workspace of that tag and fails. A name of their own matches no tag, and `release = false`
+# keeps the release job from treating them as unreleased. Their version still comes from the
+# workspace.
+[[package]]
+name = "torvon-endpoint"
+git_tag_name = "torvon-endpoint-v{{ version }}"
+release = false
+
+[[package]]
+name = "torvon-net"
+git_tag_name = "torvon-net-v{{ version }}"
+release = false
