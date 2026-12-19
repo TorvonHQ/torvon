@@ -1,7 +1,9 @@
 //! Rebuilds findings from the `torvon:finding:<n>:<field>` properties of a component.
 
 use super::from_document::ReadError;
-use crate::contract::{Context, Family, Finding, Location, Pqc, Severity, Status, Track};
+use crate::contract::{
+    Context, EndpointRef, Family, Finding, Location, Place, Pqc, Severity, Status, Track,
+};
 use crate::property_names::{self as names, field};
 use std::collections::BTreeMap;
 
@@ -59,7 +61,7 @@ fn read_finding(fields: &BTreeMap<&str, &str>, asset: usize) -> Result<Finding, 
             .ok_or(ReadError::UnknownValue(field::SEVERITY))?,
         status: optional(fields, field::STATUS, Status::parse)?,
         language: get(field::LANGUAGE)?.to_string(),
-        location: Location::new(get(field::FILE)?, line),
+        place: read_place(fields, get, line)?,
         recommendation: fields
             .get(field::RECOMMENDATION)
             .copied()
@@ -71,6 +73,24 @@ fn read_finding(fields: &BTreeMap<&str, &str>, asset: usize) -> Result<Finding, 
     };
     finding.check()?;
     Ok(finding)
+}
+
+/// The place of a finding: a file with its line, or an endpoint, and never both.
+fn read_place<'a>(
+    fields: &BTreeMap<&str, &str>,
+    get: impl Fn(&'static str) -> Result<&'a str, ReadError>,
+    line: Option<u32>,
+) -> Result<Place, ReadError> {
+    let has_endpoint = fields.contains_key(field::ENDPOINT);
+    if has_endpoint == fields.contains_key(field::FILE) {
+        return Err(ReadError::MissingField(field::FILE));
+    }
+    if has_endpoint {
+        let endpoint = EndpointRef::new(get(field::ENDPOINT)?)
+            .ok_or(ReadError::MissingField(field::ENDPOINT))?;
+        return Ok(Place::Endpoint(endpoint));
+    }
+    Ok(Place::File(Location::new(get(field::FILE)?, line)))
 }
 
 /// A field that may be absent: `None` when missing or empty, an error when unknown.

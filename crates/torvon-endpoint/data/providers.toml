@@ -1,0 +1,38 @@
+# Evidence that names the provider terminating a TLS connection. Matching ignores case.
+# Every entry comes from the provider's own documentation, read on 2026-12-18. The kind is
+# Torvon's classification. A provider without a documented name or issuer is not listed.
+#
+# Amazon CloudFront: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html
+# Azure Front Door:  https://learn.microsoft.com/en-us/azure/frontdoor/front-door-custom-domain
+# Cloudflare:        https://developers.cloudflare.com/pages/configuration/custom-domains/
+#                    https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+# Netlify:           https://docs.netlify.com/manage/domains/get-started-with-domains/
+# Vercel:            https://vercel.com/docs/domains/working-with-domains
+
+[[provider]]
+name = "Amazon CloudFront"
+kind = "cdn"
+evidence = [{ id = "cloudfront-san", source = "san", match = "suffix", value = ".cloudfront.net" }]
+
+[[provider]]
+name = "Azure Front Door"
+kind = "cdn"
+evidence = [{ id = "azure-front-door-san", source = "san", match = "suffix", value = ".azurefd.net" }]
+
+[[provider]]
+name = "Cloudflare"
+kind = "cdn"
+evidence = [
+  { id = "cloudflare-pages-san", source = "san", match = "suffix", value = ".pages.dev" },
+  { id = "cloudflare-workers-san", source = "san", match = "suffix", value = ".workers.dev" },
+]
+
+[[provider]]
+name = "Netlify"
+kind = "cdn"
+evidence = [{ id = "netlify-san", source = "san", match = "suffix", value = ".netlify.app" }]
+
+[[provider]]
+name = "Vercel"
+kind = "cdn"
+evidence = [{ id = "vercel-san", source = "san", match = "suffix", value = ".vercel.app" }]

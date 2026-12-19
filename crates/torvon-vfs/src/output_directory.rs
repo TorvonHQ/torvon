@@ -21,15 +21,18 @@ pub enum OutputFile {
     ReportHtml,
     /// The SARIF log, `torvon.sarif`.
     Sarif,
+    /// The text report of an endpoint scan, `torvon-report.txt`.
+    ReportText,
 }
 
 impl OutputFile {
     /// Every file, in a fixed order.
-    pub const ALL: [OutputFile; 4] = [
+    pub const ALL: [OutputFile; 5] = [
         OutputFile::CbomJson,
         OutputFile::FindingsJson,
         OutputFile::ReportHtml,
         OutputFile::Sarif,
+        OutputFile::ReportText,
     ];
 
     /// The fixed file name.
@@ -40,6 +43,7 @@ impl OutputFile {
             Self::FindingsJson => "torvon.findings.json",
             Self::ReportHtml => "torvon-report.html",
             Self::Sarif => "torvon.sarif",
+            Self::ReportText => "torvon-report.txt",
         }
     }
 }

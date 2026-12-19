@@ -12,6 +12,7 @@ pub mod exit_status;
 pub mod fault_injection;
 pub mod help_text;
 pub mod input_cause;
+pub mod line_progress;
 pub mod panic_hook;
 pub mod presentation;
 pub mod rule_line;
@@ -22,6 +23,7 @@ pub mod severity_style;
 pub mod stage_line;
 pub mod stderr_progress;
 pub mod stream_writer;
+pub mod tty_progress;
 pub mod validate_output;
 pub mod version_line;
 

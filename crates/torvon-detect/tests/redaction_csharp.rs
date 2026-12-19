@@ -87,6 +87,6 @@ fn a_finding_of_a_secret_rule_names_the_kind_of_object_and_the_line_only() {
             asset.algorithm.as_str(),
             "private-key" | "certificate"
         ));
-        assert!(finding.location.line.is_some());
+        assert!(finding.place.line().is_some());
     }
 }

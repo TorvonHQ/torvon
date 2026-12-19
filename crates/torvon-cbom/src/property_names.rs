@@ -27,6 +27,64 @@ pub const SEARCHED_LANGUAGES: &str = "torvon:searched-languages";
 /// Prefix of the not-measured sentences: `torvon:not-measured:<n>`.
 pub const NOT_MEASURED_PREFIX: &str = "torvon:not-measured:";
 
+/// Properties of the components of a network endpoint scan.
+pub mod endpoint {
+    /// Prefix of the checks not performed: `torvon:not-measured:<n>`.
+    pub const NOT_MEASURED_PREFIX: &str = super::NOT_MEASURED_PREFIX;
+    /// Where the component came from; `network` on every endpoint component.
+    pub const SOURCE: &str = "torvon:source";
+    /// The endpoint as `host:port`.
+    pub const ENDPOINT: &str = "torvon:endpoint";
+    /// The address probed.
+    pub const ADDRESS: &str = "torvon:address";
+    /// The server name sent, or `none`.
+    pub const SNI: &str = "torvon:sni";
+    /// How probing the target ended.
+    pub const STATUS: &str = "torvon:status";
+    /// The fixed reason code of the status.
+    pub const STATUS_REASON: &str = "torvon:status-reason";
+    /// Prefix of the answers per key exchange group: `torvon:group:<name>`.
+    pub const GROUP_PREFIX: &str = "torvon:group:";
+    /// The group a browser-like offer negotiated, or `none`.
+    pub const NEGOTIATED_GROUP: &str = "torvon:negotiated-group";
+    /// Prefix of the answers per TLS version: `torvon:version:<tls-version>`.
+    pub const VERSION_PREFIX: &str = "torvon:version:";
+    /// Position of a certificate in the chain; `0` is the leaf.
+    pub const CHAIN_POSITION: &str = "torvon:chain-position";
+    /// Subject name of a certificate.
+    pub const CERT_SUBJECT: &str = "torvon:cert:subject";
+    /// Issuer name of a certificate.
+    pub const CERT_ISSUER: &str = "torvon:cert:issuer";
+    /// Key algorithm of a certificate.
+    pub const CERT_KEY_ALGORITHM: &str = "torvon:cert:key-algorithm";
+    /// Curve of an elliptic curve key.
+    pub const CERT_CURVE: &str = "torvon:cert:curve";
+    /// Algorithm a certificate is signed with.
+    pub const CERT_SIGNATURE_ALGORITHM: &str = "torvon:cert:signature-algorithm";
+    /// Start of validity, UTC.
+    pub const CERT_NOT_BEFORE: &str = "torvon:cert:not-before";
+    /// End of validity, UTC.
+    pub const CERT_NOT_AFTER: &str = "torvon:cert:not-after";
+    /// SHA-256 of the certificate.
+    pub const CERT_SHA256: &str = "torvon:cert:sha256";
+    /// Verdict of the chain validation, on the leaf.
+    pub const VALIDATION: &str = "torvon:validation";
+    /// The reason of the validation verdict.
+    pub const VALIDATION_REASON: &str = "torvon:validation-reason";
+    /// Provider that terminated the connection, or `unknown`.
+    pub const TERMINATOR: &str = "torvon:terminator";
+    /// Kind of the terminator; absent when unknown.
+    pub const TERMINATOR_KIND: &str = "torvon:terminator-kind";
+    /// Prefix of the evidence rule ids: `torvon:terminator-evidence:<n>`.
+    pub const TERMINATOR_EVIDENCE_PREFIX: &str = "torvon:terminator-evidence:";
+    /// `true` when the origin behind the terminator was not measured.
+    pub const ORIGIN_NOT_MEASURED: &str = "torvon:origin-not-measured";
+    /// `true` when the server asked for a client certificate.
+    pub const CLIENT_AUTH_REQUESTED: &str = "torvon:client-auth-requested";
+    /// Prefix of the addresses not measured: `torvon:other-address:<n>`.
+    pub const OTHER_ADDRESS_PREFIX: &str = "torvon:other-address:";
+}
+
 /// Field names of a finding property.
 pub mod field {
     /// Rule identifier.
@@ -41,6 +99,8 @@ pub mod field {
     pub const LANGUAGE: &str = "language";
     /// File of the finding.
     pub const FILE: &str = "file";
+    /// Network endpoint of the finding, in place of `file` and `line`.
+    pub const ENDPOINT: &str = "endpoint";
     /// Line of the finding; optional.
     pub const LINE: &str = "line";
     /// Recommendation text; optional.
@@ -67,13 +127,9 @@ pub mod incomplete_field {
     pub const REASON: &str = "reason";
 }
 
-/// Finding fields that every group must carry with a non-empty value.
-pub const REQUIRED_FINDING_FIELDS: &[&str] = &[
-    field::RULE_ID,
-    field::SEVERITY,
-    field::LANGUAGE,
-    field::FILE,
-];
+/// Finding fields that every group must carry with a non-empty value. The place is checked
+/// apart: exactly one of `file` and `endpoint`.
+pub const REQUIRED_FINDING_FIELDS: &[&str] = &[field::RULE_ID, field::SEVERITY, field::LANGUAGE];
 
 /// The property name of `field` for finding number `index`.
 pub fn finding_property(index: usize, field: &str) -> String {

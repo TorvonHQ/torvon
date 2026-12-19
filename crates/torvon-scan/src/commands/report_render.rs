@@ -35,7 +35,8 @@ fn file_of(format: Format) -> Option<OutputFile> {
 /// The reporter of a file; the CBOM has its own writer in `torvon-cbom`.
 fn reporter_of(file: OutputFile, sarif_inventory: bool) -> Option<&'static dyn Reporter> {
     match file {
-        OutputFile::CbomJson => None,
+        // The text report belongs to `scan endpoint`, so `scan repo` never asks for it.
+        OutputFile::CbomJson | OutputFile::ReportText => None,
         OutputFile::FindingsJson => Some(&FindingsJsonReporter),
         OutputFile::ReportHtml => Some(&HtmlReporter),
         OutputFile::Sarif if sarif_inventory => Some(&SarifReporter {
@@ -119,7 +120,7 @@ mod tests {
     use torvon_vfs::OutputFile;
 
     #[test]
-    fn every_format_but_text_has_a_file_and_every_file_but_the_cbom_has_a_reporter() {
+    fn every_format_but_text_has_a_file_and_every_such_file_but_the_cbom_has_a_reporter() {
         assert_eq!(file_of(Format::Text), None);
         for format in [Format::Cbom, Format::Json, Format::Html, Format::Sarif] {
             assert!(file_of(format).is_some());
@@ -127,7 +128,7 @@ mod tests {
         for file in OutputFile::ALL {
             assert_eq!(
                 reporter_of(file, false).is_none(),
-                file == OutputFile::CbomJson
+                matches!(file, OutputFile::CbomJson | OutputFile::ReportText)
             );
         }
     }

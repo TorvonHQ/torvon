@@ -5,7 +5,7 @@
 mod page_structure;
 mod report_fixture;
 
-use report_fixture::{build, content, empty_rules, seed, TOOL};
+use report_fixture::{build, content, empty_rules, file_of, seed, TOOL};
 use torvon_cbom::{CbomContent, Context, IncompleteEntry, IncompleteReason, Severity};
 use torvon_detect::ScanSummary;
 use torvon_report::{visible, HtmlReporter, Report, Reporter, NOT_MEASURED};
@@ -312,7 +312,7 @@ fn a_report_cut_by_the_limit_says_how_many_were_listed_and_how_many_were_found()
 #[test]
 fn markup_in_a_path_or_a_rule_text_is_shown_as_text() {
     let mut data = content(&[seed("R", Severity::High, "java", "a.java", 1)]);
-    data.findings[0].location.file = "<script>alert(1)</script>&\"'.java".to_string();
+    file_of(&mut data.findings[0]).file = "<script>alert(1)</script>&\"'.java".to_string();
     data.findings[0].recommendation = "<b onclick=\"x\">fix</b>".to_string();
     data.assets[0].algorithm = "<i>RSA</i>".to_string();
     let page = render(&build(&data, &scanned(), &empty_rules()));
@@ -329,7 +329,7 @@ fn hostile_report() -> Report {
     let mut data = content(&[seed("R", Severity::High, "java", "a.java", 1)]);
     data.findings[0].rule_id = format!("R{HOSTILE}");
     data.findings[0].language = format!("java{HOSTILE}");
-    data.findings[0].location.file = format!("f{HOSTILE}.java");
+    file_of(&mut data.findings[0]).file = format!("f{HOSTILE}.java");
     data.findings[0].recommendation = format!("fix{HOSTILE}");
     data.assets[0].algorithm = format!("RSA{HOSTILE}");
     let summary = ScanSummary {

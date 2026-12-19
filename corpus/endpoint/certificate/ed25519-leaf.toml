@@ -1,0 +1,4 @@
+# An ed25519 leaf.
+chain = ["ed25519"]
+expect_class = "cert-classical-key"
+absent_classes = ["cert-post-quantum-key"]

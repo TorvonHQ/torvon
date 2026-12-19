@@ -1,0 +1,4 @@
+# An SLH-DSA leaf.
+chain = ["slh-dsa-sha2-128s"]
+expect_class = "cert-post-quantum-key"
+absent_classes = ["cert-classical-key"]

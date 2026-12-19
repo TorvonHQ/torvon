@@ -18,5 +18,8 @@
 | Dependency files read (npm included) and the `package-type` values | `crates/torvon-detect/src/manifest/format.rs`, `crates/torvon-cbom/src/contract/library.rs`, `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |
 | Third-party JavaScript libraries and the import requirement | `crates/torvon-rules/rules/ts.toml`, `js.toml` (`imports`), `corpus/README.md` | `reference/detectors-and-rules`, `reference/limits` |
 | Track, status and primitive per algorithm name; `track` on post-quantum findings | `crates/torvon-rules/rules/README.md` (`by_algorithm`), `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |
+| `scan endpoint` options, defaults and exit codes | `crates/torvon-scan/tests/snapshots/help__scan_endpoint.snap` | `reference/scan-endpoint`, `cli/commands`, `guides/endpoints-in-ci` |
+| Endpoint findings, recognized providers and what is not measured | `crates/torvon-endpoint/data/`, `corpus/endpoint/README.md` | `reference/scan-endpoint` |
+| Endpoint CBOM properties | `specs/005-scan-endpoint/contracts/cbom-properties.md`, `crates/torvon-cbom/src/property_names.rs` | `reference/cbom-format` |
 
 Where sources disagree, the built tool wins and the disagreement is reported to the maintainer.

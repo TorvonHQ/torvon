@@ -5,7 +5,8 @@ use super::ordering::normalize;
 use super::property_list::property;
 use crate::build_stamp::BuildStamp;
 use crate::contract::{
-    AssetKind, CbomContent, ContractError, Coverage, CryptoAsset, Finding, Pqc, CONTRACT_VERSION,
+    AssetKind, CbomContent, ContractError, Coverage, CryptoAsset, Finding, Place, Pqc,
+    CONTRACT_VERSION,
 };
 use crate::property_names::{self as names, field, incomplete_field};
 use crate::CYCLONEDX_SPEC_VERSION;
@@ -122,7 +123,7 @@ fn components(content: &CbomContent) -> Vec<Value> {
 fn component(asset: &CryptoAsset, findings: &[(usize, &Finding)]) -> Value {
     let mut component = json!({
         "type": "cryptographic-asset",
-        "bom-ref": bom_ref(asset),
+        "bom-ref": asset.endpoint.as_ref().map_or_else(|| bom_ref(asset), |e| e.bom_ref.clone()),
         "name": asset.algorithm,
         "cryptoProperties": crypto_properties(asset, findings),
         "evidence": {"occurrences": occurrences(asset)},
@@ -153,7 +154,34 @@ fn crypto_properties(asset: &CryptoAsset, findings: &[(usize, &Finding)]) -> Val
         }
         crypto["algorithmProperties"] = algorithm;
     }
+    if asset.kind == AssetKind::Protocol && asset.endpoint.is_some() {
+        crypto["protocolProperties"] = json!({"type": "tls"});
+    }
+    if let (AssetKind::Certificate, Some(endpoint)) = (asset.kind, &asset.endpoint) {
+        crypto["certificateProperties"] = certificate_properties(&endpoint.properties);
+    }
     crypto
+}
+
+/// The `CycloneDX` certificate fields, taken from the `torvon:cert:` properties so that a
+/// document reads back and writes the same.
+fn certificate_properties(properties: &[(String, String)]) -> Value {
+    let mut certificate = json!({"certificateFormat": "X.509"});
+    for (field, name) in [
+        ("subjectName", names::endpoint::CERT_SUBJECT),
+        ("issuerName", names::endpoint::CERT_ISSUER),
+        ("notValidBefore", names::endpoint::CERT_NOT_BEFORE),
+        ("notValidAfter", names::endpoint::CERT_NOT_AFTER),
+    ] {
+        // A date that could not be read is left out: the schema asks for a date-time.
+        let found = properties
+            .iter()
+            .find(|(n, v)| n == name && v != "unreadable");
+        if let Some((_, value)) = found {
+            certificate[field] = json!(value);
+        }
+    }
+    certificate
 }
 
 fn occurrences(asset: &CryptoAsset) -> Vec<Value> {
@@ -168,7 +196,12 @@ fn occurrences(asset: &CryptoAsset) -> Vec<Value> {
 }
 
 fn asset_properties(asset: &CryptoAsset, findings: &[(usize, &Finding)]) -> Vec<Value> {
-    let mut properties = Vec::new();
+    let mut properties: Vec<Value> = asset
+        .endpoint
+        .iter()
+        .flat_map(|endpoint| &endpoint.properties)
+        .map(|(name, value)| property(name, value))
+        .collect();
     if let Some(bits) = asset.key_size {
         properties.push(property(names::KEY_SIZE, &bits.to_string()));
     }
@@ -189,10 +222,7 @@ fn finding_properties(index: usize, finding: &Finding) -> Vec<Value> {
         properties.push(property(&name(field::STATUS), status.as_str()));
     }
     properties.push(property(&name(field::LANGUAGE), &finding.language));
-    properties.push(property(&name(field::FILE), &finding.location.file));
-    if let Some(line) = finding.location.line {
-        properties.push(property(&name(field::LINE), &line.to_string()));
-    }
+    properties.extend(place_properties(index, &finding.place));
     if !finding.recommendation.is_empty() {
         properties.push(property(
             &name(field::RECOMMENDATION),
@@ -205,6 +235,21 @@ fn finding_properties(index: usize, finding: &Finding) -> Vec<Value> {
         properties.push(property(&name(field::FAMILY), family.as_str()));
     }
     properties
+}
+
+/// The properties that say where a finding is: file and line, or the endpoint.
+fn place_properties(index: usize, place: &Place) -> Vec<Value> {
+    let name = |f: &str| names::finding_property(index, f);
+    match place {
+        Place::File(location) => {
+            let mut properties = vec![property(&name(field::FILE), &location.file)];
+            if let Some(line) = location.line {
+                properties.push(property(&name(field::LINE), &line.to_string()));
+            }
+            properties
+        }
+        Place::Endpoint(endpoint) => vec![property(&name(field::ENDPOINT), endpoint.as_str())],
+    }
 }
 
 /// A reference that is stable across runs: a hash of what makes the asset the same asset.

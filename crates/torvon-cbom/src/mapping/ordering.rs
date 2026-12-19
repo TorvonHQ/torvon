@@ -1,12 +1,19 @@
 //! Stable order and merging of assets and findings, so output never depends on input order.
 
 use crate::contract::{
-    AssetKind, CbomContent, CryptoAsset, Finding, LibraryFinding, Location, Primitive,
+    AssetKind, CbomContent, CryptoAsset, EndpointAsset, Finding, LibraryFinding, Location,
+    Primitive,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 /// What makes two assets the same asset.
-type AssetKey = (AssetKind, String, Primitive, Option<u32>);
+type AssetKey = (
+    AssetKind,
+    String,
+    Primitive,
+    Option<u32>,
+    Option<EndpointAsset>,
+);
 
 fn key_of(asset: &CryptoAsset) -> AssetKey {
     (
@@ -14,6 +21,7 @@ fn key_of(asset: &CryptoAsset) -> AssetKey {
         asset.algorithm.clone(),
         asset.primitive,
         asset.key_size,
+        asset.endpoint.clone(),
     )
 }
 
@@ -32,7 +40,7 @@ pub fn normalize(content: &CbomContent) -> CbomContent {
     for finding in &content.findings {
         if let Some(asset) = content.assets.get(finding.asset) {
             if let Some(places) = merged.get_mut(&key_of(asset)) {
-                places.insert(finding.location.clone());
+                places.insert(finding.place.as_location());
             }
         }
     }
@@ -44,12 +52,13 @@ pub fn normalize(content: &CbomContent) -> CbomContent {
     let assets = merged
         .into_iter()
         .map(
-            |((kind, algorithm, primitive, key_size), places)| CryptoAsset {
+            |((kind, algorithm, primitive, key_size, endpoint), places)| CryptoAsset {
                 kind,
                 algorithm,
                 primitive,
                 key_size,
                 locations: places.into_iter().collect(),
+                endpoint,
             },
         )
         .collect();
@@ -76,13 +85,8 @@ pub fn normalize(content: &CbomContent) -> CbomContent {
 fn sort_findings(findings: &mut [Finding]) {
     // Borrowed keys: the target decides how many findings there are, so none is cloned.
     findings.sort_by(|a, b| {
-        (&a.location, &a.rule_id, a.asset, a.pqc, a.family).cmp(&(
-            &b.location,
-            &b.rule_id,
-            b.asset,
-            b.pqc,
-            b.family,
-        ))
+        (&a.place, &a.rule_id, a.asset, a.pqc, a.family)
+            .cmp(&(&b.place, &b.rule_id, b.asset, b.pqc, b.family))
     });
 }
 
@@ -110,8 +114,8 @@ fn sorted_libraries(libraries: &[LibraryFinding]) -> Vec<LibraryFinding> {
 mod tests {
     use super::normalize;
     use crate::contract::{
-        AssetKind, CbomContent, Context, CryptoAsset, Finding, Location, Pqc, Primitive, Severity,
-        Status, Track,
+        AssetKind, CbomContent, Context, CryptoAsset, Finding, Location, Place, Pqc, Primitive,
+        Severity, Status, Track,
     };
 
     fn asset(algorithm: &str, file: &str) -> CryptoAsset {
@@ -133,7 +137,7 @@ mod tests {
             severity: Severity::High,
             status: Some(Status::LongLivedForgeable),
             language: "go".to_string(),
-            location: Location::new(file, Some(1)),
+            place: Place::File(Location::new(file, Some(1))),
             recommendation: String::new(),
             context: Context::Main,
             pqc: Pqc::NotFlagged,
@@ -215,6 +219,9 @@ mod tests {
             coverage: None,
         };
         let normal = normalize(&content);
-        assert_eq!(normal.findings[0].location.file, "a.go");
+        assert_eq!(
+            normal.findings[0].place.file().map(|l| l.file.as_str()),
+            Some("a.go")
+        );
     }
 }

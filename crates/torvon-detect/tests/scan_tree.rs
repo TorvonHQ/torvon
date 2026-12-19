@@ -16,7 +16,7 @@ fn the_mixed_tree_gives_one_finding_per_use_and_tags_the_test_file() {
     assert_eq!(findings.len(), 6, "{findings:#?}");
     let mut seen: Vec<(String, String, Context)> = findings
         .iter()
-        .map(|f| (f.rule_id.clone(), f.location.file.clone(), f.context))
+        .map(|f| (f.rule_id.clone(), f.place.path().to_string(), f.context))
         .collect();
     seen.sort();
     let expected = [
@@ -64,13 +64,11 @@ fn findings_carry_severity_language_line_and_key_size_but_no_track() {
         .content
         .findings
         .iter()
-        .find(|f| {
-            f.rule_id == "hardcoded-key-length-java" && f.location.file.ends_with("Keys.java")
-        })
+        .find(|f| f.rule_id == "hardcoded-key-length-java" && f.place.path().ends_with("Keys.java"))
         .expect("the key length finding");
     assert_eq!(keys.severity.as_str(), "high");
     assert_eq!(keys.language, "java");
-    assert_eq!(keys.location.line, Some(8));
+    assert_eq!(keys.place.line(), Some(8));
     assert!(keys.track.is_none() && keys.status.is_none());
     let asset = &outcome.content.assets[keys.asset];
     assert_eq!(asset.key_size, Some(1024));
@@ -179,7 +177,7 @@ fn only_the_csharp_language_reads_and_counts_configuration_files() {
         .content
         .findings
         .iter()
-        .any(|f| f.location.file.ends_with("web.config")));
+        .any(|f| f.place.path().ends_with("web.config")));
     for other in [Language::Java, Language::Go, Language::Ts, Language::Js] {
         let options = ScanOptions {
             languages: vec![other],
@@ -224,7 +222,7 @@ fn the_typescript_tree_gives_one_finding_per_use_and_tags_the_test_file() {
         .content
         .findings
         .iter()
-        .map(|f| (f.rule_id.clone(), f.location.file.clone(), f.context))
+        .map(|f| (f.rule_id.clone(), f.place.path().to_string(), f.context))
         .collect();
     seen.sort();
     let expected = [
@@ -417,7 +415,7 @@ fn the_csharp_tree_gives_one_finding_per_use_and_tags_the_test_file() {
         .content
         .findings
         .iter()
-        .map(|f| (f.rule_id.clone(), f.location.file.clone(), f.context))
+        .map(|f| (f.rule_id.clone(), f.place.path().to_string(), f.context))
         .collect();
     seen.sort();
     let expected = CSHARP_MIXED_FINDINGS;
@@ -515,7 +513,11 @@ fn each_language_filter_gives_that_languages_findings_of_the_mixed_tree() {
         };
         let only = scan_with(&tree("mixed-java-ts-csharp"), &options);
         let key = |f: &torvon_cbom::Finding| {
-            (f.rule_id.clone(), f.location.file.clone(), f.location.line)
+            (
+                f.rule_id.clone(),
+                f.place.path().to_string(),
+                f.place.line(),
+            )
         };
         let expected: Vec<_> = all
             .content

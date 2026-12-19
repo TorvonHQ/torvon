@@ -1,6 +1,6 @@
 ---
 source: crates/torvon-scan/tests/help.rs
-expression: "stdout_of(&[...])"
+expression: "stdout_of(&[\"--help\"])"
 ---
 Find quantum-vulnerable cryptography in source code and emit a CycloneDX 1.6 CBOM
 
@@ -21,7 +21,8 @@ Global options:
       --no-color  Disable ANSI colors (also honored: NO_COLOR, non-TTY output)
   -q, --quiet     Print only the requested output and errors
 
-Reads files only. Makes no network calls. Never prints key material.
+Only `scan endpoint` connects to the network, to the targets given. Designed never to print key
+material.
 
 Exit codes:
   0  completed, no finding at or above --fail-on

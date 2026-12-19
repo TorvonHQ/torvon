@@ -3,7 +3,7 @@
 
 mod report_fixture;
 
-use report_fixture::{build, content, empty_rules, seed, TOOL};
+use report_fixture::{build, content, empty_rules, file_of, seed, TOOL};
 use serde_json::Value;
 use torvon_cbom::{IncompleteEntry, IncompleteReason, Severity};
 use torvon_detect::ScanSummary;
@@ -162,7 +162,7 @@ fn the_same_report_gives_the_same_bytes() {
 #[test]
 fn a_finding_without_a_line_or_key_size_is_null_and_still_valid() {
     let mut data = content(&[seed("R", Severity::Low, "go", "a.go", 1)]);
-    data.findings[0].location.line = None;
+    file_of(&mut data.findings[0]).line = None;
     data.assets[0].key_size = None;
     let report = build(&data, &ScanSummary::default(), &empty_rules());
     let document = parse(&render(&report));
@@ -210,7 +210,7 @@ fn hostile_report() -> Report {
     let mut data = content(&[seed("R", Severity::High, "java", "a.java", 1)]);
     data.findings[0].rule_id = format!("R{HOSTILE}");
     data.findings[0].language = format!("java{HOSTILE}");
-    data.findings[0].location.file = format!("f{HOSTILE}.java");
+    file_of(&mut data.findings[0]).file = format!("f{HOSTILE}.java");
     data.findings[0].recommendation = format!("fix{HOSTILE}");
     data.assets[0].algorithm = format!("RSA{HOSTILE}");
     let summary = ScanSummary {
@@ -273,7 +273,7 @@ fn every_string_from_the_tree_or_a_rule_is_shown_in_the_escaped_form() {
 #[test]
 fn markup_is_not_altered_in_json() {
     let mut data = content(&[seed("R", Severity::High, "java", "a.java", 1)]);
-    data.findings[0].location.file = "<script>&\"'.java".to_string();
+    file_of(&mut data.findings[0]).file = "<script>&\"'.java".to_string();
     let report = build(&data, &ScanSummary::default(), &empty_rules());
     let document = parse(&render(&report));
     assert_eq!(document["findings"][0]["file"], "<script>&\"'.java");

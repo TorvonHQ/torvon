@@ -29,7 +29,7 @@ fn protocol_content() -> CbomContent {
         severity: Severity::Low,
         status: None,
         language: "java".to_string(),
-        location: place,
+        place: place.into(),
         recommendation: String::new(),
         context: Context::Test,
         pqc: Pqc::NotFlagged,

@@ -1,0 +1,4 @@
+# A name that only looks like pages.dev.
+issuer = "CN=Example CA"
+sans = ["notpages.dev", "app.pages.dev.example"]
+expect = "unknown"

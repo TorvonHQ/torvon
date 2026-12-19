@@ -91,6 +91,7 @@ fn the_file_names_are_fixed() {
     assert_eq!(OutputFile::FindingsJson.name(), "torvon.findings.json");
     assert_eq!(OutputFile::ReportHtml.name(), "torvon-report.html");
     assert_eq!(OutputFile::Sarif.name(), "torvon.sarif");
+    assert_eq!(OutputFile::ReportText.name(), "torvon-report.txt");
 }
 
 #[test]
@@ -103,6 +104,7 @@ fn every_file_is_listed_once_in_a_fixed_order() {
             "torvon.findings.json",
             "torvon-report.html",
             "torvon.sarif",
+            "torvon-report.txt",
         ]
     );
 }
@@ -153,11 +155,12 @@ fn every_variant_is_in_the_list() {
             OutputFile::CbomJson
             | OutputFile::FindingsJson
             | OutputFile::ReportHtml
-            | OutputFile::Sarif => OutputFile::ALL.contains(&file),
+            | OutputFile::Sarif
+            | OutputFile::ReportText => OutputFile::ALL.contains(&file),
         };
         assert!(listed, "{}", file.name());
     }
-    assert_eq!(OutputFile::ALL.len(), 4);
+    assert_eq!(OutputFile::ALL.len(), 5);
 }
 
 #[cfg(unix)]

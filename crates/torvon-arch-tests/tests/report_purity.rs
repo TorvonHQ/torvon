@@ -30,8 +30,13 @@ const FORBIDDEN_TOKENS: &[&str] = &[
 ];
 
 /// Direct dependencies of `torvon-report`: internal layers below it and the JSON writer.
-const REPORT_DEPENDENCIES: &[&str] =
-    &["serde_json", "torvon-cbom", "torvon-detect", "torvon-rules"];
+const REPORT_DEPENDENCIES: &[&str] = &[
+    "serde_json",
+    "torvon-cbom",
+    "torvon-detect",
+    "torvon-endpoint",
+    "torvon-rules",
+];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {

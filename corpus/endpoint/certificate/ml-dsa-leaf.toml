@@ -1,0 +1,4 @@
+# A post-quantum leaf; the classical intermediate has no finding.
+chain = ["ml-dsa-44", "rsa"]
+expect_class = "cert-post-quantum-key"
+absent_classes = ["cert-classical-key"]

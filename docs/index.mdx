@@ -1,13 +1,13 @@
 ---
 title: "Introduction"
-description: "Find the cryptography your code uses and see which of it is marked as quantum-vulnerable. Offline, read-only, with CycloneDX 1.6 CBOM output."
+description: "Find the cryptography your code uses and see which of it is marked as quantum-vulnerable. The repository scan runs offline and is read-only, with CycloneDX 1.6 CBOM output."
 ---
 
 Torvon Scan reads a source repository and lists the cryptography that its built-in rules recognize: RSA and elliptic-curve keys, hash and cipher choices, TLS settings in code and in .NET configuration, tokens, hardcoded secrets and post-quantum use. The result is a CycloneDX 1.6 CBOM (cryptographic bill of materials), plus JSON, HTML and SARIF reports.
 
 ## How it works
 
-- **Runs offline on your machine.** The scan is read-only on the code it reads, makes no network call and sends no telemetry.
+- **Runs on your machine.** `scan repo` is read-only on the code it reads. `scan repo`, `validate`, `rules` and `langs` make no network call, and no command sends telemetry. `scan endpoint` connects only to the targets you name; point it only at hosts you are allowed to connect to.
 - **Withholds secret values.** It is designed never to write key or certificate material to its reports. Reports still name your files and lines.
 - **Open inventory format.** The CBOM follows CycloneDX 1.6 and adds `torvon:` properties. See [CBOM format](/reference/cbom-format).
 - **Shows where to look first.** It marks quantum-vulnerable use and, when the call shows it, whether secrecy or signatures are at stake.

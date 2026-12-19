@@ -57,6 +57,7 @@
       {
         "group": "Reference",
         "pages": [
+          "reference/scan-endpoint",
           "reference/cbom-format",
           "reference/detectors-and-rules",
           "reference/limits"
@@ -66,7 +67,8 @@
         "group": "Guides",
         "pages": [
           "guides/github-action",
-          "guides/ci"
+          "guides/ci",
+          "guides/endpoints-in-ci"
         ]
       }
     ]

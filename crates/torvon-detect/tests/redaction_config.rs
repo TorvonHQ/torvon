@@ -75,7 +75,7 @@ fn a_finding_of_a_configuration_secret_names_the_kind_of_object_and_the_line_onl
             asset.algorithm.as_str(),
             "certificate-password" | "machine-key"
         ));
-        assert!(finding.location.line.is_some());
+        assert!(finding.place.line().is_some());
     }
 }
 

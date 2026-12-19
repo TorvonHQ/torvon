@@ -1,0 +1,4 @@
+# A name under azurefd.net.
+issuer = "CN=Example CA"
+sans = ["*.azurefd.net"]
+expect = "Azure Front Door"

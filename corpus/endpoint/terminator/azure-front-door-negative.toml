@@ -1,0 +1,4 @@
+# A name that only looks like azurefd.net.
+issuer = "CN=Example CA"
+sans = ["notazurefd.net", "app.azurefd.net.example"]
+expect = "unknown"

@@ -37,7 +37,7 @@ fn finding(asset: usize, rule: &str, track: Track, file: &str, line: Option<u32>
             Track::B => Status::LongLivedForgeable,
         }),
         language: "java".to_string(),
-        location: Location::new(file, line),
+        place: Location::new(file, line).into(),
         recommendation: "Plan a migration to a post-quantum algorithm.".to_string(),
         context: Context::Main,
         pqc: Pqc::NotFlagged,

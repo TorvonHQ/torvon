@@ -4,7 +4,7 @@ Rust command line tool that scans source repositories for cryptographic assets (
 
 ## Fixed decisions
 
-- The scan is read-only on the target, makes no network call and sends no telemetry.
+- `scan repo` is read-only on the scanned repository, and no command sends telemetry. `scan repo`, `validate`, `rules` and `langs` make no network call. `scan endpoint` connects only to the targets given, and no crate except `torvon-net` may use the network.
 - Findings, reports and errors never contain key, certificate or secret material.
 - Detectors: Java, Go, C#, TypeScript, JavaScript. Parsing is tree-sitter plus rules written as data in `crates/torvon-rules/rules/*.toml`.
 - Exit codes: 0 clean, 1 findings at or above `--fail-on`, 2 tool error.
@@ -13,10 +13,10 @@ Rust command line tool that scans source repositories for cryptographic assets (
 ## Layout
 
 Crates under `crates/`, lowest layer first:
-`torvon-cbom`, `torvon-vfs` -> `torvon-rules` -> `torvon-detect` -> `torvon-report` -> `torvon-scan`.
+`torvon-cbom`, `torvon-vfs` -> `torvon-rules` -> `torvon-detect`; `torvon-cbom` -> `torvon-endpoint` -> `torvon-net`; `torvon-report` and `torvon-scan` on top.
 
 - `torvon-scan` only composes the others and holds the command line. No business logic there.
-- Filesystem access lives only in `torvon-vfs`.
+- Filesystem access lives only in `torvon-vfs`. Network access lives only in `torvon-net`.
 - Core logic depends on traits (`FileSource`, `Detector`, `RuleSet`, `Reporter`), not on concrete types.
 - `torvon-arch-tests` fails the build on a layering violation. A new crate must be added to its `ALLOWED` table on purpose.
 - One responsibility per crate, module, file and function. If describing it needs "and", split it. No `utils`, `helpers`, `common`, `manager` or `v2` names.

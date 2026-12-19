@@ -2,8 +2,8 @@
 
 ## Core Principles
 
-### I. Read-only, offline, no secrets in output
-The scan never writes to the target, never uses the network and never sends telemetry. No finding, report or error contains key, certificate or secret material: it names the file, the line and the kind of object only. A dependency that touches the network is refused.
+### I. Read-only, no secrets in output, network only where named
+`scan repo` never writes to the scanned repository, and no command sends telemetry. `scan repo`, `validate`, `rules` and `langs` never use the network. `scan endpoint` connects only to the targets the user names, and all network code lives in one crate, `torvon-net`. A dependency that touches the network is refused in every other crate. No finding, report or error contains key, certificate or secret material: it names the file and the line, or the endpoint, and the kind of object only.
 
 ### II. Precision over recall
 A rule reports only what its match proves. A pattern that cannot tell a real use from a lookalike does not ship. What the rules do not measure is written down (`corpus/README.md`) and is shown in every report, so a clean result is never read as a proof of safety.
@@ -12,7 +12,7 @@ A rule reports only what its match proves. A pattern that cannot tell a real use
 Detection rules are TOML files, embedded in the binary and never read from the scanned target. Every rule has at least one positive and one negative example in `corpus/`, and the tests fail without them.
 
 ### IV. Layered crates, one responsibility
-Dependencies run one way: `torvon-cbom`, `torvon-vfs` -> `torvon-rules` -> `torvon-detect` -> `torvon-report` -> `torvon-scan`. Core logic depends on traits, not on concrete types. `torvon-scan` only composes. Filesystem access lives only in `torvon-vfs`. `torvon-arch-tests` enforces this. If describing a crate, module, file or function needs "and", split it.
+Dependencies run one way: `torvon-cbom`, `torvon-vfs` -> `torvon-rules` -> `torvon-detect`; `torvon-cbom` -> `torvon-endpoint` -> `torvon-net`; `torvon-report` and `torvon-scan` on top. Network access lives only in `torvon-net`. Core logic depends on traits, not on concrete types. `torvon-scan` only composes. Filesystem access lives only in `torvon-vfs`. `torvon-arch-tests` enforces this. If describing a crate, module, file or function needs "and", split it.
 
 ### V. Tests first, gates green
 The test or fixture that states the behavior comes first. A change is done when `scripts/check.sh` passes: format, clippy with warnings denied, tests, and the 400-line file limit.
@@ -40,4 +40,4 @@ The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, comman
 
 This constitution and `CLAUDE.md` must agree. A change to a principle is made in a pull request that says why, and updates both files.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 1.1.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-17

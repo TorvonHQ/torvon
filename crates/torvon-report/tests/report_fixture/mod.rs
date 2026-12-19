@@ -3,7 +3,8 @@
 #![allow(clippy::expect_used)] // integration tests fail loudly when setup fails
 
 use torvon_cbom::{
-    AssetKind, CbomContent, Context, CryptoAsset, Finding, Location, Pqc, Primitive, Severity,
+    AssetKind, CbomContent, Context, CryptoAsset, Finding, Location, Place, Pqc, Primitive,
+    Severity,
 };
 use torvon_detect::ScanSummary;
 use torvon_report::{Report, ReportInput};
@@ -58,7 +59,7 @@ pub fn content(specs: &[FindingSeed]) -> CbomContent {
             severity: item.severity,
             status: None,
             language: item.language.to_string(),
-            location: place,
+            place: place.into(),
             recommendation: format!("fix {}", item.rule),
             context: item.context,
             pqc: Pqc::NotFlagged,
@@ -80,4 +81,12 @@ pub fn build(content: &CbomContent, summary: &ScanSummary, rules: &dyn RuleSet) 
 
 pub fn empty_rules() -> LoadedRuleSet {
     LoadedRuleSet::default()
+}
+
+/// The file location of a seeded finding, to change it in place.
+pub fn file_of(finding: &mut Finding) -> &mut Location {
+    match &mut finding.place {
+        Place::File(location) => location,
+        Place::Endpoint(_) => unreachable!("seeded findings are in files"),
+    }
 }

@@ -1,0 +1,14 @@
+# A hybrid-only offer is reset while X25519 alone completes.
+# The dropped offers say nothing about which groups the server has.
+expect_class = "kx-large-client-hello"
+absent_classes = ["kx-hybrid-mlkem", "kx-classical-only"]
+
+[answers]
+X25519MLKEM768 = "reset"
+SecP256r1MLKEM768 = "reset"
+SecP384r1MLKEM1024 = "reset"
+MLKEM768 = "reset"
+MLKEM1024 = "reset"
+X25519 = "accepted"
+secp256r1 = "alert"
+secp384r1 = "alert"

@@ -63,18 +63,9 @@ fn check_group(
         &[]
     };
     for field in REQUIRED_FINDING_FIELDS.iter().chain(extra) {
-        match fields.get(*field) {
-            None => violations.push(Violation::new(
-                pointer,
-                format!("finding {index}: required torvon property is missing: {field}"),
-            )),
-            Some(value) if value.is_empty() => violations.push(Violation::new(
-                pointer,
-                format!("finding {index}: torvon property is empty: {field}"),
-            )),
-            Some(_) => {}
-        }
+        check_present(pointer, index, fields, field, violations);
     }
+    check_place(pointer, index, fields, violations);
     if fields
         .get(field::LINE)
         .is_some_and(|line| !is_decimal(line))
@@ -83,5 +74,58 @@ fn check_group(
             pointer,
             format!("finding {index}: torvon property line is not a decimal integer"),
         ));
+    }
+}
+
+/// A required field must be there and not empty.
+fn check_present(
+    pointer: &str,
+    index: &str,
+    fields: &BTreeMap<String, String>,
+    field: &str,
+    violations: &mut Vec<Violation>,
+) {
+    match fields.get(field) {
+        None => violations.push(Violation::new(
+            pointer,
+            format!("finding {index}: required torvon property is missing: {field}"),
+        )),
+        Some(value) if value.is_empty() => violations.push(Violation::new(
+            pointer,
+            format!("finding {index}: torvon property is empty: {field}"),
+        )),
+        Some(_) => {}
+    }
+}
+
+/// A finding is about a file or about an endpoint: exactly one of the two, and a line only
+/// with a file.
+fn check_place(
+    pointer: &str,
+    index: &str,
+    fields: &BTreeMap<String, String>,
+    violations: &mut Vec<Violation>,
+) {
+    let has_file = fields.contains_key(field::FILE);
+    let has_endpoint = fields.contains_key(field::ENDPOINT);
+    match (has_file, has_endpoint) {
+        (true, false) => check_present(pointer, index, fields, field::FILE, violations),
+        (false, true) => {
+            check_present(pointer, index, fields, field::ENDPOINT, violations);
+            if fields.contains_key(field::LINE) {
+                violations.push(Violation::new(
+                    pointer,
+                    format!("finding {index}: an endpoint finding has no line"),
+                ));
+            }
+        }
+        (true, true) => violations.push(Violation::new(
+            pointer,
+            format!("finding {index}: torvon properties file and endpoint are both present"),
+        )),
+        (false, false) => violations.push(Violation::new(
+            pointer,
+            format!("finding {index}: required torvon property is missing: file or endpoint"),
+        )),
     }
 }

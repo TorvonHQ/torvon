@@ -12,6 +12,7 @@ workspace = true
 torvon-cbom = { path = "../torvon-cbom" }
 torvon-rules = { path = "../torvon-rules" }
 torvon-detect = { path = "../torvon-detect" }
+torvon-endpoint = { path = "../torvon-endpoint" }
 serde_json = "1.0.151"
 
 [dev-dependencies]
