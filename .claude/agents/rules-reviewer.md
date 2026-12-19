@@ -23,4 +23,4 @@ Report as:
 - **BLOCK**, **WARN** or **OK** per rule id.
 - For each BLOCK or WARN: the rule id, the lookalike or gap, and the smallest fix.
 
-Run `cargo test -p torvon-rules` and `cargo test -p torvon-detect --test oracle` when you can, and say if you did not.
+Run `cargo test -p torvon-rules` and `cargo test -p torvon-detect --test it oracle::` when you can, and say if you did not.

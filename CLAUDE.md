@@ -39,7 +39,7 @@ Clippy also enforces: functions of at most 50 lines, at most 5 parameters, cogni
 
 The full test suite is slow in debug builds. Run it crate by crate (`cargo test -p <crate>`) while developing.
 
-Golden files: `TORVON_BLESS=1 cargo test -p torvon-detect --test golden` and `-p torvon-scan --test report_golden` rewrite them. Review the diff by hand. Help screens use insta snapshots.
+Golden files: `TORVON_BLESS=1 cargo test -p torvon-detect --test it golden::` and `-p torvon-scan --test it report_golden::` rewrite them. Review the diff by hand. Help screens use insta snapshots.
 
 ## Commits and pull requests
 

@@ -1,0 +1,210 @@
+//! `scan endpoint` end to end against servers on `127.0.0.1` (spec 005, US1).
+#![allow(clippy::expect_used)] // integration tests fail loudly when setup fails
+
+use crate::torvon_command;
+
+use torvon_command::torvon;
+use torvon_net::test_server::{groups as kx_group, start, Identity, Options, TLS12_ONLY};
+
+/// Runs `scan endpoint` against `port` and returns the exit code and standard output.
+fn run(port: u16, args: &[&str]) -> (Option<i32>, String) {
+    let output = torvon()
+        .args(["scan", "endpoint", &format!("127.0.0.1:{port}")])
+        .args(args)
+        .output()
+        .expect("run torvon");
+    let stdout = String::from_utf8(output.stdout).expect("UTF-8");
+    (output.status.code(), stdout)
+}
+
+#[test]
+fn a_hybrid_server_reads_as_hybrid_first() {
+    let server = start(Options {
+        groups: vec![kx_group::X25519MLKEM768, kx_group::X25519],
+        ..Options::default()
+    });
+    let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
+    assert_eq!(code, Some(0), "{text}");
+    let first = format!(
+        "127.0.0.1:{}: Hybrid ML-KEM (informational); client negotiates X25519MLKEM768",
+        server.port
+    );
+    assert_eq!(text.lines().next(), Some(first.as_str()));
+    assert!(
+        text.contains("  terminator: The provider was not identified."),
+        "{text}"
+    );
+    assert!(!text.to_lowercase().contains("no cdn"), "{text}");
+}
+
+#[test]
+fn a_classical_server_says_what_to_do_and_fails_the_gate() {
+    let server = start(Options::default());
+    let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
+    assert_eq!(code, Some(1), "{text}");
+    assert!(text.contains(": Classical only (high); client negotiates X25519"));
+    assert!(text.contains("  fix: Enable TLS 1.3 and a hybrid ML-KEM"));
+}
+
+#[test]
+fn a_tls_1_2_server_is_classical_only_in_a_valid_cbom() {
+    let server = start(Options {
+        groups: vec![kx_group::X25519],
+        versions: TLS12_ONLY,
+        ..Options::default()
+    });
+    let (code, cbom) = run(server.port, &[]);
+    assert_eq!(code, Some(0), "{cbom}");
+    assert_eq!(
+        torvon_cbom::validate_cbom(cbom.as_bytes()),
+        torvon_cbom::Verdict::Valid
+    );
+    assert!(cbom.contains("\"kx-classical-only\""));
+    assert!(cbom.contains("{\"name\":\"torvon:version:1.3\",\"value\":\"not-accepted\"}"));
+}
+
+#[test]
+fn several_formats_are_written_to_the_directory() {
+    let server = start(Options::default());
+    let out = tempfile::tempdir().expect("a directory");
+    let path = out.path().to_str().expect("UTF-8 path");
+    let (code, stdout) = run(server.port, &["--format", "cbom,json,text", "--out", path]);
+    assert_eq!(code, Some(0));
+    assert!(stdout.is_empty());
+    for name in [
+        "torvon.cbom.json",
+        "torvon.findings.json",
+        "torvon-report.txt",
+    ] {
+        assert!(out.path().join(name).is_file(), "{name}");
+    }
+}
+
+#[test]
+fn a_closed_port_is_not_measured_and_fails_only_with_strict() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = listener.local_addr().expect("address").port();
+    drop(listener);
+    let (code, text) = run(port, &["--format", "text"]);
+    assert_eq!(code, Some(0), "{text}");
+    assert!(text.contains("not measured (refused)"), "{text}");
+    assert_eq!(run(port, &["--strict"]).0, Some(1));
+}
+
+#[test]
+fn the_ca_file_decides_the_verdict_and_a_bad_one_is_exit_2() {
+    let server = start(Options {
+        identity: Identity::SignedByTestCa,
+        ..Options::default()
+    });
+    let folder = tempfile::tempdir().expect("a directory");
+    let ca = folder.path().join("ca.pem");
+    std::fs::write(&ca, server.ca_pem.as_deref().expect("a test CA")).expect("write");
+    let target = format!("localhost:{}", server.port);
+    let scan = |args: &[&str]| {
+        torvon()
+            .args(["scan", "endpoint", &target, "--format", "text"])
+            .args(args)
+            .output()
+            .expect("run torvon")
+    };
+    let trusted = scan(&["--ca-file", ca.to_str().expect("UTF-8 path")]);
+    let text = String::from_utf8(trusted.stdout).expect("UTF-8");
+    assert!(text.contains("chain validation: valid"), "{text}");
+    let system = String::from_utf8(scan(&[]).stdout).expect("UTF-8");
+    assert!(system.contains("chain validation: invalid"), "{system}");
+
+    let junk = folder.path().join("junk.pem");
+    std::fs::write(&junk, "no certificate here").expect("write");
+    let missing = folder.path().join("missing.pem");
+    for bad in [&junk, &missing] {
+        let output = scan(&["--ca-file", bad.to_str().expect("UTF-8 path")]);
+        assert_eq!(output.status.code(), Some(2));
+        let message = String::from_utf8(output.stderr).expect("UTF-8");
+        let name = bad.file_name().expect("a name").to_string_lossy();
+        assert!(message.contains(name.as_ref()), "{message}");
+    }
+}
+
+/// Runs `scan endpoint` over a targets file, with a fixed run date.
+fn run_file(lines: &str, args: &[&str]) -> (Option<i32>, String) {
+    let folder = tempfile::tempdir().expect("a directory");
+    let file = folder.path().join("hosts.txt");
+    std::fs::write(&file, lines).expect("write");
+    let output = torvon()
+        .args([
+            "scan",
+            "endpoint",
+            "--targets",
+            file.to_str().expect("UTF-8 path"),
+        ])
+        .args(args)
+        .env("SOURCE_DATE_EPOCH", "1")
+        .output()
+        .expect("run torvon");
+    let stdout = String::from_utf8(output.stdout).expect("UTF-8");
+    (output.status.code(), stdout)
+}
+
+#[test]
+fn a_targets_file_gives_one_result_each_and_only_strict_fails_on_a_bad_line() {
+    let hybrid = start(Options {
+        groups: vec![kx_group::X25519MLKEM768],
+        ..Options::default()
+    });
+    let classical = start(Options::default());
+    let lines = format!(
+        "# two servers and a typo\n127.0.0.1:{}\n127.0.0.1:{}\nnot a target\n",
+        hybrid.port, classical.port
+    );
+    let (code, text) = run_file(&lines, &["--format", "text"]);
+    assert_eq!(code, Some(0), "{text}");
+    assert!(
+        text.contains("targets-file-line-4: not measured (invalid)"),
+        "{text}"
+    );
+    assert!(text.contains(": Hybrid ML-KEM") && text.contains(": Classical only"));
+    assert_eq!(run_file(&lines, &["--strict"]).0, Some(1));
+    assert_eq!(run_file(&lines, &["--fail-on", "high"]).0, Some(1));
+}
+
+#[test]
+fn two_runs_against_the_same_servers_are_byte_identical() {
+    let servers = [start(Options::default()), start(Options::default())];
+    let lines = format!(
+        "127.0.0.1:{}\n127.0.0.1:{}\n",
+        servers[0].port, servers[1].port
+    );
+    for format in ["cbom", "json", "text"] {
+        let first = run_file(&lines, &["--format", format, "--concurrency", "2"]);
+        let second = run_file(&lines, &["--format", format, "--concurrency", "1"]);
+        assert_eq!(first, second, "{format}");
+    }
+    let (_, cbom) = run_file(&lines, &[]);
+    assert_eq!(
+        torvon_cbom::validate_cbom(cbom.as_bytes()),
+        torvon_cbom::Verdict::Valid
+    );
+}
+
+#[test]
+fn verbose_adds_lines_on_stderr_and_changes_nothing_else() {
+    let server = start(Options::default());
+    let target = format!("127.0.0.1:{}", server.port);
+    let go = |extra: &[&str]| {
+        torvon()
+            .args(["scan", "endpoint", &target, "--format", "text"])
+            .args(extra)
+            .output()
+            .expect("run torvon")
+    };
+    let (plain, verbose) = (go(&[]), go(&["-v"]));
+    assert_eq!(plain.stdout, verbose.stdout);
+    assert_eq!(plain.status.code(), verbose.status.code());
+    let lines = String::from_utf8(verbose.stderr).expect("UTF-8");
+    assert!(
+        lines.contains("reading 1 targets") && lines.contains("probe 1/13: "),
+        "{lines}"
+    );
+    assert!(!String::from_utf8_lossy(&plain.stderr).contains("probe 1/"));
+}

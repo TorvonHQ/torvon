@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 docs=docs
-snap=crates/torvon-scan/tests/snapshots/help__scan_repo.snap
+snap=crates/torvon-scan/tests/it/snapshots/it__help__scan_repo.snap
 fail=0
 bad() { echo "check-docs: $1" >&2; fail=1; }
 
