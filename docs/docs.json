@@ -93,5 +93,22 @@
         "https://github.com/TorvonHQ"
       ]
     }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "claude",
+      "chatgpt",
+      "view",
+      "download-pdf",
+      "assistant"
+    ]
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "system"
+  },
+  "metadata": {
+    "timestamp": false
   }
 }
