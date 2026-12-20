@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/TorvonHQ/torvon/compare/v0.1.2...v0.1.3) - 2026-12-20
+
+### Features
+
+- report every endpoint finding and restructure its reports ([#36](https://github.com/TorvonHQ/torvon/pull/36))
+- check old tls versions, rsa key transport and http headers ([#32](https://github.com/TorvonHQ/torvon/pull/32))
+- add scan endpoint for tls key exchange and certificates ([#31](https://github.com/TorvonHQ/torvon/pull/31))
+
 ## [0.1.2](https://github.com/TorvonHQ/torvon/compare/v0.1.1...v0.1.2) - 2026-12-14
 
 ### Features
