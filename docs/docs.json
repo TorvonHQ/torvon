@@ -2,15 +2,15 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "sequoia",
   "colors": {
-    "primary": "#0A0E14",
-    "light": "#EAF2FF",
-    "dark": "#141D28"
+    "primary": "#3B2F9E",
+    "light": "#8E83F0",
+    "dark": "#3B2F9E"
   },
   "background": {
     "decoration": "grid",
     "color": {
-      "light": "#FFFFFF",
-      "dark": "#0A0E14"
+      "light": "#F6F4FF",
+      "dark": "#0A0918"
     }
   },
   "fonts": {
