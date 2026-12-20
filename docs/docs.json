@@ -3,8 +3,8 @@
   "theme": "sequoia",
   "colors": {
     "primary": "#0A0E14",
-    "light": "#8FB2FF",
-    "dark": "#1F57CC"
+    "light": "#EAF2FF",
+    "dark": "#141D28"
   },
   "background": {
     "decoration": "grid",
