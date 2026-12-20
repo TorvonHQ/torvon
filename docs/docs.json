@@ -15,7 +15,7 @@
   "name": "torvon/scan",
   "logo": {
     "light": "/docs/images/torvon-lockup-noite.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/docs/images/torvon-lockup-branco.svg"
   },
   "favicon": {
     "light": "/logo/favicon-light.svg",
