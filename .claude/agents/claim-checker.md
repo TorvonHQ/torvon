@@ -1,5 +1,6 @@
 ---
 name: claim-checker
+model: haiku
 description: Scans README, rule text, reports and docs of Torvon Scan for claims it must not make (regulation, deadlines, fines, quantum timelines, overstated coverage). Use before any change to user-facing text.
 tools: Read, Grep, Glob
 ---

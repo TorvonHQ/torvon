@@ -1,5 +1,6 @@
 ---
 name: rules-reviewer
+model: sonnet
 description: Reviews Torvon Scan detection rules and language detectors for precision, coverage and examples. Use whenever a rule file, a detector or a corpus example is added or changed.
 tools: Read, Grep, Glob, Bash
 ---

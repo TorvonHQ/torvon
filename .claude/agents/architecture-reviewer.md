@@ -1,5 +1,6 @@
 ---
 name: architecture-reviewer
+model: sonnet
 description: Reviews Torvon Scan changes for layering, trait boundaries, single responsibility, file and function size and naming. Use before every commit and whenever a module, crate or trait is added.
 tools: Read, Grep, Glob, Bash
 ---
