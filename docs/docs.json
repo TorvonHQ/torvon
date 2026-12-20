@@ -88,7 +88,10 @@
     "organization": {
       "id": "https://torvon.io",
       "name": "Torvon",
-      "url": "https://torvon.io"
+      "url": "https://torvon.io",
+      "sameAs": [
+        "https://github.com/TorvonHQ"
+      ]
     }
   }
 }
