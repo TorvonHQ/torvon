@@ -2,9 +2,9 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "sequoia",
   "colors": {
-    "primary": "#1F5BFF",
-    "light": "#7FA2FF",
-    "dark": "#1A4BD6"
+    "primary": "#141D28",
+    "light": "#A9C1E0",
+    "dark": "#2B3E57"
   },
   "background": {
     "color": {
