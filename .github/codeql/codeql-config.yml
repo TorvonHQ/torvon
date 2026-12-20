@@ -1,0 +1,8 @@
+name: "Torvon CodeQL config"
+paths-ignore:
+  - "**/tests/**"
+  - "**/fixtures/**"
+  - "**/testdata/**"
+  - "corpus/**"
+  - "**/*_tests.rs"
+  - "crates/torvon-net/src/test_server.rs"
