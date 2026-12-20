@@ -1,0 +1,32 @@
+/* ── Torvon docs · Aspen ── */
+
+/* Content width */
+#content-area { max-width: 720px; }
+
+/* Dark: text */
+.dark body { color: #C3CDD6; }
+.dark h1, .dark h2, .dark h3, .dark h4, .dark strong { color: #F2F5F7; }
+.dark a, .dark .text-primary { color: #A9C1E0; }
+
+/* Dark: subtle borders */
+.dark [class*="border"] { border-color: rgba(233,238,241,0.07) !important; }
+
+/* Dark: code blocks one step above the background */
+.dark pre, .dark .code-block, .dark [class*="code-group"] {
+  background: #111821 !important;
+  border: 1px solid rgba(233,238,241,0.07) !important;
+}
+.dark :not(pre) > code { background: #141D28; color: #DCE4EA; }
+
+/* Dark: active sidebar item */
+.dark [aria-current="page"], .dark .nav-link.active {
+  background: #141D28 !important; color: #F2F5F7 !important;
+}
+
+/* Dark: cards */
+.dark .card {
+  background: #0F151D;
+  border: 1px solid rgba(233,238,241,0.07);
+  transition: border-color .15s;
+}
+.dark .card:hover { border-color: rgba(169,193,224,0.35); }
