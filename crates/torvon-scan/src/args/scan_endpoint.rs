@@ -79,6 +79,10 @@ pub struct ScanEndpointArgs {
     #[arg(long)]
     pub no_http_probe: bool,
 
+    /// Leave the block of each target out of the text report.
+    #[arg(long)]
+    pub summary: bool,
+
     /// Print the stages of the scan on stderr.
     #[arg(short = 'v', long)]
     pub verbose: bool,

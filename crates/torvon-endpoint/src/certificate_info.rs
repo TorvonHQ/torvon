@@ -3,7 +3,7 @@
 use std::fmt::Write;
 
 use sha2::{Digest, Sha256};
-use x509_parser::prelude::{ASN1Time, FromDer, GeneralName, X509Certificate};
+use x509_parser::prelude::{ASN1Time, FromDer, GeneralName, X509Certificate, X509Name};
 use x509_parser::public_key::PublicKey;
 
 use crate::oid_table;
@@ -21,6 +21,8 @@ pub struct CertificateInfo {
     pub subject: String,
     /// The issuer name.
     pub issuer: String,
+    /// The organization and common name of the issuer, for people to read.
+    pub issuer_name: String,
     /// The key algorithm, or `unknown:<oid>`.
     pub key_algorithm: String,
     /// The size of an RSA key in bits.
@@ -60,6 +62,7 @@ pub fn certificate_info(position: usize, der: &[u8]) -> CertificateInfo {
         position,
         subject: sanitise(&certificate.subject().to_string()),
         issuer: sanitise(&certificate.issuer().to_string()),
+        issuer_name: issuer_name(certificate.issuer()),
         key_algorithm,
         key_bits,
         curve,
@@ -69,6 +72,21 @@ pub fn certificate_info(position: usize, der: &[u8]) -> CertificateInfo {
         not_after: utc(certificate.validity().not_after),
         sha256,
     }
+}
+
+/// The organization and common name, either alone, or the whole name without both.
+fn issuer_name(issuer: &X509Name<'_>) -> String {
+    let organization = issuer.iter_organization().next();
+    let common_name = issuer.iter_common_name().next();
+    let parts: Vec<&str> = organization
+        .into_iter()
+        .chain(common_name)
+        .filter_map(|attribute| attribute.as_str().ok())
+        .collect();
+    if parts.is_empty() {
+        return sanitise(&issuer.to_string());
+    }
+    sanitise(&parts.join(" "))
 }
 
 fn dns_names(certificate: &X509Certificate<'_>) -> Vec<String> {
@@ -92,6 +110,7 @@ fn unreadable(position: usize, sha256: String) -> CertificateInfo {
         position,
         subject: word(),
         issuer: word(),
+        issuer_name: word(),
         key_algorithm: word(),
         key_bits: None,
         curve: None,

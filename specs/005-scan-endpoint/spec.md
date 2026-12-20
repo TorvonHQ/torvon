@@ -120,7 +120,7 @@ A team keeps a list of endpoints in a file and runs the scan after each deploy, 
 - **FR-007**: The command MUST determine, for each target, whether it accepts each group in the probed set: `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`, `MLKEM1024`, `X25519`, `secp256r1`, `secp384r1`.
 - **FR-008**: The command MUST record the group negotiated by a client offering the default groups of current browsers.
 - **FR-009**: The command MUST determine which of TLS 1.0, 1.1, 1.2 and 1.3 the target accepts, and whether it accepts TLS 1.2 RSA key transport.
-- **FR-010**: Each target MUST be classified by the taxonomy below. The target's key exchange finding takes the most severe row that applies.
+- **FR-010**: Each target MUST be classified by the taxonomy below. A target gets a key exchange finding for every row that applies; the conditions, which rows exclude one another and the order of the findings are FR-001 to FR-005 of spec 006.
 
 | Class | Condition | Severity |
 |---|---|---|

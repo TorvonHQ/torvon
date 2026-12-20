@@ -48,7 +48,7 @@ Golden files: `TORVON_BLESS=1 cargo test -p torvon-detect --test it golden::` an
 - Conventional Commits: `<type>(<scope>): <description>`. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Use `feat` and `fix` only for behavior a user of the tool can see.
 - Scope is the crate name without the `torvon-` prefix (`cbom`, `vfs`, `rules`, `detect`, `report`, `scan`, `arch-tests`). Omit it when a change spans crates.
 - Description: imperative, lowercase, no trailing period, 72 characters or fewer. The body explains why.
-- Mark breaking changes (CBOM contract, exit codes, command names, flags) with `!` and a `BREAKING CHANGE:` footer.
+- Mark breaking changes (CBOM contract, exit codes, command names, flags) with `!` and a `BREAKING CHANGE:` footer. A change is breaking when it breaks an existing use; an addition, such as a new flag, is not.
 - One change per commit. Stage files by name. Never skip hooks.
 - Pull requests are squash merged and the title must follow the same format: it decides the next version (release-plz).
 - Contributors accept `CLA.md` in their first pull request.

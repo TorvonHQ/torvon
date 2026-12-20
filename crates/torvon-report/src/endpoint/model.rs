@@ -1,8 +1,11 @@
 //! What every endpoint format shows, built once from the probe results.
 
+use std::collections::HashMap;
+
+use torvon_cbom::Severity;
 use torvon_endpoint::{
-    acceptance_text, answer_text, findings_of, CertificateInfo, GroupTable, ProbeResult, Taxonomy,
-    TaxonomyClass, Terminator,
+    findings_of, Acceptance, CertificateInfo, GroupAnswer, GroupClass, GroupTable, ProbeKind,
+    ProbeResult, Reference, Taxonomy, TaxonomyClass, Terminator,
 };
 
 /// One finding of one target.
@@ -12,12 +15,22 @@ pub struct EndpointFinding {
     pub id: String,
     /// The name of the class.
     pub class: String,
-    /// The severity word.
-    pub severity: &'static str,
+    /// The severity.
+    pub severity: Severity,
     /// What to do, in one sentence.
     pub fix: String,
     /// An extra sentence; may be empty.
     pub note: String,
+    /// What the finding is, in a few words.
+    pub title: String,
+    /// One sentence on why it matters.
+    pub why: String,
+    /// The documents behind `why`.
+    pub references: Vec<Reference>,
+    /// The position of the class in the taxonomy.
+    pub rank: usize,
+    /// Whether it is about the leaf certificate and not the key exchange.
+    pub about_certificate: bool,
 }
 
 /// A recognized terminator and what it left unmeasured.
@@ -33,11 +46,41 @@ pub struct TerminatorView {
     pub origin_note: Option<String>,
 }
 
+/// What one target answered about one group.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupView {
+    /// The name of the group.
+    pub name: String,
+    /// What the group combines.
+    pub class: GroupClass,
+    /// Whether this tool offers it.
+    pub probed: bool,
+    /// What the server did.
+    pub answer: GroupAnswer,
+}
+
+/// What a report says about the run itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunFacts {
+    /// The version of the tool.
+    pub tool_version: &'static str,
+    /// When the scan ran; absent when no requested format writes it.
+    pub timestamp: Option<String>,
+    /// The exit code of the run.
+    pub exit_code: u8,
+    /// The `--fail-on` value in effect.
+    pub fail_on: &'static str,
+    /// Whether `--strict` made the run exit 1.
+    pub strict_failed: bool,
+}
+
 /// One target.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EndpointView {
     /// `host:port`.
     pub endpoint: String,
+    /// How the target is named: with its server name when two targets share the address.
+    pub label: String,
     /// The server name sent, when one was.
     pub sni: Option<String>,
     /// The address probed.
@@ -48,14 +91,16 @@ pub struct EndpointView {
     pub status: &'static str,
     /// The sentence that goes with the status.
     pub reason: &'static str,
+    /// Whether the target was measured.
+    pub measured: bool,
     /// The answer for each group.
-    pub groups: Vec<(String, String)>,
+    pub groups: Vec<GroupView>,
     /// The answer for each protocol version.
-    pub versions: Vec<(&'static str, &'static str)>,
+    pub versions: Vec<(&'static str, Acceptance)>,
     /// The group a browser-like client negotiates.
     pub negotiated: Option<String>,
-    /// `accepted`, `not-accepted` or `not-measured`.
-    pub rsa_key_transport: &'static str,
+    /// Whether RSA key transport is accepted.
+    pub rsa_key_transport: Acceptance,
     /// Whether the server asked for a client certificate.
     pub client_auth_requested: bool,
     /// The recognized terminator; `None` when unknown.
@@ -66,9 +111,7 @@ pub struct EndpointView {
     pub certificates: Vec<CertificateInfo>,
     /// The verdict of the chain validation and, when there is one, its reason.
     pub validation: (&'static str, Option<&'static str>),
-    /// The finding about the leaf key.
-    pub certificate_finding: Option<EndpointFinding>,
-    /// The key exchange findings, the most severe first.
+    /// Every finding, about the key exchange and the leaf key, the most severe first.
     pub findings: Vec<EndpointFinding>,
     /// The checks not performed.
     pub not_measured: Vec<String>,
@@ -77,30 +120,68 @@ pub struct EndpointView {
 /// The report of one endpoint scan, targets in the order given.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EndpointReport {
+    /// What the run was.
+    pub run: RunFacts,
     /// One entry per target.
     pub targets: Vec<EndpointView>,
 }
 
 impl EndpointReport {
     /// Builds the report from the results, which the caller has put in target order.
-    pub fn build(results: &[ProbeResult], table: &GroupTable, taxonomy: &Taxonomy) -> Self {
-        Self {
-            targets: results
-                .iter()
-                .map(|result| view(result, table, taxonomy))
-                .collect(),
+    pub fn build(
+        results: &[ProbeResult],
+        table: &GroupTable,
+        taxonomy: &Taxonomy,
+        run: RunFacts,
+    ) -> Self {
+        let mut targets: Vec<EndpointView> = results
+            .iter()
+            .map(|result| view(result, table, taxonomy))
+            .collect();
+        name_shared_addresses(&mut targets);
+        Self { run, targets }
+    }
+}
+
+/// Adds the server name to the label of targets that share an address.
+fn name_shared_addresses(views: &mut [EndpointView]) {
+    let mut count: HashMap<String, usize> = HashMap::new();
+    for view in views.iter() {
+        *count.entry(view.endpoint.clone()).or_default() += 1;
+    }
+    for view in views {
+        if let (Some(name), Some(2..)) = (&view.sni, count.get(&view.endpoint)) {
+            view.label = format!("{} (sni {name})", view.endpoint);
         }
     }
 }
 
-fn finding(class: &TaxonomyClass) -> EndpointFinding {
+fn finding(class: &TaxonomyClass, taxonomy: &Taxonomy, about_certificate: bool) -> EndpointFinding {
+    let rank = taxonomy.classes().iter().position(|c| c.id == class.id);
     EndpointFinding {
         id: class.id.clone(),
         class: class.row.clone(),
-        severity: class.severity.as_str(),
+        severity: class.severity,
         fix: class.fix.clone(),
         note: class.note.clone(),
+        title: class.title.clone(),
+        why: class.why.clone(),
+        references: class.references.clone(),
+        rank: rank.unwrap_or(usize::MAX),
+        about_certificate,
     }
+}
+
+fn findings(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Vec<EndpointFinding> {
+    let found = findings_of(result, table, taxonomy);
+    found
+        .by_severity()
+        .into_iter()
+        .map(|class| {
+            let about_certificate = found.certificate.is_some_and(|c| c.id == class.id);
+            finding(class, taxonomy, about_certificate)
+        })
+        .collect()
 }
 
 fn terminator(found: &Terminator, taxonomy: &Taxonomy) -> Option<TerminatorView> {
@@ -122,10 +203,26 @@ fn terminator(found: &Terminator, taxonomy: &Taxonomy) -> Option<TerminatorView>
     })
 }
 
+fn groups(result: &ProbeResult, table: &GroupTable) -> Vec<GroupView> {
+    result
+        .groups
+        .iter()
+        .filter_map(|(name, answer)| {
+            let group = table.group(name)?;
+            Some(GroupView {
+                name: name.clone(),
+                class: group.class,
+                probed: group.probe != ProbeKind::Never,
+                answer: *answer,
+            })
+        })
+        .collect()
+}
+
 fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> EndpointView {
-    let found = findings_of(result, table, taxonomy);
     EndpointView {
         endpoint: result.target.host_port(),
+        label: result.target.host_port(),
         sni: result.target.effective_sni().map(str::to_string),
         address: result.address.map(|a| a.to_string()),
         other_addresses: result
@@ -135,18 +232,11 @@ fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Endpoi
             .collect(),
         status: result.status.as_str(),
         reason: result.reason,
-        groups: result
-            .groups
-            .iter()
-            .map(|(name, answer)| (name.clone(), answer_text(*answer)))
-            .collect(),
-        versions: result
-            .versions
-            .iter()
-            .map(|(version, answer)| (*version, acceptance_text(*answer)))
-            .collect(),
+        measured: result.status.is_measured(),
+        groups: groups(result, table),
+        versions: result.versions.clone(),
         negotiated: result.default_negotiated.clone(),
-        rsa_key_transport: acceptance_text(result.rsa_key_transport),
+        rsa_key_transport: result.rsa_key_transport,
         client_auth_requested: result.client_auth_requested,
         terminator: terminator(&result.terminator, taxonomy),
         unidentified_note: (result.status.is_measured()
@@ -154,8 +244,7 @@ fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Endpoi
             .then(|| taxonomy.unknown_terminator_note().to_string()),
         certificates: result.chain.clone(),
         validation: (result.validation.as_str(), result.validation.reason()),
-        certificate_finding: found.certificate.map(finding),
-        findings: found.key_exchange.into_iter().map(finding).collect(),
+        findings: findings(result, table, taxonomy),
         not_measured: result.not_measured.clone(),
     }
 }

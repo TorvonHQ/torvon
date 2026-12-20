@@ -5,7 +5,7 @@
 pub enum ExitStatus {
     /// The command completed and no gate tripped.
     Completed,
-    /// The command completed and the `--fail-on` gate tripped (`scan repo` only).
+    /// The command completed and the `--fail-on` gate tripped (findings, or `--strict`).
     GateTripped,
     /// The command could not complete: usage, input, output or internal failure.
     CouldNotComplete,

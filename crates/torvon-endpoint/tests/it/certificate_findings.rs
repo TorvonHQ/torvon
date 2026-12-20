@@ -20,6 +20,7 @@ fn certificate(position: usize, key: &str) -> CertificateInfo {
     CertificateInfo {
         position,
         subject: "CN=leaf.example".to_string(),
+        issuer_name: "CN".to_string(),
         issuer: "CN=issuer.example".to_string(),
         key_algorithm: key.to_string(),
         key_bits: None,

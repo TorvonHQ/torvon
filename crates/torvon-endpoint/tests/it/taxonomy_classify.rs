@@ -5,19 +5,14 @@ use crate::scripted;
 
 use scripted::{fixture, scan, Scripted};
 use torvon_endpoint::{
-    builtin_groups, builtin_taxonomy, classify, Acceptance, GroupAnswer, ProbeResult,
+    builtin_groups, builtin_taxonomy, classify, Acceptance, GroupAnswer, ProbeResult, TargetStatus,
 };
 
 fn classes_of(result: &ProbeResult) -> Vec<String> {
     let table = builtin_groups().expect("groups");
     let taxonomy = builtin_taxonomy().expect("taxonomy");
     let found = classify(result, &table, &taxonomy);
-    found
-        .row
-        .into_iter()
-        .chain(found.transport_failure)
-        .map(|class| class.id.clone())
-        .collect()
+    found.rows.iter().map(|class| class.id.clone()).collect()
 }
 
 #[test]
@@ -72,4 +67,70 @@ fn a_group_that_was_not_measured_is_never_read_as_accepted() {
         }
     }
     assert!(!classes_of(&result).contains(&"kx-hybrid-mlkem".to_string()));
+}
+
+/// A hybrid server whose ML-KEM answers were never measured.
+fn undecided_groups() -> ProbeResult {
+    let mut result = scan(&Scripted::new(fixture("hybrid")));
+    for (_, answer) in &mut result.groups {
+        *answer = GroupAnswer::NotMeasured("the connection could not be made");
+    }
+    result
+}
+
+#[test]
+fn undecided_groups_do_not_hide_the_other_findings() {
+    let mut result = undecided_groups();
+    result.rsa_key_transport = Acceptance::Accepted;
+    result.versions = vec![("TLS 1.1", Acceptance::Accepted)];
+    assert_eq!(
+        classes_of(&result),
+        ["kx-rsa-key-transport", "kx-legacy-protocol"]
+    );
+}
+
+#[test]
+fn a_check_that_was_not_measured_gives_no_finding() {
+    let mut result = undecided_groups();
+    result.rsa_key_transport = Acceptance::NotMeasured("no answer");
+    result.versions = vec![("TLS 1.0", Acceptance::NotMeasured("no answer"))];
+    assert!(classes_of(&result).is_empty());
+}
+
+#[test]
+fn a_target_that_was_not_measured_has_no_finding() {
+    let mut result = scan(&Scripted::new(fixture("rsa-key-transport")));
+    result.status = TargetStatus::Refused;
+    assert!(classes_of(&result).is_empty());
+}
+
+#[test]
+fn a_dropped_large_client_hello_keeps_the_taxonomy_order() {
+    let mut result = scan(&Scripted::new(fixture("hybrid-offer-reset")));
+    result.rsa_key_transport = Acceptance::Accepted;
+    assert_eq!(
+        classes_of(&result),
+        ["kx-rsa-key-transport", "kx-large-client-hello"]
+    );
+}
+
+#[test]
+fn the_most_severe_finding_of_each_fixture_is_unchanged() {
+    for (name, most_severe) in [
+        ("hybrid", "kx-hybrid-mlkem"),
+        ("pure-mlkem", "kx-pure-mlkem"),
+        ("classical-only", "kx-classical-only"),
+        ("tls12-only", "kx-classical-only"),
+        ("hybrid-offer-reset", "kx-large-client-hello"),
+        ("rsa-key-transport", "kx-rsa-key-transport"),
+        ("legacy-protocol", "kx-legacy-protocol"),
+        ("legacy-classical", "kx-classical-only"),
+    ] {
+        let found = classes_of(&scan(&Scripted::new(fixture(name))));
+        assert_eq!(
+            found.first().map(String::as_str),
+            Some(most_severe),
+            "{name}"
+        );
+    }
 }

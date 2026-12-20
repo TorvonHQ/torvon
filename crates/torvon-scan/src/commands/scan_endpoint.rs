@@ -5,6 +5,7 @@ use std::io;
 use std::time::Duration;
 
 use super::progress_choice::probe_sink;
+use super::scan_endpoint_render::RenderOptions;
 use super::scan_endpoint_targets::{targets_of, too_many, MAX_TARGETS};
 use super::{report_destination, scan_endpoint_render};
 use crate::args::scan_endpoint::{EndpointFormat, ScanEndpointArgs};
@@ -23,8 +24,8 @@ const MAX_CA_BYTES: usize = 4 * 1024 * 1024;
 /// The most targets probed at once, whatever `--concurrency` asks for.
 const MAX_WORKERS: usize = 256;
 
-/// Runs `scan endpoint`.
-pub fn run(args: &ScanEndpointArgs, quiet: bool) -> Result<ExitStatus, CliError> {
+/// Runs `scan endpoint`. `color` says whether standard output may carry ANSI color.
+pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStatus, CliError> {
     check_targets(args)?;
     check_formats(args)?;
     let timeout = check_limits(args)?;
@@ -47,12 +48,36 @@ pub fn run(args: &ScanEndpointArgs, quiet: bool) -> Result<ExitStatus, CliError>
         usize::try_from(args.concurrency).map_or(MAX_WORKERS, |asked| asked.min(MAX_WORKERS));
     let results = probe_all(targets, &probing, concurrency);
     drop(progress);
-    let rendered = scan_endpoint_render::render_all(&args.format, &results, &table, &taxonomy)?;
+    // Decided before rendering: the reports state it.
+    let status = exit_status(args, &results, &table, &taxonomy);
+    let options = render_options(args, &results, status, color);
+    let rendered = scan_endpoint_render::render_all(&options, &results, &table, &taxonomy)?;
     report_destination::deliver(&rendered, args.out.as_deref(), &mut io::stdout())?;
     if !quiet {
         scan_endpoint_render::summary(&results);
     }
-    Ok(exit_status(args, &results, &table, &taxonomy))
+    Ok(status)
+}
+
+fn render_options<'a>(
+    args: &'a ScanEndpointArgs,
+    results: &[ProbeResult],
+    status: ExitStatus,
+    color: bool,
+) -> RenderOptions<'a> {
+    RenderOptions {
+        formats: &args.format,
+        // A file holds no escape codes.
+        color: color && args.out.is_none(),
+        summary_only: args.summary,
+        exit_code: u8::try_from(status.code()).unwrap_or(2),
+        fail_on: args.fail_on.word(),
+        strict_failed: args.strict && any_unmeasured(results),
+    }
+}
+
+fn any_unmeasured(results: &[ProbeResult]) -> bool {
+    results.iter().any(|r| !r.status.is_measured())
 }
 
 fn catalogue_error(error: torvon_endpoint::DataError) -> CliError {
@@ -120,7 +145,7 @@ fn exit_status(
     table: &GroupTable,
     taxonomy: &torvon_endpoint::Taxonomy,
 ) -> ExitStatus {
-    let unmeasured = args.strict && results.iter().any(|r| !r.status.is_measured());
+    let unmeasured = args.strict && any_unmeasured(results);
     let found = args.fail_on.threshold().is_some_and(|threshold| {
         scan_endpoint_render::has_finding_at_least(results, table, taxonomy, threshold)
     });
@@ -157,6 +182,9 @@ fn check_formats(args: &ScanEndpointArgs) -> Result<(), CliError> {
             | EndpointFormat::Text => continue,
         };
         return Err(CliError::usage(refused.0, refused.1));
+    }
+    if args.summary && !args.format.contains(&EndpointFormat::Text) {
+        return Err(CliError::usage("--summary applies to --format text", ""));
     }
     let several = args.format.iter().any(|f| Some(f) != args.format.first());
     if several && args.out.is_none() {
@@ -196,7 +224,8 @@ mod tests {
             unreachable!("the command line above is valid");
         };
         args.targets = vec!["a.example".to_string(); MAX_TARGETS + 1];
-        let message = run(&args, true).map_or_else(|error| error.to_string(), |_| String::new());
+        let message =
+            run(&args, true, false).map_or_else(|error| error.to_string(), |_| String::new());
         assert_eq!(message, "error: too many targets: the limit is 10000");
     }
 }

@@ -1,6 +1,7 @@
 //! The JSON report of an endpoint scan: compact and one final newline.
 
 use serde_json::{json, Map, Value};
+use torvon_endpoint::{acceptance_text, answer_text};
 
 use super::certificate_json::certificates;
 use super::model::{EndpointFinding, EndpointReport, EndpointView};
@@ -19,11 +20,11 @@ impl EndpointReporter for EndpointJsonReporter {
 }
 
 fn finding(found: &EndpointFinding) -> Value {
-    json!({"ruleId": found.id, "class": found.class, "severity": found.severity,
+    json!({"ruleId": found.id, "class": found.class, "severity": found.severity.as_str(),
            "fix": found.fix, "note": found.note})
 }
 
-fn pairs<'a>(entries: impl Iterator<Item = (&'a str, &'a str)>) -> Value {
+fn pairs<'a>(entries: impl Iterator<Item = (&'a str, String)>) -> Value {
     let map: Map<String, Value> = entries
         .map(|(name, value)| (name.to_string(), Value::from(value)))
         .collect();
@@ -41,12 +42,7 @@ fn terminator(view: &EndpointView) -> Value {
 }
 
 fn target(view: &EndpointView) -> Value {
-    let findings: Vec<Value> = view
-        .findings
-        .iter()
-        .chain(&view.certificate_finding)
-        .map(finding)
-        .collect();
+    let findings: Vec<Value> = view.findings.iter().map(finding).collect();
     json!({
         "endpoint": view.endpoint,
         "sni": view.sni,
@@ -54,9 +50,9 @@ fn target(view: &EndpointView) -> Value {
         "otherAddresses": view.other_addresses,
         "status": view.status,
         "reason": view.reason,
-        "groups": pairs(view.groups.iter().map(|(n, v)| (n.as_str(), v.as_str()))),
-        "versions": pairs(view.versions.iter().copied()),
-        "rsaKeyTransport": view.rsa_key_transport,
+        "groups": pairs(view.groups.iter().map(|g| (g.name.as_str(), answer_text(g.answer)))),
+        "versions": pairs(view.versions.iter().map(|(n, v)| (*n, acceptance_text(*v).to_string()))),
+        "rsaKeyTransport": acceptance_text(view.rsa_key_transport),
         "negotiatedGroup": view.negotiated,
         "clientAuthRequested": view.client_auth_requested,
         "terminator": terminator(view),

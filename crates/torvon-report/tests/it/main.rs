@@ -2,7 +2,11 @@
 
 #![allow(clippy::expect_used)] // integration tests fail loudly
 
+mod endpoint_fixture;
 mod endpoint_golden;
+mod endpoint_html;
+mod endpoint_overview;
+mod endpoint_text;
 mod findings_json;
 mod html;
 mod libraries;

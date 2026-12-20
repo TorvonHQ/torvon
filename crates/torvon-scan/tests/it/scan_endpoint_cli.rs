@@ -25,15 +25,12 @@ fn a_hybrid_server_reads_as_hybrid_first() {
     });
     let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
     assert_eq!(code, Some(0), "{text}");
-    let first = format!(
-        "127.0.0.1:{}: Hybrid ML-KEM (informational); client negotiates X25519MLKEM768",
-        server.port
-    );
-    assert_eq!(text.lines().next(), Some(first.as_str()));
-    assert!(
-        text.contains("  terminator: The provider was not identified."),
-        "{text}"
-    );
+    let header = text.lines().next().unwrap_or_default();
+    assert!(header.ends_with("· endpoint · 1 target"), "{text}");
+    assert!(text.contains("negotiated     X25519MLKEM768"), "{text}");
+    assert!(text.contains("kx-hybrid-mlkem"), "{text}");
+    assert!(text.contains("The provider was not identified."), "{text}");
+    assert!(text.contains("exit 0 (--fail-on high)"), "{text}");
     assert!(!text.to_lowercase().contains("no cdn"), "{text}");
 }
 
@@ -42,8 +39,13 @@ fn a_classical_server_says_what_to_do_and_fails_the_gate() {
     let server = start(Options::default());
     let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
     assert_eq!(code, Some(1), "{text}");
-    assert!(text.contains(": Classical only (high); client negotiates X25519"));
-    assert!(text.contains("  fix: Enable TLS 1.3 and a hybrid ML-KEM"));
+    assert!(text.contains("  HIGH  kx-classical-only  "), "{text}");
+    assert!(text.contains("    fix: Enable TLS 1.3 and a hybrid ML-KEM"));
+    assert!(text.contains("exit 1 (--fail-on high)"), "{text}");
+    let args = ["--format", "text", "--fail-on", "high", "--summary"];
+    let (code, summary) = run(server.port, &args);
+    assert_eq!(code, Some(1), "{summary}");
+    assert!(!summary.contains("  Key exchange\n"), "{summary}");
 }
 
 #[test]
@@ -87,8 +89,11 @@ fn a_closed_port_is_not_measured_and_fails_only_with_strict() {
     drop(listener);
     let (code, text) = run(port, &["--format", "text"]);
     assert_eq!(code, Some(0), "{text}");
-    assert!(text.contains("not measured (refused)"), "{text}");
-    assert_eq!(run(port, &["--strict"]).0, Some(1));
+    assert!(text.contains("refused: "), "{text}");
+    assert!(text.contains("Nothing was measured."), "{text}");
+    let (code, text) = run(port, &["--format", "text", "--strict"]);
+    assert_eq!(code, Some(1), "{text}");
+    assert!(text.contains("failed by --strict"), "{text}");
 }
 
 #[test]
@@ -110,9 +115,9 @@ fn the_ca_file_decides_the_verdict_and_a_bad_one_is_exit_2() {
     };
     let trusted = scan(&["--ca-file", ca.to_str().expect("UTF-8 path")]);
     let text = String::from_utf8(trusted.stdout).expect("UTF-8");
-    assert!(text.contains("chain validation: valid"), "{text}");
+    assert!(text.contains("chain          valid"), "{text}");
     let system = String::from_utf8(scan(&[]).stdout).expect("UTF-8");
-    assert!(system.contains("chain validation: invalid"), "{system}");
+    assert!(system.contains("chain          invalid"), "{system}");
 
     let junk = folder.path().join("junk.pem");
     std::fs::write(&junk, "no certificate here").expect("write");
@@ -160,10 +165,10 @@ fn a_targets_file_gives_one_result_each_and_only_strict_fails_on_a_bad_line() {
     let (code, text) = run_file(&lines, &["--format", "text"]);
     assert_eq!(code, Some(0), "{text}");
     assert!(
-        text.contains("targets-file-line-4: not measured (invalid)"),
+        text.contains("── targets-file-line-4") && text.contains("  invalid: "),
         "{text}"
     );
-    assert!(text.contains(": Hybrid ML-KEM") && text.contains(": Classical only"));
+    assert!(text.contains("kx-hybrid-mlkem") && text.contains("kx-classical-only"));
     assert_eq!(run_file(&lines, &["--strict"]).0, Some(1));
     assert_eq!(run_file(&lines, &["--fail-on", "high"]).0, Some(1));
 }
@@ -207,4 +212,14 @@ fn verbose_adds_lines_on_stderr_and_changes_nothing_else() {
         "{lines}"
     );
     assert!(!String::from_utf8_lossy(&plain.stderr).contains("probe 1/"));
+}
+
+#[test]
+fn the_html_page_takes_the_run_date_from_source_date_epoch() {
+    let server = start(Options::default());
+    let lines = format!("127.0.0.1:{}\n", server.port);
+    let (code, page) = run_file(&lines, &["--format", "html", "--fail-on", "high"]);
+    assert_eq!(code, Some(1), "{page}");
+    assert!(page.contains("1970-01-01T00:00:01Z"), "{page}");
+    assert!(page.contains("Exit code 1 (--fail-on high)"), "{page}");
 }

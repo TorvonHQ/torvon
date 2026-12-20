@@ -32,7 +32,10 @@ pub fn dispatch(
         } => scan_repo::run(&args, quiet, rules),
         Command::Scan {
             source: ScanSource::Endpoint(args),
-        } => scan_endpoint::run(&args, quiet),
+        } => {
+            let color = matches!(presentation, Presentation::Table { color: true });
+            scan_endpoint::run(&args, quiet, color)
+        }
         Command::Validate(args) => validate::run(&args, quiet),
         Command::Rules {
             action: RulesAction::List(args),

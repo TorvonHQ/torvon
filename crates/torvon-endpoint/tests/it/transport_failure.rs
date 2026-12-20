@@ -26,7 +26,9 @@ fn failure(hybrid: &str, x25519: &str) -> Option<Severity> {
     let table = builtin_groups().expect("groups");
     let taxonomy = builtin_taxonomy().expect("taxonomy");
     classify(&result, &table, &taxonomy)
-        .transport_failure
+        .rows
+        .into_iter()
+        .find(|class| class.id == "kx-large-client-hello")
         .map(|class| class.severity)
 }
 
@@ -58,6 +60,5 @@ fn a_drop_beside_an_alerted_large_offer_is_not_blamed_on_the_size() {
     let table = builtin_groups().expect("groups");
     let taxonomy = builtin_taxonomy().expect("taxonomy");
     let found = classify(&result, &table, &taxonomy);
-    assert!(found.transport_failure.is_none());
-    assert!(found.row.is_none(), "a dropped offer is not a refusal");
+    assert!(found.rows.is_empty(), "a dropped offer is not a refusal");
 }

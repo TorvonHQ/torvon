@@ -21,7 +21,7 @@ The test or fixture that states the behavior comes first. A change is done when 
 No regulatory requirement, deadline, fine or quantum timeline is stated in code, rules, reports or documents. A statement about what the tool does is true of the tool as released.
 
 ### VII. Stable contract
-The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, command names and flags are the public contract. A change to any of them is marked as breaking.
+The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, command names and flags are the public contract. A change that breaks an existing use of them is marked as breaking; an addition, such as a new flag or property, is not.
 
 ## Constraints
 
@@ -40,4 +40,4 @@ The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, comman
 
 This constitution and `CLAUDE.md` must agree. A change to a principle is made in a pull request that says why, and updates both files.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-17
+**Version**: 1.2.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-20

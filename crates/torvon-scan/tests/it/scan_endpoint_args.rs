@@ -49,6 +49,13 @@ fn sarif_is_refused_by_name() {
 }
 
 #[test]
+fn summary_is_only_for_the_text_report() {
+    let expected = "--summary applies to --format text";
+    assert_refused(&["a.example", "--summary"], expected);
+    assert_refused(&["a.example", "--format", "json", "--summary"], expected);
+}
+
+#[test]
 fn concurrency_starts_at_one() {
     assert_refused(&["a.example", "--concurrency", "0"], "--concurrency");
 }

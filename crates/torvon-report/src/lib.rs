@@ -13,9 +13,10 @@ mod reporter;
 mod sarif;
 
 pub use display_text::visible;
+pub use endpoint::overview as endpoint_overview;
 pub use endpoint::{
     EndpointFinding, EndpointHtmlReporter, EndpointJsonReporter, EndpointReport, EndpointReporter,
-    EndpointTextReporter, EndpointView, TerminatorView,
+    EndpointTextReporter, EndpointView, GroupView, RunFacts, TerminatorView,
 };
 pub use error::ReportError;
 pub use findings_json::FindingsJsonReporter;

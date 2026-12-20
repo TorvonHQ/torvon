@@ -43,6 +43,7 @@ After the browser offer, one `HEAD /` is sent to read the response headers, unle
 | `--concurrency <N>` | `4` | Targets probed at the same time, at most 256 |
 | `--ca-file <FILE>` | system store | PEM trust anchors that replace the system store |
 | `--no-http-probe` | off | Do not send the `HEAD /` request |
+| `--summary` | off | Leave the block of each target out of the `text` report. Without `text` in `--format` it is a usage error |
 | `-v`, `--verbose` | off | Print the stages of the scan on stderr |
 
 ## Findings
@@ -58,9 +59,46 @@ After the browser offer, one `HEAD /` is sent to read the response headers, unle
 | `kx-pure-mlkem` | informational | A pure ML-KEM group was accepted and no hybrid group was |
 | `cert-post-quantum-key` | informational | The leaf certificate has an ML-DSA or SLH-DSA key |
 
-A target gets one `kx-` finding for its key exchange, the most severe that applies; `kx-large-client-hello` may be reported beside it. The accepted versions are listed either way.
+A target gets a `kx-` finding for every condition above that holds, so one problem does not hide another: a server that accepts RSA key transport and TLS 1.0 gets both. At most one of `kx-classical-only`, `kx-hybrid-mlkem` and `kx-pure-mlkem` applies. A condition that was not measured gives no finding. The `json`, `text` and `html` reports list the findings of a target from the most severe to the least, certificate findings included. The accepted versions are listed either way.
 
 Each finding carries one sentence on what to do. Only the leaf key gets a certificate finding; another key algorithm, such as DSA, gets none, and the rest of the chain is listed, not judged.
+
+## Text report
+
+```sh
+torvon scan endpoint example.com --format text
+```
+
+The report has, in order: a header with the tool version and the number of targets; a summary with one line per target, the worst first and failed targets last; one block per target; each rule that applies, once, with the targets, why it matters and its fix; what was not measured; and a result line with the reached and failed targets, the findings by severity, the exit code and `--fail-on`. It carries no date, so two runs against servers in the same state give the same text.
+
+A block has the same groups for every measured target:
+
+```text
+── example.com:443 ── HIGH
+  Key exchange
+    negotiated     X25519
+    accepted       X25519, secp256r1                                           HIGH
+    RSA transport  not accepted                                                OK
+    versions       TLS 1.0 not accepted, TLS 1.1 not accepted,                 OK
+                   TLS 1.2 accepted, TLS 1.3 accepted
+  Certificate
+    key            ecdsa P-256                                                 MEDIUM
+    ...
+  Terminator
+    provider       not identified
+    note           The provider was not identified. ...
+  findings         kx-classical-only, cert-classical-key
+```
+
+A severity at the right of a line marks a fact that supports a finding. `OK` appears only on the accepted groups, RSA transport, versions and key lines, and only when everything on the line was measured. A target is marked `partial` when a check did not finish; the check reads `no answer` or `not measured`.
+
+Only the leaf certificate is listed; `json`, `cbom` and `html` list the whole chain. With `--summary` the target blocks are left out. Color is used only when standard output and standard error are terminals, without `--out`, and neither `--no-color` nor `NO_COLOR` is set.
+
+## HTML report
+
+`--format html` writes one self-contained page with no script that loads nothing. It has the run facts (date, version, targets, exit code, `--fail-on`), a summary table that links to each target, the findings by rule with links to the public documents behind them, one section per target with the connection, the groups, the versions, the certificate chain and the provider, and what was not measured. It follows the light or dark setting of the reader and can be printed. `SOURCE_DATE_EPOCH` sets the date.
+
+The page names your hosts, addresses and certificates. Decide who may read it before you share it.
 
 ## Certificates
 
@@ -97,7 +135,7 @@ Every output lists, for each target, the version and RSA key transport checks th
 - STARTTLS and protocols other than TLS;
 - certificate revocation.
 
-The version checks offer common ECDHE, DHE and RSA cipher suites. A server that accepts a version only with other suites reads as not accepting it.
+The version checks offer common ECDHE, DHE and RSA cipher suites. A server that accepts a version only with other suites reads as not accepting it. The same holds for RSA key transport, which is offered with AES and 3DES suites only.
 
 A target with no findings, or one that was not measured, is not shown to be safe.
 

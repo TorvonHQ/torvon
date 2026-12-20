@@ -1,6 +1,7 @@
-# RSA key transport beside a hybrid group: the most severe row wins.
+# RSA key transport and TLS 1.0 beside a hybrid group: each condition gets its finding.
 expect_class = "kx-rsa-key-transport"
-absent_classes = ["kx-hybrid-mlkem", "kx-legacy-protocol"]
+expect_also = ["kx-legacy-protocol", "kx-hybrid-mlkem"]
+absent_classes = ["kx-classical-only", "kx-pure-mlkem"]
 
 [answers]
 X25519MLKEM768 = "accepted"

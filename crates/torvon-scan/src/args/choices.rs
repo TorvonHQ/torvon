@@ -26,6 +26,18 @@ pub enum FailOn {
 }
 
 impl FailOn {
+    /// The option value that selects this level.
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Critical => "critical",
+            Self::High => "high",
+            Self::Medium => "medium",
+            Self::Low => "low",
+            Self::Info => "info",
+            Self::None => "none",
+        }
+    }
+
     /// The least severe finding that fails the run, or `None` when findings never do.
     pub const fn threshold(self) -> Option<torvon_rules::Severity> {
         match self {

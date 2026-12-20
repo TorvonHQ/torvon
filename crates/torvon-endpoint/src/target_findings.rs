@@ -23,11 +23,23 @@ pub fn findings_of<'a>(
 ) -> TargetFindings<'a> {
     let found = classify(result, table, taxonomy);
     TargetFindings {
-        key_exchange: found
-            .row
-            .into_iter()
-            .chain(found.transport_failure)
-            .collect(),
+        key_exchange: found.rows,
         certificate: certificate_class(result, taxonomy),
+    }
+}
+
+impl<'a> TargetFindings<'a> {
+    /// Key exchange and certificate findings as one list, the most severe first and in the
+    /// order of the taxonomy between equal severities.
+    pub fn by_severity(&self) -> Vec<&'a TaxonomyClass> {
+        let mut all: Vec<&TaxonomyClass> = self
+            .key_exchange
+            .iter()
+            .copied()
+            .chain(self.certificate)
+            .collect();
+        // Stable, and the taxonomy lists `kx-` before `cert-` within a severity.
+        all.sort_by_key(|class| class.severity);
+        all
     }
 }

@@ -54,7 +54,7 @@ pub use target_findings::{findings_of, TargetFindings};
 pub use target_run::TargetRunner;
 pub use target_sort::sort_targets;
 pub use taxonomy::{classify, Classification};
-pub use taxonomy_load::{builtin_taxonomy, parse_taxonomy, Taxonomy, TaxonomyClass};
+pub use taxonomy_load::{builtin_taxonomy, parse_taxonomy, Reference, Taxonomy, TaxonomyClass};
 pub use terminator::{identify_terminator, Terminator};
 pub use terminator_rules::{builtin_providers, parse_providers, Providers, TerminatorKind};
 pub use to_cbom::{acceptance_text, answer_text, to_cbom};

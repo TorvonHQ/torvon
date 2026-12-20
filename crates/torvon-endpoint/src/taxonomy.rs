@@ -1,4 +1,4 @@
-//! Which class of the taxonomy a measured target takes (FR-010).
+//! Which classes of the taxonomy a measured target takes.
 
 use crate::groups_load::{GroupClass, GroupTable, ProbeKind};
 use crate::probe_result::{Acceptance, Behaviour, GroupAnswer, ProbeResult};
@@ -11,12 +11,10 @@ pub(crate) const CLASSICAL_ONLY: &str = "kx-classical-only";
 pub(crate) const RSA_KEY_TRANSPORT: &str = "kx-rsa-key-transport";
 
 /// The findings of one target's key exchange.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct Classification<'a> {
-    /// The most severe row that applies; `None` when the answers cannot decide one.
-    pub row: Option<&'a TaxonomyClass>,
-    /// The large `ClientHello` failure, reported beside the row.
-    pub transport_failure: Option<&'a TaxonomyClass>,
+    /// Every row that applies, in the order of the taxonomy.
+    pub rows: Vec<&'a TaxonomyClass>,
 }
 
 /// What the answers say about one class of groups.
@@ -58,20 +56,25 @@ fn support(result: &ProbeResult, table: &GroupTable, class: GroupClass) -> Suppo
     }
 }
 
-/// The most severe row that applies, in the order of the taxonomy: RSA key transport, classical
-/// only, legacy protocol, then what the ML-KEM groups say.
-fn row_id(result: &ProbeResult, table: &GroupTable) -> Option<&'static str> {
-    if result.rsa_key_transport == Acceptance::Accepted {
-        return Some(RSA_KEY_TRANSPORT);
-    }
-    let legacy = result.versions.iter().any(|(version, answer)| {
+/// Whether TLS 1.0 or 1.1 was accepted.
+fn accepts_legacy_version(result: &ProbeResult) -> bool {
+    result.versions.iter().any(|(version, answer)| {
         matches!(*version, "TLS 1.0" | "TLS 1.1") && *answer == Acceptance::Accepted
-    });
-    match group_row(result, table) {
-        Some(CLASSICAL_ONLY) => Some(CLASSICAL_ONLY),
-        _ if legacy => Some("kx-legacy-protocol"),
-        row => row,
-    }
+    })
+}
+
+/// The id of each condition that holds. One condition never hides another.
+fn row_ids(result: &ProbeResult, table: &GroupTable) -> Vec<&'static str> {
+    let rsa = result.rsa_key_transport == Acceptance::Accepted;
+    [
+        rsa.then_some(RSA_KEY_TRANSPORT),
+        group_row(result, table),
+        accepts_legacy_version(result).then_some("kx-legacy-protocol"),
+        large_client_hello_failed(result, table).then_some("kx-large-client-hello"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// The row the group answers support. A group that was not measured supports nothing.
@@ -92,15 +95,15 @@ pub fn classify<'a>(
     table: &GroupTable,
     taxonomy: &'a Taxonomy,
 ) -> Classification<'a> {
-    let measured = result.status.is_measured();
-    let row = row_id(result, table)
-        .filter(|_| measured)
-        .and_then(|id| taxonomy.class(id));
-    let transport_failure = taxonomy
-        .class("kx-large-client-hello")
-        .filter(|_| measured && large_client_hello_failed(result, table));
+    if !result.status.is_measured() {
+        return Classification { rows: Vec::new() };
+    }
+    let ids = row_ids(result, table);
     Classification {
-        row,
-        transport_failure,
+        rows: taxonomy
+            .classes()
+            .iter()
+            .filter(|class| ids.contains(&class.id.as_str()))
+            .collect(),
     }
 }

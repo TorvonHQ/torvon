@@ -1,6 +1,7 @@
 # TLS 1.0 and 1.1 are still accepted beside a hybrid group.
 expect_class = "kx-legacy-protocol"
-absent_classes = ["kx-hybrid-mlkem", "kx-rsa-key-transport"]
+expect_also = ["kx-hybrid-mlkem"]
+absent_classes = ["kx-rsa-key-transport", "kx-classical-only"]
 
 [answers]
 X25519MLKEM768 = "accepted"

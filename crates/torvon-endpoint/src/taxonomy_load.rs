@@ -10,6 +10,16 @@ use crate::data_error::DataError;
 const FILE: &str = "taxonomy.toml";
 const BUILTIN: &str = include_str!("../data/taxonomy.toml");
 
+/// A public document that supports the explanation of a class.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Reference {
+    /// The name of the document.
+    pub label: String,
+    /// Where it is published.
+    pub url: String,
+}
+
 /// One class of a key exchange finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaxonomyClass {
@@ -23,6 +33,12 @@ pub struct TaxonomyClass {
     pub fix: String,
     /// An extra sentence; may be empty.
     pub note: String,
+    /// What the finding is, in a few words.
+    pub title: String,
+    /// One sentence on why it matters.
+    pub why: String,
+    /// The documents behind `why`; may be empty.
+    pub references: Vec<Reference>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +49,10 @@ struct ClassEntry {
     severity: String,
     fix: String,
     note: String,
+    title: String,
+    why: String,
+    #[serde(default)]
+    references: Vec<Reference>,
 }
 
 #[derive(Deserialize)]
@@ -115,5 +135,8 @@ fn class_of(entry: ClassEntry) -> Option<TaxonomyClass> {
         row: entry.row,
         fix: entry.fix,
         note: entry.note,
+        title: entry.title,
+        why: entry.why,
+        references: entry.references,
     })
 }

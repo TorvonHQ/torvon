@@ -23,6 +23,7 @@ Options:
       --concurrency <N>     Targets probed at the same time [default: 4]
       --ca-file <FILE>      PEM trust anchors that replace the system store
       --no-http-probe       Do not send the one HEAD request used to recognize the provider
+      --summary             Leave the block of each target out of the text report
   -v, --verbose             Print the stages of the scan on stderr
   -h, --help                Print help
 

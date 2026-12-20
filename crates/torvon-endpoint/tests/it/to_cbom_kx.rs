@@ -6,7 +6,7 @@ use crate::scripted;
 use scripted::{fixture, scan, Scripted};
 use serde_json::Value;
 use torvon_cbom::{from_cbom_json, to_cbom_json, validate_cbom, BuildStamp, Verdict};
-use torvon_endpoint::{builtin_groups, builtin_taxonomy, to_cbom, ProbeResult};
+use torvon_endpoint::{builtin_groups, builtin_taxonomy, to_cbom, Acceptance, ProbeResult};
 
 fn text_of(result: ProbeResult) -> String {
     let table = builtin_groups().expect("groups");
@@ -62,4 +62,27 @@ fn the_document_reads_back_and_writes_the_same_bytes() {
     let content = from_cbom_json(&text).expect("read back");
     let stamp = BuildStamp::fixed(1, "0.0.0").expect("a stamp");
     assert_eq!(to_cbom_json(&content, &stamp).expect("serialize"), text);
+}
+
+#[test]
+fn every_condition_of_a_target_is_a_finding_on_its_component() {
+    let mut result = scan(&Scripted::new(fixture("classical-only")));
+    result.rsa_key_transport = Acceptance::Accepted;
+    result.versions.push(("TLS 1.0", Acceptance::Accepted));
+    let text = text_of(result);
+    assert_eq!(validate_cbom(text.as_bytes()), Verdict::Valid, "{text}");
+    let document: Value = serde_json::from_str(&text).expect("JSON");
+    let component = &document["components"][0];
+    let mut ids: Vec<&str> = (0..3)
+        .filter_map(|n| property(component, &format!("torvon:finding:{n}:rule-id")))
+        .collect();
+    ids.sort_unstable();
+    assert_eq!(
+        ids,
+        [
+            "kx-classical-only",
+            "kx-legacy-protocol",
+            "kx-rsa-key-transport"
+        ]
+    );
 }

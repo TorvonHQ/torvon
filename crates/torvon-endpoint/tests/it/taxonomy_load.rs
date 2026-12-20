@@ -91,7 +91,8 @@ fn every_first_release_row_has_a_positive_and_a_negative_fixture() {
 fn a_malformed_taxonomy_is_refused() {
     let row = |id: &str, severity: &str| {
         format!(
-            "[[class]]\nid = \"{id}\"\nrow = \"r\"\nseverity = \"{severity}\"\nfix = \"f.\"\nnote = \"\"\n"
+            "[[class]]\nid = \"{id}\"\nrow = \"r\"\nseverity = \"{severity}\"\nfix = \"f.\"\nnote = \"\"\n\
+             title = \"t\"\nwhy = \"w.\"\n"
         )
     };
     assert!(parse_taxonomy(&row("a", "high")).is_ok());
@@ -108,4 +109,17 @@ fn a_malformed_taxonomy_is_refused() {
         row("b", "high")
     ))
     .is_err());
+}
+
+#[test]
+fn every_class_says_why_it_matters_and_links_over_https() {
+    for class in classes() {
+        assert!(!class.title.is_empty(), "{}", class.id);
+        assert!(class.why.ends_with('.'), "{}", class.id);
+        assert!(!class.references.is_empty(), "{}", class.id);
+        for reference in &class.references {
+            assert!(!reference.label.is_empty(), "{}", class.id);
+            assert!(reference.url.starts_with("https://"), "{}", class.id);
+        }
+    }
 }

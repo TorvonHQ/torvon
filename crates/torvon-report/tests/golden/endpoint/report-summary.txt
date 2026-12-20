@@ -1,0 +1,46 @@
+Torvon Scan 0.0.0 · endpoint · 5 targets
+
+── Summary ──
+  HOST                                                                       KEY EXCHANGE        CERTIFICATE  WORST
+  b.example:443                                                              classical + RSA kt  rsa 2048     CRITICAL
+  c.example:443                                                              classical           none         HIGH · partial
+  a-very-long-host-name-used-to-check-wrapping.service.internal.example:443  hybrid              none         INFORMATIONAL
+  a.example:443                                                              hybrid              none         INFORMATIONAL
+  d.example:443                                                              -                   -            FAILED
+
+── Findings ──
+  CRITICAL  kx-rsa-key-transport  RSA key transport accepted
+    hosts: b.example:443
+    why: A connection that uses such a suite gets no forward secrecy and no post-quantum protection.
+    fix: Disable the cipher suites that use RSA key transport and enable TLS 1.3 with a hybrid ML-KEM key exchange group such as X25519MLKEM768 in the TLS terminator configuration.
+  HIGH  kx-classical-only  No probed ML-KEM group accepted
+    hosts: b.example:443, c.example:443
+    why: Recorded traffic is exposed to harvest-now-decrypt-later.
+    fix: Enable TLS 1.3 and a hybrid ML-KEM key exchange group such as X25519MLKEM768 in the TLS terminator configuration.
+  MEDIUM  kx-legacy-protocol  TLS 1.0 or 1.1 accepted
+    hosts: b.example:443
+    why: Old protocol versions stay available to any client that asks for them.
+    fix: Disable TLS 1.0 and TLS 1.1 in the TLS terminator configuration.
+  MEDIUM  cert-classical-key  Classical certificate key
+    hosts: b.example:443
+    why: In a handshake with ephemeral key exchange, the key only authenticates the server.
+    fix: Plan to replace the certificate with one that has a post-quantum signature key once the clients and the issuer of this endpoint support it.
+  INFORMATIONAL  kx-hybrid-mlkem  Hybrid ML-KEM accepted
+    hosts: a-very-long-host-name-used-to-check-wrapping.service.internal.example:443,
+           a.example:443
+    why: The key exchange of a connection that uses it is protected against harvest-now-decrypt-later.
+    fix: Keep a hybrid ML-KEM key exchange group enabled in the TLS terminator configuration.
+
+── Not measured ──
+  - X25519Kyber768Draft00
+  - The origin server behind a CDN or proxy that ends the TLS connection.
+  - Addresses of a name other than the one probed.
+  - Key exchange groups outside the probed set, such as MLKEM512, secp521r1 and x448.
+  - Cipher suites, session resumption and client certificate authentication paths.
+  - STARTTLS and protocols other than TLS.
+  - Certificate revocation.
+  - Certificates other than the leaf, and leaf keys such as DSA, get no finding.
+  - secp384r1: no answer (reset) (c.example:443)
+
+── Result ──
+  4 reached · 1 failed · 1 critical, 2 high, 2 medium, 2 informational   exit 1 (--fail-on high)

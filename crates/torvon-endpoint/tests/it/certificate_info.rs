@@ -56,3 +56,20 @@ fn bytes_that_are_not_a_certificate_are_still_listed() {
     assert_eq!(info.key_algorithm, "unreadable");
     assert_eq!(info.sha256.len(), 64);
 }
+
+#[test]
+fn the_issuer_name_is_the_organization_and_common_name() {
+    let key = rcgen::KeyPair::generate().expect("a key");
+    let mut params = rcgen::CertificateParams::new(Vec::<String>::new()).expect("params");
+    let mut name = rcgen::DistinguishedName::new();
+    name.push(rcgen::DnType::OrganizationName, "Example Trust, Inc.");
+    name.push(rcgen::DnType::CommonName, "Example\u{1b}CA");
+    params.distinguished_name = name;
+    let certificate = params.self_signed(&key).expect("signed");
+    let info = certificate_info(0, certificate.der());
+    assert_eq!(info.issuer_name, "Example Trust, Inc. Example?CA");
+
+    let der = named(&rcgen::PKCS_ECDSA_P256_SHA256, "only.example");
+    assert_eq!(certificate_info(0, &der).issuer_name, "only.example");
+    assert_eq!(certificate_info(0, b"junk").issuer_name, "unreadable");
+}

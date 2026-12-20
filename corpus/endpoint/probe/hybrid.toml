@@ -1,6 +1,6 @@
 # A hybrid group is accepted beside a classical one.
 expect_class = "kx-hybrid-mlkem"
-absent_classes = ["kx-classical-only", "kx-pure-mlkem", "kx-large-client-hello"]
+absent_classes = ["kx-classical-only", "kx-pure-mlkem", "kx-large-client-hello", "kx-legacy-protocol"]
 
 [answers]
 X25519MLKEM768 = "accepted"

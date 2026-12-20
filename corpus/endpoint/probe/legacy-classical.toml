@@ -1,6 +1,7 @@
-# Classical only is more severe than the old version.
+# No ML-KEM group and an old version: both are reported.
 expect_class = "kx-classical-only"
-absent_classes = ["kx-legacy-protocol"]
+expect_also = ["kx-legacy-protocol"]
+absent_classes = ["kx-hybrid-mlkem", "kx-pure-mlkem"]
 
 [answers]
 X25519MLKEM768 = "alert"
