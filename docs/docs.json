@@ -82,5 +82,8 @@
     "socials": {
       "github": "https://github.com/TorvonHQ/torvon"
     }
+  },
+  "seo": {
+    "indexing": "navigable"
   }
 }
