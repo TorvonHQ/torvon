@@ -84,6 +84,11 @@
     }
   },
   "seo": {
-    "indexing": "navigable"
+    "indexing": "navigable",
+    "organization": {
+      "id": "https://torvon.io",
+      "name": "Torvon",
+      "url": "https://torvon.io"
+    }
   }
 }
