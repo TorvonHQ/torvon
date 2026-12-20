@@ -1,5 +1,9 @@
 # Torvon/Scan
 
+[![Release](https://img.shields.io/github/v/release/TorvonHQ/torvon)](https://github.com/TorvonHQ/torvon/releases/latest)
+[![CI](https://github.com/TorvonHQ/torvon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TorvonHQ/torvon/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/TorvonHQ/torvon)](LICENSE)
+
 ![Torvon/Scan scanning a repository from the command line](docs/images/torvon-scan-demo.gif)
 
 Find cryptography use that built-in rules recognize in your code, and see which of it is marked as breakable by a quantum computer.
