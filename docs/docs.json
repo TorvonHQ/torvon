@@ -96,5 +96,8 @@
   },
   "appearance": {
     "default": "light"
+  },
+  "icons": {
+    "library": "lucide"
   }
 }
