@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "jsrsasign": "^1.0.0",
+    "jsrsasign": "^11.1.5",
     "express": "^4.19.0"
   }
 }

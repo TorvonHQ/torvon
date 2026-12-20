@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "elliptic": "^1.0.0",
+    "elliptic": "^6.6.1",
     "express": "^4.19.0"
   }
 }

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "fast-jwt": "^1.0.0",
+    "fast-jwt": "^6.3.8",
     "express": "^4.19.0"
   }
 }

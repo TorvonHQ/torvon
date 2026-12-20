@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "node-jose": "^1.0.0",
+    "node-jose": "^2.2.0",
     "express": "^4.19.0"
   }
 }

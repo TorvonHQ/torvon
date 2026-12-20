@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "openpgp": "^1.0.0",
+    "openpgp": "^6.3.3",
     "express": "^4.19.0"
   }
 }
