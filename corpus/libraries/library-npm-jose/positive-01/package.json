@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "jose": "^1.0.0",
-    "jose-browser-runtime": "^1.0.0",
-    "jose-node-cjs-runtime": "^1.0.0",
-    "jose-node-esm-runtime": "^1.0.0",
+    "jose": "^6.3.1",
+    "jose-browser-runtime": "^5.10.0",
+    "jose-node-cjs-runtime": "^5.10.0",
+    "jose-node-esm-runtime": "^5.10.0",
     "express": "^4.19.0"
   }
 }

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "jsonwebtoken": "^1.0.0",
+    "jsonwebtoken": "^9.0.3",
     "express": "^4.19.0"
   }
 }
