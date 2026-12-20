@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "sequoia",
   "colors": {
     "primary": "#2465E6",
     "light": "#8FB2FF",
@@ -75,5 +75,10 @@
   },
   "appearance": {
     "default": "light"
+  },
+  "description": "Torvon/Scan documentation: install the open-source cryptography scanner, find quantum-vulnerable RSA/ECDSA, and generate a CycloneDX CBOM for post-quantum migration.",
+  "version": 2,
+  "icons": {
+    "library": "fontawesome"
   }
 }
