@@ -64,6 +64,16 @@ In an empty folder, check the archive against `SHA256SUMS` from the same release
   </Tab>
 </Tabs>
 
+## Check the build provenance
+
+The archives of releases after v0.1.2 carry a build provenance attestation. With the [GitHub CLI](https://cli.github.com/), check that a downloaded archive was built by a workflow of this repository:
+
+```sh
+gh attestation verify torvon-x86_64-unknown-linux-musl.tar.gz --repo TorvonHQ/torvon
+```
+
+On Windows, give the `.zip` file instead. The attestation says where a file was built, not that its code is free of flaws. The install scripts do not check it.
+
 ## Confirm the install
 
 ```sh

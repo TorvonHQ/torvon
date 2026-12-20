@@ -24,6 +24,12 @@ sha256sum -c SHA256SUMS --ignore-missing
 
 On Windows, compare `(Get-FileHash <file>).Hash` with the line for the file. This detects a damaged or mismatched download; it does not prove who published the release.
 
+The archives of releases after v0.1.2 also carry a build provenance attestation. To check that an archive was built by a workflow of this repository, use the GitHub CLI:
+
+```sh
+gh attestation verify <file> --repo TorvonHQ/torvon
+```
+
 ## Dependency alerts in `corpus/`
 
 The `corpus/` folder holds example projects (`pom.xml`, `*.csproj`, `packages.config`, `package.json`) that the tests scan. They list libraries and versions on purpose, to check what the scanner reads. They are never built, installed or shipped, so a dependency alert on a path under `corpus/` is not a vulnerability in Torvon Scan. Alerts on the root `Cargo.toml` and `Cargo.lock` are real and are handled.
