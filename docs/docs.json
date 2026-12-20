@@ -79,6 +79,6 @@
   "description": "Torvon/Scan documentation: install the open-source cryptography scanner, find quantum-vulnerable RSA/ECDSA, and generate a CycloneDX CBOM for post-quantum migration.",
   "version": 2,
   "icons": {
-    "library": "fontawesome"
+    "library": "lucide"
   }
 }
