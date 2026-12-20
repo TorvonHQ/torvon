@@ -13,9 +13,6 @@
       "dark": "#0A0E14"
     }
   },
-  "fonts": {
-    "family": "Geist"
-  },
   "name": "torvon/scan",
   "logo": {
     "light": "/logo/light.svg",
@@ -80,5 +77,10 @@
   "version": 2,
   "icons": {
     "library": "lucide"
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/TorvonHQ/torvon"
+    }
   }
 }
