@@ -80,5 +80,12 @@ else
   bad "$install is missing"
 fi
 
+# The changelog page follows CHANGELOG.md. The release pull request is exempt: release-plz writes
+# CHANGELOG.md there and does not run the script.
+case ${GITHUB_HEAD_REF:-} in
+  release-plz-*) ;;
+  *) bash scripts/changelog-page.sh --check || fail=1 ;;
+esac
+
 if [ "$fail" -eq 0 ]; then echo "docs checks passed"; fi
 exit "$fail"

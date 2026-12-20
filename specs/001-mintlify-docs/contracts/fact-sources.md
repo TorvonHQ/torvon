@@ -21,5 +21,7 @@
 | `scan endpoint` options, defaults and exit codes | `crates/torvon-scan/tests/snapshots/help__scan_endpoint.snap` | `reference/scan-endpoint`, `cli/commands`, `guides/endpoints-in-ci` |
 | Endpoint findings, recognized providers and what is not measured | `crates/torvon-endpoint/data/`, `corpus/endpoint/README.md` | `reference/scan-endpoint` |
 | Endpoint CBOM properties | `specs/005-scan-endpoint/contracts/cbom-properties.md`, `crates/torvon-cbom/src/property_names.rs` | `reference/cbom-format` |
+| Release notes | `CHANGELOG.md`, through `scripts/changelog-page.sh` | `changelog` |
+| Network, data handling, release checks, vulnerability reports | `SECURITY.md`, `CLAUDE.md` Fixed decisions | `security` |
 
 Where sources disagree, the built tool wins and the disagreement is reported to the maintainer.

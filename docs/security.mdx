@@ -1,0 +1,44 @@
+---
+title: "Security and data handling"
+sidebarTitle: "Security"
+description: "What Torvon Scan reads, what leaves your machine, what its reports hold, how to check a release and how to report a vulnerability."
+---
+
+## Network and telemetry
+
+| Command | Network |
+|---|---|
+| `scan repo`, `validate`, `rules`, `langs` | No network call |
+| `scan endpoint` | Name lookups and connections to the targets you give, and no other host |
+
+No command sends telemetry. Point `scan endpoint` only at hosts you are allowed to connect to. What it sends to a target is described in [Connections](/reference/scan-endpoint#connections).
+
+The install scripts and the GitHub Action download releases from GitHub; see [Installation](/installation) and [GitHub Action](/guides/github-action).
+
+## What is read and written
+
+`scan repo` is read-only on the repository it scans. It writes only the reports you ask for.
+
+## What reports hold
+
+Torvon Scan is designed never to write key, certificate or secret material to its findings, reports or errors.
+
+Reports still name your files and lines, and endpoint reports name your hosts. Decide who may read them before you store or share them.
+
+## Check a release
+
+Each release has a `SHA256SUMS` file. Comparing a download with it detects a damaged or mismatched file; it does not prove who published the release.
+
+The archives of releases after v0.1.2 also carry a build provenance attestation. With the [GitHub CLI](https://cli.github.com/):
+
+```sh
+gh attestation verify <file> --repo TorvonHQ/torvon
+```
+
+The attestation says where a file was built, not that its code is free of flaws.
+
+## Report a vulnerability
+
+Do not open a public issue. [Report it privately on GitHub](https://github.com/TorvonHQ/torvon/security/advisories/new), or, if you cannot use GitHub, write to security@torvon.io. Email is not encrypted, so send only what is needed to understand the problem.
+
+Include the version (`torvon --version`), the platform, the steps to reproduce and the impact. Do not include real keys, certificates or private code. The full policy, with the supported versions, is in [SECURITY.md](https://github.com/TorvonHQ/torvon/blob/main/SECURITY.md).

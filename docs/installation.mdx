@@ -1,6 +1,7 @@
 ---
-title: "Installation"
-description: "Install Torvon Scan on Linux or Windows, check the download and confirm the version."
+title: "Install on Linux and Windows"
+sidebarTitle: "Installation"
+description: "Install, update or uninstall Torvon Scan on Linux or Windows with the install script or a manual download, and check the release before you run it."
 ---
 
 ## Install script
@@ -82,6 +83,10 @@ torvon --version
 
 The output names the version, the CycloneDX version and the number of built-in rules.
 
+## Update
+
+Run the install script again. It replaces the installed binary with the latest release. If you set `TORVON_INSTALL_DIR` to install, set it again.
+
 ## Build from source
 
 You need the Rust toolchain pinned in `rust-toolchain.toml` and a C compiler.
@@ -91,3 +96,34 @@ cargo build --release -p torvon-scan
 ```
 
 The binary is `target/release/torvon`.
+
+## Uninstall
+
+<Accordion title="Remove Torvon Scan">
+  These steps undo what the install script did. Reports that you saved stay where they are.
+
+  <Tabs>
+    <Tab title="Linux">
+      ```sh
+      rm ~/.local/bin/torvon
+      ```
+
+      If you set `TORVON_INSTALL_DIR`, remove `torvon` from that folder. The script does not change your PATH on Linux.
+    </Tab>
+    <Tab title="Windows">
+      In PowerShell, remove the binary and take its folder out of your user PATH. If you set `TORVON_INSTALL_DIR`, put that folder in `$dir`.
+
+      ```powershell
+      $dir = "$env:LOCALAPPDATA\Programs\torvon"
+      Remove-Item "$dir\torvon.exe"
+      if (-not (Get-ChildItem $dir -Force)) { Remove-Item $dir }
+
+      $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+      $path = $key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+      $kept = $path -split ';' | Where-Object { $_ -and $_ -ne $dir }
+      $key.SetValue('Path', ($kept -join ';'), 'ExpandString')
+      $key.Close()
+      ```
+    </Tab>
+  </Tabs>
+</Accordion>

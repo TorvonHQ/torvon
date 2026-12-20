@@ -1,0 +1,46 @@
+---
+title: "Changelog"
+sidebarTitle: "Changelog"
+description: "Torvon Scan release notes: new detection rules, TLS endpoint checks, report formats and fixes in each version, with links to the binaries."
+---
+
+{/* Generated from CHANGELOG.md by scripts/changelog-page.sh. Do not edit. */}
+
+The binaries of each release are on [GitHub Releases](https://github.com/TorvonHQ/torvon/releases).
+
+<Update label="0.1.3" description="December 20, 2026">
+  ### Features
+
+  - report every endpoint finding and restructure its reports ([#36](https://github.com/TorvonHQ/torvon/pull/36))
+  - check old tls versions, rsa key transport and http headers ([#32](https://github.com/TorvonHQ/torvon/pull/32))
+  - add scan endpoint for tls key exchange and certificates ([#31](https://github.com/TorvonHQ/torvon/pull/31))
+</Update>
+
+<Update label="0.1.2" description="December 14, 2026">
+  ### Features
+
+  - close javascript and typescript detection gaps ([#25](https://github.com/TorvonHQ/torvon/pull/25))
+
+  ### Added
+
+  - npm dependency files: `package.json`, `package-lock.json` and `npm-shrinkwrap.json` (lock file versions 2 and 3) are read against a built-in list of cryptographic libraries.
+  - Post-quantum and hybrid use in TypeScript and JavaScript: Node `ml-kem`, `ml-dsa` and `slh-dsa` key types, `crypto.encapsulate` and `crypto.decapsulate`, Web Crypto post-quantum and hybrid names, `@noble/post-quantum`, and the libsodium post-quantum and hybrid KEM functions (`crypto_kem_mlkem768_*`, `crypto_kem_*`).
+  - Rules for third-party JavaScript libraries: node-forge, elliptic, @noble/curves, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2 and selfsigned. libsodium is recognized through `libsodium-wrappers` and `libsodium-wrappers-sumo`. Each rule fires only in a file that imports the library; the older node-forge digest rules still match any receiver named `forge`.
+  - JWE key management algorithms (`RSA1_5`, `RSA-OAEP*`, `ECDH-ES*`) in jose headers, options and key imports.
+
+  ### Changed
+
+  - In TypeScript and JavaScript, track, status and primitive follow the algorithm name a rule matched, for Node key types, `createECDH`, Web Crypto algorithm names and RSA encryption. Assets whose primitive changed get new `bom-ref` values.
+  - `createECDH` is reported by `ecdh-key-agreement-*` instead of `elliptic-curve-*`, and `privateEncrypt` and `publicDecrypt` by `rsa-private-key-operation-*`.
+  - `forge-rsa-key-size-*` reports the algorithm `RSA` instead of `unspecified`, and needs an import of node-forge.
+
+  ### Fixed
+
+  - Web Crypto algorithm objects with a second named value were missed.
+</Update>
+
+<Update label="0.1.1" description="December 9, 2026">
+  ### Features
+
+  - make the sarif output work with code scanning ([#19](https://github.com/TorvonHQ/torvon/pull/19))
+</Update>

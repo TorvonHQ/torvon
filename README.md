@@ -4,6 +4,8 @@
 
 Find cryptography use that built-in rules recognize in your code, and see which of it is marked as breakable by a quantum computer.
 
+**Documentation: [docs.torvon.io](https://docs.torvon.io)**
+
 - **Runs on your machine:** `scan repo` is read-only on the code it reads. `scan repo`, `validate`, `rules` and `langs` make no network call, and no command sends telemetry. `scan endpoint` connects only to the targets you name; point it only at hosts you are allowed to connect to.
 - **Withholds secret values:** it is designed never to write key or certificate material to its reports. Reports still name your files and lines.
 - **Open inventory format:** CycloneDX 1.6 CBOM, plus HTML, JSON and SARIF.
@@ -79,7 +81,7 @@ Open `report/torvon-report.html` to read the results.
 
 ## What is not analyzed
 
-No findings does not mean that a repository is safe. Among other things, `scan repo` does not examine the following (for the network check, see [Endpoint scan](docs/reference/scan-endpoint.mdx#what-is-not-measured)):
+No findings does not mean that a repository is safe. Among other things, `scan repo` does not examine the following (for the network check, see [Endpoint scan](https://docs.torvon.io/reference/scan-endpoint#what-is-not-measured)):
 
 - source code in other languages, including Go and Python;
 - `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
@@ -158,7 +160,7 @@ jobs:
           fail-on: high
 ```
 
-Inputs, examples (skipping paths, languages, monorepos) and troubleshooting: [GitHub Action guide](docs/guides/github-action.mdx).
+Inputs, examples (skipping paths, languages, monorepos) and troubleshooting: [GitHub Action guide](https://docs.torvon.io/guides/github-action).
 
 GitLab CI:
 

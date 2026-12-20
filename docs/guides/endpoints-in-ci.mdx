@@ -1,5 +1,6 @@
 ---
-title: "Endpoints in CI"
+title: "Check TLS endpoints in CI"
+sidebarTitle: "Endpoints in CI"
 description: "Check the TLS endpoints you operate on a schedule with torvon scan endpoint, and fail the job on severe findings."
 ---
 
@@ -27,7 +28,7 @@ torvon scan endpoint --targets hosts.txt --format cbom,text --out ./report --fai
 
 ## GitHub Actions
 
-`scan endpoint` is not in releases up to v0.1.2. The job installs the latest release, so use it once a release includes the command; see [Installation](/installation).
+`scan endpoint` is in releases from v0.1.3. The job installs the latest release; see [Installation](/installation).
 
 ```yaml
 name: endpoints

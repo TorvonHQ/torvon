@@ -1,22 +1,30 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "sequoia",
+  "version": 2,
   "colors": {
-    "primary": "#2465E6",
-    "light": "#8FB2FF",
-    "dark": "#1F57CC"
+    "primary": "#1F5BFF",
+    "light": "#A9C1E0",
+    "dark": "#1849CC"
   },
   "background": {
-    "decoration": "grid",
     "color": {
-      "light": "#FFFFFF",
+      "light": "#F2F3F5",
       "dark": "#0A0E14"
     }
   },
   "fonts": {
     "family": "Geist"
   },
-  "name": "torvon/scan",
+  "name": "Torvon Scan",
+  "description": "Documentation for Torvon Scan, an open source command line tool that finds cryptography in source code and writes a CycloneDX 1.6 CBOM.",
+  "seo": {
+    "organization": {
+      "name": "Torvon",
+      "url": "https://torvon.io",
+      "sameAs": ["https://github.com/TorvonHQ"]
+    }
+  },
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
@@ -27,49 +35,62 @@
   },
   "navbar": {
     "links": [
-      {
-        "label": "GitHub",
-        "href": "https://github.com/TorvonHQ/torvon"
-      },
+      { "label": "GitHub", "href": "https://github.com/TorvonHQ/torvon" },
       {
         "label": "torvon.io",
         "href": "https://torvon.io"
       }
     ]
   },
+  "metadata": {
+    "timestamp": true
+  },
+  "contextual": {
+    "options": ["copy", "view", "claude", "chatgpt"]
+  },
+  "styling": {
+    "codeblocks": {
+      "themes": {
+        "light": "github-light"
+      }
+    }
+  },
   "navigation": {
-    "groups": [
+    "tabs": [
       {
-        "group": "Get started",
-        "pages": [
-          "index",
-          "quickstart",
-          "installation"
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["index", "quickstart", "installation"]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/github-action",
+              "guides/ci",
+              "guides/endpoints-in-ci"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": ["cli/commands", "cli/flags-and-exit-codes"]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/scan-endpoint",
+              "reference/cbom-format",
+              "reference/detectors-and-rules",
+              "reference/limits",
+              "security"
+            ]
+          }
         ]
       },
       {
-        "group": "CLI",
-        "pages": [
-          "cli/commands",
-          "cli/flags-and-exit-codes"
-        ]
-      },
-      {
-        "group": "Reference",
-        "pages": [
-          "reference/scan-endpoint",
-          "reference/cbom-format",
-          "reference/detectors-and-rules",
-          "reference/limits"
-        ]
-      },
-      {
-        "group": "Guides",
-        "pages": [
-          "guides/github-action",
-          "guides/ci",
-          "guides/endpoints-in-ci"
-        ]
+        "tab": "Changelog",
+        "pages": ["changelog"]
       }
     ]
   },

@@ -1,6 +1,7 @@
 ---
-title: "Quickstart"
-description: "Scan a repository, read the summary and open the report."
+title: "Scan your first repository"
+sidebarTitle: "Quickstart"
+description: "Scan your first repository with torvon, read the findings summary, open the HTML report, validate the CycloneDX CBOM and check a TLS endpoint."
 ---
 
 This page assumes you have [installed](/installation) `torvon`.
@@ -51,6 +52,16 @@ With one format and no `--out`, the result goes to stdout, so you can pipe it:
 ```sh
 torvon scan repo . --format cbom | jq .
 ```
+
+## Check a TLS endpoint
+
+The second kind of scan connects to a host instead of reading code. Run it only against hosts you are allowed to connect to.
+
+```sh
+torvon scan endpoint example.com --format text
+```
+
+The report lists the key exchange groups and TLS versions the host accepts, its certificate and what was not measured. See [Endpoint scan](/reference/scan-endpoint).
 
 ## Next steps
 

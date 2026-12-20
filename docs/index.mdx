@@ -1,27 +1,52 @@
 ---
-title: "Introduction"
-description: "Find the cryptography your code uses and see which of it is marked as quantum-vulnerable. The repository scan runs offline and is read-only, with CycloneDX 1.6 CBOM output."
+title: "CBOM scanner for code and TLS hosts"
+sidebarTitle: "Introduction"
+description: "Find the cryptography in your code and on your TLS hosts. Offline, read-only repository scan, endpoint check and CycloneDX 1.6 CBOM output."
 ---
 
-Torvon Scan reads a source repository and lists the cryptography that its built-in rules recognize: RSA and elliptic-curve keys, hash and cipher choices, TLS settings in code and in .NET configuration, tokens, hardcoded secrets and post-quantum use. The result is a CycloneDX 1.6 CBOM (cryptographic bill of materials), plus JSON, HTML and SARIF reports.
+Torvon Scan looks in two places: your source code and the TLS hosts you operate.
+
+<Columns cols={2}>
+  <Card title="Scan a repository" icon="code" href="/quickstart">
+    `torvon scan repo` lists the cryptography in your source code. It runs offline and is read-only.
+  </Card>
+  <Card title="Check a TLS endpoint" icon="server" href="/reference/scan-endpoint">
+    `torvon scan endpoint` connects to a host and reports the key exchange groups and TLS versions it accepts, and the certificates it sends.
+  </Card>
+</Columns>
+
+The repository scan lists the cryptography that its built-in rules recognize: RSA and elliptic-curve keys, hash and cipher choices, TLS settings in code and in .NET configuration, tokens, hardcoded secrets and post-quantum use. The result is a CycloneDX 1.6 CBOM (cryptographic bill of materials), with JSON, HTML and SARIF reports also available.
+
+<CodeGroup>
+
+```sh Linux
+curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
+```
+
+```powershell Windows
+irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
+```
+
+</CodeGroup>
+
+<Frame>
+  <img src="/images/torvon-scan-demo.gif" alt="Torvon Scan scanning a repository from the command line" />
+</Frame>
 
 ## How it works
 
 - **Runs on your machine.** `scan repo` is read-only on the code it reads. `scan repo`, `validate`, `rules` and `langs` make no network call, and no command sends telemetry. `scan endpoint` connects only to the targets you name; point it only at hosts you are allowed to connect to.
-- **Withholds secret values.** It is designed never to write key or certificate material to its reports. Reports still name your files and lines.
+- **Withholds secret values.** It is designed never to write key or certificate material to its reports. Reports still name your files and lines. See [Security and data handling](/security).
 - **Open inventory format.** The CBOM follows CycloneDX 1.6 and adds `torvon:` properties. See [CBOM format](/reference/cbom-format).
 - **Shows where to look first.** It marks quantum-vulnerable use and, when the call shows it, whether secrecy or signatures are at stake.
-- **Says what it did not check.** No findings does not mean safe. Every report lists known limits, and that list is not complete. See [Limits](/reference/limits).
+
+<Note>
+  **No findings does not mean safe.** Every report lists known limits, and that list is not complete. See [Limits](/reference/limits).
+</Note>
 
 ## Next steps
 
-<CardGroup cols={2}>
-  <Card title="Install" icon="download" href="/installation">
-    Get the binary for Linux or Windows and check its download.
-  </Card>
-  <Card title="Quickstart" icon="play" href="/quickstart">
-    Scan a repository and open the report.
-  </Card>
-</CardGroup>
+- [Install](/installation) the binary for Linux or Windows and check its download.
+- [Run the quickstart](/quickstart) to scan a repository and open the report.
 
 Torvon Scan is an open source project of [Torvon](https://torvon.io), licensed under Apache 2.0. The source is on [GitHub](https://github.com/TorvonHQ/torvon).
