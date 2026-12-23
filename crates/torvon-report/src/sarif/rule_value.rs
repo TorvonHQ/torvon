@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 use torvon_cbom::{Pqc, Severity};
 
-use super::result_value::level;
+use super::result_value::{level, rule_id};
 use crate::display_text::visible;
 use crate::model::{FindingView, LibraryView};
 
@@ -66,14 +66,9 @@ pub(super) fn rules(
     libraries: &[LibraryView],
     titles: &BTreeMap<String, String>,
 ) -> Vec<Value> {
-    let of_findings = findings.iter().map(|f| {
-        (
-            f.rule.as_str(),
-            f.recommendation.as_str(),
-            f.severity,
-            f.pqc,
-        )
-    });
+    let of_findings = findings
+        .iter()
+        .map(|f| (rule_id(f), f.recommendation.as_str(), f.severity, f.pqc));
     let of_libraries = libraries.iter().map(|l| {
         let severity = Severity::Informational;
         let recommendation = l.recommendation.as_str();

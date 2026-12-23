@@ -53,9 +53,19 @@ const fn tag(pqc: Pqc) -> Option<&'static str> {
     }
 }
 
+/// SARIF assigns a single title and security score to each rule id. A hybrid
+/// inventory note must not inherit the standalone curve's alert descriptor.
+pub(super) fn rule_id(finding: &FindingView) -> &str {
+    match (finding.rule.as_str(), finding.pqc) {
+        ("elliptic-curve-js", Pqc::Hybrid) => "elliptic-curve-hybrid-js",
+        ("elliptic-curve-ts", Pqc::Hybrid) => "elliptic-curve-hybrid-ts",
+        (id, _) => id,
+    }
+}
+
 pub(super) fn result(finding: &FindingView) -> Value {
     json!({
-        "ruleId": visible(&finding.rule),
+        "ruleId": visible(rule_id(finding)),
         "level": level(finding.severity),
         "message": { "text": format!(
             "{}: {}",

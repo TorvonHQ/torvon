@@ -14,6 +14,12 @@ Source code in other languages, including Go and Python, is not analyzed. See [L
 
 `torvon rules list` shows the built-in rules, and `torvon rules list --lang java` limits them to one language.
 
+## Hybrid key exchange in JavaScript and TypeScript
+
+When an object pairs a `namedCurve` of `P-256`, `P-384` or `X25519` with an ML-KEM key type or a matching hybrid name, Torvon lists the curve as hybrid inventory. For example, `{ namedCurve: "P-256", kemPqKeyType: "ml-kem-768" }` produces an informational finding. Torvon checks `kemPqKeyType`, `kem`, `keyType`, `name` and `algorithm` in the same object. A curve in a different object still gets its own assessment, even on the same line. Torvon cannot link components assembled across functions.
+
+With `--sarif-inventory`, the notes use `elliptic-curve-hybrid-js` and `elliptic-curve-hybrid-ts` so they do not inherit the security score of a standalone curve alert.
+
 ## Third-party JavaScript libraries
 
 Besides Node crypto and Web Crypto, the TypeScript and JavaScript rules recognize calls to node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2 and selfsigned. Such a rule fires only in a file that imports the library with `import` or `require`; libsodium is recognized through `libsodium-wrappers` and `libsodium-wrappers-sumo`. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not. A method of the same name on a local object of another API in that file may be reported as that library's.

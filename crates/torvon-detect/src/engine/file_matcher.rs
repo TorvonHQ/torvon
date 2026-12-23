@@ -9,6 +9,7 @@ use super::bounded_parse::parse_within;
 use super::comment_mask::mask;
 use super::finding_record::{keep, Captured};
 use super::found::FileAnalysis;
+use super::hybrid_kem::HybridKems;
 use super::import_gate::{ImportSet, MAX_BINDING_BYTES};
 use super::language_engine::{CompiledRule, LanguageEngine, Matcher};
 use super::limits::{FileClock, Limits};
@@ -121,8 +122,12 @@ impl LanguageEngine {
             });
         }
         let fullest = keep_fullest_per_rule_site(drop_valueless_at_valued_sites(accepted, &valued));
+        let mut hybrids = HybridKems::default();
         for (compiled, hit, captured) in drop_generic_at_specific_sites(fullest) {
-            keep(compiled, scene.lines.line_of(hit.start), &captured, found);
+            let finding = keep(compiled, scene.lines.line_of(hit.start), &captured, found);
+            if let (Some(finding), Some(value)) = (finding, hit.algorithm) {
+                hybrids.classify(finding, value, scene.source, &run.constants);
+            }
         }
     }
 

@@ -59,9 +59,13 @@ pub struct FileAnalysis {
 impl FileAnalysis {
     /// Sorts the findings and removes repeats.
     pub fn settle(&mut self) {
+        self.findings.sort_by(|a, b| {
+            a.sort_key()
+                .cmp(&b.sort_key())
+                .then_with(|| a.rule.pqc.cmp(&b.rule.pqc))
+        });
         self.findings
-            .sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
-        self.findings.dedup_by(|a, b| a.sort_key() == b.sort_key());
+            .dedup_by(|a, b| a.sort_key() == b.sort_key() && a.rule.pqc == b.rule.pqc);
     }
 }
 

@@ -101,3 +101,8 @@ fn the_mixed_java_typescript_and_javascript_tree_matches_its_golden_file() {
 fn the_dotnet_libraries_tree_matches_its_golden_file() {
     check("dotnet-libraries");
 }
+
+#[test]
+fn the_hybrid_kem_tree_matches_its_golden_file() {
+    check("hybrid-kem");
+}

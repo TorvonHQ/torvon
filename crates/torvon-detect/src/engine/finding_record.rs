@@ -21,7 +21,12 @@ impl Captured {
 }
 
 /// Records a finding, or counts it as rejected when no algorithm name can be kept.
-pub fn keep(compiled: &CompiledRule, line: u32, captured: &Captured, found: &mut FileAnalysis) {
+pub fn keep<'a>(
+    compiled: &CompiledRule,
+    line: u32,
+    captured: &Captured,
+    found: &'a mut FileAnalysis,
+) -> Option<&'a mut RawFinding> {
     let rule = &compiled.rule;
     let (algorithm, key_size) = if rule.redact {
         (rule.algorithm.clone(), None)
@@ -38,7 +43,7 @@ pub fn keep(compiled: &CompiledRule, line: u32, captured: &Captured, found: &mut
     };
     let Some(algorithm) = algorithm else {
         found.rejected += 1;
-        return;
+        return None;
     };
     let resolved = compiled.variant_resolver.resolve(&algorithm);
     found.findings.push(RawFinding {
@@ -51,4 +56,5 @@ pub fn keep(compiled: &CompiledRule, line: u32, captured: &Captured, found: &mut
         status: resolved.status,
         primitive: resolved.primitive,
     });
+    found.findings.last_mut()
 }

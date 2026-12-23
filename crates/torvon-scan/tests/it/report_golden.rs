@@ -90,3 +90,8 @@ fn the_report_coverage_tree_is_partial_in_sarif() {
     let sarif = written(&out, "torvon.sarif");
     assert!(sarif.contains("\"executionSuccessful\": false"), "{sarif}");
 }
+
+#[test]
+fn hybrid_kem_inventory() {
+    check("hybrid-kem", &["--sarif-inventory"]);
+}

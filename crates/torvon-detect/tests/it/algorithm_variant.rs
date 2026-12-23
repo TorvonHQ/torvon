@@ -445,3 +445,50 @@ fn a_noble_post_quantum_object_is_marked_when_imported() {
         "const keys = ml_kem768.keygen();\nconst sig = ml_dsa65.sign(msg, secretKey);\n";
     assert!(marked("a.ts", unimported).is_empty());
 }
+
+#[test]
+fn hybrid_kem_only_changes_the_curve_in_the_same_object() {
+    let source = r#"
+const kem = "ml-kem-" + "768";
+const curve = "P-256";
+const a = { namedCurve: curve, kemPqKeyType: kem }; const b = { namedCurve: curve };
+const c = { name: "MLKEM1024-P384", namedCurve: "P-384", label: "ECDSA" };
+const d = { "namedCurve": "X25519", name: "MLKEM768-X25519" };
+"#;
+    for lang in ["js", "ts"] {
+        let rule = format!("elliptic-curve-{lang}");
+        let hybrid = |curve| mark(&rule, curve, Pqc::Hybrid, A, "kem");
+        assert_eq!(
+            marked(&format!("a.{lang}"), source),
+            [
+                mark(&rule, "P-256", Pqc::Vulnerable, None, "unknown"),
+                hybrid("P-256"),
+                hybrid("P-384"),
+                hybrid("X25519"),
+            ]
+        );
+    }
+}
+
+#[test]
+fn hybrid_kem_requires_a_resolved_and_matching_sibling() {
+    for source in [
+        r#"const a = { namedCurve: "P-256", nested: { kem: "ml-kem-768" } };"#,
+        r#"const a = { namedCurve: "P-256" }; const b = { kem: "ml-kem-768" };"#,
+        r#"const a = { namedCurve: "P-256", name: "MLKEM1024-P384" };"#,
+        r#"const a = { namedCurve: "P-256", kem: "ml-kem-768-extra" };"#,
+        r#"const a = { namedCurve: "P-256", name: "ML-DSA-44" };"#,
+        r#"const a = { namedCurve: "P-256", kem: "ml-kem-768", name: "ECDSA" };"#,
+        r#"const a = { namedCurve: "P-256", label: "ml-kem-768" };"#,
+        r#"let k = "ml-kem-768"; k = other; const a = { namedCurve: "P-256", kem: k };"#,
+    ] {
+        for lang in ["js", "ts"] {
+            let rule = format!("elliptic-curve-{lang}");
+            assert_eq!(
+                marked(&format!("a.{lang}"), source),
+                [mark(&rule, "P-256", Pqc::Vulnerable, None, "unknown")],
+                "{source}"
+            );
+        }
+    }
+}

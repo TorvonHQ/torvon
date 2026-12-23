@@ -10,6 +10,7 @@ mod family_resolver;
 mod file_matcher;
 mod finding_record;
 mod found;
+mod hybrid_kem;
 mod import_gate;
 mod language_engine;
 mod limits;
