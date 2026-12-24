@@ -139,18 +139,25 @@ severity = "critical"
 asset = "protocol"
 algorithm = "cipher-suites"
 recommendation = "A cipher suite list is fixed in code. Read the suites from configuration so they can change without a new release."
-positive = ["ts/hardcoded-ciphersuite-choice-ts/positive-01.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-02.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-03.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-04.tsx", "ts/hardcoded-ciphersuite-choice-ts/positive-05.ts"]
-negative = ["ts/hardcoded-ciphersuite-choice-ts/negative-01.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-02.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-03.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-04.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-05.tsx"]
+positive = ["ts/hardcoded-ciphersuite-choice-ts/positive-01.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-02.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-03.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-04.tsx", "ts/hardcoded-ciphersuite-choice-ts/positive-05.ts", "ts/hardcoded-ciphersuite-choice-ts/positive-06.ts"]
+negative = ["ts/hardcoded-ciphersuite-choice-ts/negative-01.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-02.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-03.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-04.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-05.tsx", "ts/hardcoded-ciphersuite-choice-ts/negative-06.ts", "ts/hardcoded-ciphersuite-choice-ts/negative-07.ts"]
 
 [rule.pattern]
 kind = "query"
 expression = '''
-(pair
-  key: [(property_identifier) (string)] @option
-  value: [(string) (array)]
-  (#any-of? @option "ciphers" "\"ciphers\"" "'ciphers'")) @finding
+([
+  (pair
+    key: [(property_identifier) (string)] @option
+    value: (string) @_value)
+  (pair
+    key: [(property_identifier) (string)] @option
+    value: (array (string) @_value))
+] @finding
+  (#any-of? @option "ciphers" "\"ciphers\"" "'ciphers'")
+  (#match? @_value "((TLS|SSL)_[A-Z0-9]+(_[A-Z0-9]+)+|(ECDHE|EECDH|ECDH|DHE|EDH|DH|ADH|AECDH|RSA|PSK|SRP|AES128|AES256|AES|CHACHA20|CAMELLIA128|CAMELLIA256|CAMELLIA|3DES|DES|RC4|SEED|ARIA128|ARIA256|ARIA|SM4|EXP)-[A-Z0-9]|[\"':, +!](ALL|COMPLEMENTOFALL|COMPLEMENTOFDEFAULT|DEFAULT|HIGH|MEDIUM|LOW|EXPORT40|EXPORT56|EXPORT|eNULL|aNULL|NULL|kRSA|kEECDH|kECDH|kDHE|kDH|aRSA|aDSS|aECDSA|aDH|ECDHE|EECDH|ECDH|DHE|EDH|DH|ADH|AECDH|RSA|DSS|ECDSA|PSK|SRP|AESGCM|AESCCM|AES128|AES256|AES|CHACHA20|CAMELLIA128|CAMELLIA256|CAMELLIA|3DES|DES|RC4|SEED|ARIA128|ARIA256|ARIA|SM4)([\"':, +]|$))"))
 '''
-context_any = ["tls", "https", "http2"]
+context_any = ["ciphers"]
+imports = ["tls", "https", "http2"]
 
 [[rule]]
 id = "protocol-or-ciphersuites-set-on-ssl-object-ts"
