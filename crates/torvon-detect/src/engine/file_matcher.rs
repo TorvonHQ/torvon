@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use torvon_cbom::IncompleteReason;
 use torvon_rules::{AntiPattern, SearchScope};
+use tree_sitter::Tree;
 
 use super::bounded_parse::parse_within;
 use super::comment_mask::mask;
@@ -20,6 +21,7 @@ use super::site_dedup::{
     drop_generic_at_specific_sites, drop_valueless_at_valued_sites, keep_fullest_per_rule_site,
     RuleSiteCandidate,
 };
+use super::terraform::{refusal, File};
 use super::value_resolver::{resolve_number, resolve_text, Constants};
 
 const BYTE_ORDER_MARK: &[u8] = &[0xEF, 0xBB, 0xBF];
@@ -42,6 +44,19 @@ struct Scene<'a> {
     imports: &'a ImportSet,
 }
 
+/// The result of a file whose parse did not finish.
+fn unfinished(clock: &FileClock) -> FileAnalysis {
+    let reason = if clock.expired() {
+        IncompleteReason::TimeLimit
+    } else {
+        IncompleteReason::ParseUnfinished
+    };
+    FileAnalysis {
+        stopped: Some(reason),
+        ..FileAnalysis::default()
+    }
+}
+
 impl LanguageEngine {
     /// Analyzes `source`, the bytes of the file at `path`. Never panics on hostile input; a
     /// file that cannot be finished within `limits` reports why and keeps what it found.
@@ -57,17 +72,15 @@ impl LanguageEngine {
         }
         let clock = FileClock::start(limits);
         let mut found = FileAnalysis::default();
-        let Some(tree) = parse_within(&self.grammar, source, &clock) else {
-            found.stopped = Some(if clock.expired() {
-                IncompleteReason::TimeLimit
-            } else {
-                IncompleteReason::ParseUnfinished
-            });
-            return found;
+        // A refused file is parsed as empty, so the rules that read its bytes still run.
+        let refused = self.guarded.then(|| refusal(source)).flatten();
+        let parsed = refused.map_or(source, |_| &[][..]);
+        let Some(tree) = parse_within(&self.grammar, parsed, &clock) else {
+            return unfinished(&clock);
         };
         found.parsed = true;
         found.parse_errors = tree.root_node().has_error();
-        let run = self.run_query(&tree, source, limits, &clock);
+        let run = self.run_query(&tree, parsed, limits, &clock);
         found.stopped = run.stopped;
         let masked = mask(source, &run.comments);
         let lines = LineIndex::new(source);
@@ -80,15 +93,37 @@ impl LanguageEngine {
         };
         let mut seen = run.hits.len();
         self.keep_query_hits(&run, &scene, &mut found);
+        let budget = Budget {
+            limits,
+            clock: &clock,
+        };
         if found.stopped.is_none() {
-            let budget = Budget {
-                limits,
-                clock: &clock,
-            };
             self.keep_regex_hits(&scene, &budget, &mut seen, &mut found);
         }
+        self.keep_declared_hits(&tree, &scene, &budget, &mut found);
+        found.stopped = found.stopped.or(refused);
         found.settle();
         found
+    }
+
+    /// The declaration rules, when the language has them and the file is not already stopped.
+    fn keep_declared_hits(
+        &self,
+        tree: &Tree,
+        scene: &Scene<'_>,
+        budget: &Budget<'_>,
+        found: &mut FileAnalysis,
+    ) {
+        if let Some(table) = self.declared.as_ref().filter(|_| found.stopped.is_none()) {
+            let file = File {
+                path: scene.path,
+                tree,
+                source: scene.source,
+                limits: budget.limits,
+                clock: budget.clock,
+            };
+            table.evaluate(&self.rules, &file, found);
+        }
     }
 
     fn keep_query_hits(&self, run: &QueryRun<'_>, scene: &Scene<'_>, found: &mut FileAnalysis) {

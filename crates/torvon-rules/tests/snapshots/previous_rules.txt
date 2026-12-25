@@ -15,6 +15,7 @@ bc-post-quantum-java 2508a86fdac01dfd
 bc-rsa-key-size-java 2ff4b05dba655942
 bc-signer-quantum-vulnerable-java 0175642c77dc988a
 bouncycastle-provider-java 26345f1965c2b9cd
+certificate-key-terraform 7d76f1f500a195d6
 certificate-password-literal-csharp 1a63c490b8d9ad08
 certificate-recognized-csharp 08bbda61ca95219a
 cipher-elgamal-ecies-java 5b9ac207cc6a6590
@@ -89,6 +90,7 @@ hardcoded-key-length-ts 3d4ca2c198bb37c2
 hardcoded-private-key-csharp e128824ce71c5804
 hardcoded-private-key-java 0227fba82ffbcf22
 hardcoded-private-key-js ce19f590902986cb
+hardcoded-private-key-terraform 9acf3e042ea10d8a
 hardcoded-private-key-ts 5b65e8f51be39f5f
 hardcoded-protocol-choice-csharp a5f66061224b4ef1
 hardcoded-protocol-choice-java 677217ae246af433
@@ -132,6 +134,8 @@ key-pair-generator-quantum-vulnerable-ts 892d3f61936bf0ae
 key-spec-legacy-java fc8b3d8255a13e42
 key-spec-quantum-vulnerable-java 65068f56b46a8bc5
 key-spec-recognized-java 6a7c76e298cf59df
+kms-asymmetric-key-terraform bbbb108397552a0f
+kms-post-quantum-key-terraform 2324dc0d351f3031
 legacy-tls-csharp 0eeacfb27f2ec20d
 legacy-tls-java 50ecb6f02e891f92
 legacy-tls-js e429b9698c7a8155
@@ -171,6 +175,8 @@ node-rsa-signature-ts 61a9007c8950d56e
 openpgp-key-js c8d8772c54ac7624
 openpgp-key-ts 69cb03ab89e3ce26
 parameter-spec-recognized-java 8ecf29eba60f1e3a
+private-ca-key-terraform 01b70a8130e6bb8d
+private-ca-post-quantum-key-terraform 7d18a585acd865dd
 protocol-or-ciphersuites-set-on-ssl-object-csharp 03c000992fa690b9
 protocol-or-ciphersuites-set-on-ssl-object-java 7359b82d99d75720
 protocol-or-ciphersuites-set-on-ssl-object-js bd4583ef39654e27
@@ -219,10 +225,17 @@ sodium-signature-js 1f5e90a7d3040fdb
 sodium-signature-ts 5fa6f6d13ef082b5
 ssh2-key-js 0100f834e7e577fd
 ssh2-key-ts 3f1a381d4058a3eb
+tls-policy-classical-only-terraform 11d4bd4a1e0ae25b
+tls-policy-hybrid-mlkem-terraform 33b713f1fe61665d
+tls-policy-legacy-protocol-terraform 4c1f5734d0dc8f04
+tls-policy-pure-mlkem-terraform ec2a06ac238b5b2d
+tls-policy-rsa-key-transport-terraform 718b51100ed1ee20
+tls-private-key-terraform 98cbdfe113b98239
 tls-recognized-csharp 49e1a80bc8b2a76d
 tls-recognized-java 91524e5217b9ee0d
 tls-recognized-js 08d469a14c5be34d
 tls-recognized-ts e9d7ee6506fd03f9
+unresolved-value-terraform db09b0d868dc85d9
 webcrypto-digest-weak-js 0be80f30f42bf3a5
 webcrypto-digest-weak-ts 0ca98a66d443514b
 webcrypto-hybrid-js 933ca1a936813ac9

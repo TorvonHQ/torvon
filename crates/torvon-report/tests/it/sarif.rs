@@ -534,7 +534,8 @@ fn titled_rules(id: &str, title: &str) -> LoadedRuleSet {
         expression: "x".to_string(),
         context: ContextWords::default(),
     };
-    let mut rule = Rule::new(id, Language::Go, pattern, RuleSeverity::High, "fix");
+    let text = format!("fix {id}");
+    let mut rule = Rule::new(id, Language::Go, pattern, RuleSeverity::High, &text);
     rule.title = Some(title.to_string());
     LoadedRuleSet::new(vec![rule])
 }
@@ -623,4 +624,23 @@ fn inventory_cut_by_the_model_limit_is_not_a_left_out_alert() {
 #[test]
 fn the_tool_line_of_the_fixture_has_a_version_the_reporter_can_read() {
     assert!(TOOL.starts_with("torvon 0.1.0 "));
+}
+
+#[test]
+fn the_rule_descriptor_takes_the_rule_recommendation_without_a_note() {
+    let mut data = report_fixture::one_rule_with_a_note();
+    data.findings[0].recommendation = "fix (first note)".to_string();
+    let report = build(&data, &ScanSummary::default(), &titled_rules("R", "Title"));
+    let run = run_of(&report);
+    let descriptor = &run["tool"]["driver"]["rules"][0];
+    assert_eq!(descriptor["help"]["text"], "fix R");
+    assert_eq!(descriptor["fullDescription"]["text"], "fix R");
+    let messages: Vec<String> = run["results"]
+        .as_array()
+        .expect("results")
+        .iter()
+        .map(|result| result["message"]["text"].to_string())
+        .collect();
+    assert!(messages[0].contains("(first note)"), "{messages:?}");
+    assert!(messages[1].contains("(kind argument)"), "{messages:?}");
 }

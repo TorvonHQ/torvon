@@ -25,17 +25,20 @@ pub struct RawFinding {
     /// What the algorithm is for, decided like `track`; `None` for an asset that is not an
     /// algorithm.
     pub primitive: Option<Primitive>,
+    /// Added after the rule's recommendation; words from the rules only, never from the file.
+    pub note: Option<String>,
 }
 
 impl RawFinding {
-    /// The order findings are kept in: line, rule id, then what was captured.
+    /// The order findings are kept in: line, rule id, what was captured, then the note.
     #[must_use]
-    pub fn sort_key(&self) -> (u32, &str, Option<u32>, &str) {
+    pub fn sort_key(&self) -> (u32, &str, Option<u32>, &str, Option<&str>) {
         (
             self.line,
             self.rule.id.as_str(),
             self.key_size,
             self.algorithm.as_str(),
+            self.note.as_deref(),
         )
     }
 }

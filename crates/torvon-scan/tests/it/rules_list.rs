@@ -158,5 +158,5 @@ fn langs_list_prints_the_accepted_values() {
     let (code, stdout, stderr) = run(&["langs", "list"]);
     assert_eq!(code, Some(0));
     assert!(stderr.is_empty(), "{stderr}");
-    assert_eq!(stdout, "java\ncsharp\nts\njs\n");
+    assert_eq!(stdout, "java\ncsharp\nts\njs\nterraform\n");
 }

@@ -1,0 +1,696 @@
+{
+  "coverage": {
+    "files_analyzed": 6,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 70
+      },
+      {
+        "files_analyzed": 0,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 70
+      },
+      {
+        "files_analyzed": 6,
+        "files_with_parse_errors": 0,
+        "language": "terraform",
+        "rules": 13
+      }
+    ],
+    "no_post_quantum_detection": [],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
+      "Folders skipped by default (.git, .terraform, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java, TypeScript, JavaScript and Terraform",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Helm), and the secrets, keys and encoded certificates written in those files",
+      "Terraform providers other than hashicorp/aws and hashicorp/tls",
+      "Other resources of those two providers, including other AWS resources with a TLS setting, and the origin settings of CloudFront",
+      "Terraform values from other files or modules, .tf.json files, what .tfvars files hold other than private keys, and plan and state files (a state file can hold private keys in clear text)",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 1,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "private-key",
+      "asset": "key",
+      "context": "test",
+      "file": "tests/fixture.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 3,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time.",
+      "rule": "hardcoded-private-key-terraform",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "private-key",
+      "asset": "key",
+      "context": "test",
+      "file": "tests/fixture.tfvars",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time.",
+      "rule": "hardcoded-private-key-terraform",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "family": "rsa",
+      "file": "infra/cdn.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-rsa-key-transport-terraform",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "infra/keys.tf",
+      "key_size": 4096,
+      "language": "terraform",
+      "line": 12,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates.",
+      "rule": "private-ca-key-terraform",
+      "severity": "high",
+      "status": "long-lived-forgeable",
+      "track": "B"
+    },
+    {
+      "algorithm": "ECDSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "infra/keys.tf",
+      "key_size": 224,
+      "language": "terraform",
+      "line": 25,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key. The value may be a default: the argument is not set.",
+      "rule": "tls-private-key-terraform",
+      "severity": "high"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-2016-08",
+      "asset": "protocol",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-classical-only-terraform",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-2016-08",
+      "asset": "protocol",
+      "context": "main",
+      "family": "rsa",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-rsa-key-transport-terraform",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "infra/quickstart.tf",
+      "key_size": 2048,
+      "language": "terraform",
+      "line": 2,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it.",
+      "rule": "kms-asymmetric-key-terraform",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-TLS13-1-2-2021-06",
+      "asset": "protocol",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "infra/quickstart.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 14,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served.",
+      "rule": "tls-policy-classical-only-terraform",
+      "severity": "high",
+      "status": "collectable-today",
+      "track": "A"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "infra/keys.tf",
+      "key_size": 2048,
+      "language": "terraform",
+      "line": 6,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one. The value may be a default: the argument is not set.",
+      "rule": "certificate-key-terraform",
+      "severity": "medium",
+      "track": "B"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/cdn.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-legacy-protocol-terraform",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-2016-08",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-legacy-protocol-terraform",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "TLSv1",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/cdn.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 1,
+      "pqc": "hybrid",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-hybrid-mlkem-terraform",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "TLSv1.2_2021",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/cdn.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 10,
+      "pqc": "hybrid",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it.",
+      "rule": "tls-policy-hybrid-mlkem-terraform",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "infra/keys.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 2,
+      "pqc": "post-quantum",
+      "primitive": "signature",
+      "recommendation": "This file declares a post-quantum KMS key. Confirm that every client of the key supports the algorithm.",
+      "rule": "kms-post-quantum-key-terraform",
+      "severity": "informational",
+      "track": "B"
+    },
+    {
+      "algorithm": "ML-DSA-87",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "infra/keys.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 19,
+      "pqc": "post-quantum",
+      "primitive": "signature",
+      "recommendation": "This file declares a private certificate authority with a post-quantum key. Confirm that the clients that verify its certificates support the algorithm.",
+      "rule": "private-ca-post-quantum-key-terraform",
+      "severity": "informational",
+      "track": "B"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 7,
+      "pqc": "hybrid",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it.",
+      "rule": "tls-policy-hybrid-mlkem-terraform",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07",
+      "asset": "protocol",
+      "context": "main",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 12,
+      "pqc": "post-quantum",
+      "primitive": "unknown",
+      "recommendation": "This TLS policy permits ML-KEM and no hybrid group. Confirm that every client supports it, and run `torvon scan endpoint` to measure what is served.",
+      "rule": "tls-policy-pure-mlkem-terraform",
+      "severity": "informational",
+      "track": "A"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "infra/listeners.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 17,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "The value could not be determined from this file. Check what the variable, expression or new value stands for. To measure what is served, run `torvon scan endpoint`. (aws_lb_listener ssl_policy)",
+      "rule": "unresolved-value-terraform",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "infra/quickstart.tf",
+      "key_size": null,
+      "language": "terraform",
+      "line": 9,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "The value could not be determined from this file. Check what the variable, expression or new value stands for. (aws_kms_key customer_master_key_spec)",
+      "rule": "unresolved-value-terraform",
+      "severity": "informational"
+    }
+  ],
+  "groups": [
+    {
+      "count": 2,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "test",
+          "file": "tests/fixture.tf",
+          "line": 3
+        },
+        {
+          "context": "test",
+          "file": "tests/fixture.tfvars",
+          "line": 1
+        }
+      ],
+      "recommendation": "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time.",
+      "rule": "hardcoded-private-key-terraform",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/cdn.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-rsa-key-transport-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/keys.tf",
+          "line": 12
+        }
+      ],
+      "recommendation": "This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates.",
+      "rule": "private-ca-key-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/keys.tf",
+          "line": 25
+        }
+      ],
+      "recommendation": "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key. The value may be a default: the argument is not set.",
+      "rule": "tls-private-key-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-classical-only-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-rsa-key-transport-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/quickstart.tf",
+          "line": 2
+        }
+      ],
+      "recommendation": "This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it.",
+      "rule": "kms-asymmetric-key-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/quickstart.tf",
+          "line": 14
+        }
+      ],
+      "recommendation": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served.",
+      "rule": "tls-policy-classical-only-terraform",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/keys.tf",
+          "line": 6
+        }
+      ],
+      "recommendation": "This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one. The value may be a default: the argument is not set.",
+      "rule": "certificate-key-terraform",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/cdn.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-legacy-protocol-terraform",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set.",
+      "rule": "tls-policy-legacy-protocol-terraform",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/cdn.tf",
+          "line": 1
+        }
+      ],
+      "recommendation": "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it. Another argument of the resource fixes this value.",
+      "rule": "tls-policy-hybrid-mlkem-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 2,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/cdn.tf",
+          "line": 10
+        },
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 7
+        }
+      ],
+      "recommendation": "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it.",
+      "rule": "tls-policy-hybrid-mlkem-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/keys.tf",
+          "line": 2
+        }
+      ],
+      "recommendation": "This file declares a post-quantum KMS key. Confirm that every client of the key supports the algorithm.",
+      "rule": "kms-post-quantum-key-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/keys.tf",
+          "line": 19
+        }
+      ],
+      "recommendation": "This file declares a private certificate authority with a post-quantum key. Confirm that the clients that verify its certificates support the algorithm.",
+      "rule": "private-ca-post-quantum-key-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 12
+        }
+      ],
+      "recommendation": "This TLS policy permits ML-KEM and no hybrid group. Confirm that every client supports it, and run `torvon scan endpoint` to measure what is served.",
+      "rule": "tls-policy-pure-mlkem-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/listeners.tf",
+          "line": 17
+        }
+      ],
+      "recommendation": "The value could not be determined from this file. Check what the variable, expression or new value stands for. To measure what is served, run `torvon scan endpoint`. (aws_lb_listener ssl_policy)",
+      "rule": "unresolved-value-terraform",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "terraform",
+      "locations": [
+        {
+          "context": "main",
+          "file": "infra/quickstart.tf",
+          "line": 9
+        }
+      ],
+      "recommendation": "The value could not be determined from this file. Check what the variable, expression or new value stands for. (aws_kms_key customer_master_key_spec)",
+      "rule": "unresolved-value-terraform",
+      "severity": "informational"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 18,
+      "test": 2
+    },
+    "by_language": {
+      "terraform": {
+        "critical": 2,
+        "high": 7,
+        "informational": 8,
+        "low": 0,
+        "medium": 3
+      }
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 7,
+      "informational": 8,
+      "low": 0,
+      "medium": 3
+    },
+    "findings": 20,
+    "pqc": {
+      "hybrid": 3,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 6,
+      "post_quantum": 3,
+      "vulnerable": {
+        "key_exchange": 4,
+        "signature": 3,
+        "undetermined": 1
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 3,
+        "rsa": 5,
+        "unknown": 0
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-303"
+}

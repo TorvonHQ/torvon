@@ -16,7 +16,7 @@ pub const MAX_NOT_MEASURED: usize = 64;
 pub const MAX_NOT_MEASURED_BYTES: usize = 512;
 
 /// The language identifiers a document may name as searched.
-const LANGUAGE_IDS: &[&str] = &["java", "go", "csharp", "ts", "js", "python"];
+const LANGUAGE_IDS: &[&str] = &["java", "go", "csharp", "ts", "js", "terraform", "python"];
 
 string_enum! {
     /// Why a source file was not fully analyzed.
@@ -137,7 +137,7 @@ mod tests {
             searched_languages: ids.iter().map(ToString::to_string).collect(),
             ..Coverage::default()
         };
-        assert_eq!(languages(&["java", "js"]).check(), Ok(()));
+        assert_eq!(languages(&["java", "js", "terraform"]).check(), Ok(()));
         for bad in [&["cobol"][..], &["java", "java"][..]] {
             let error = Err(ContractError::BadSearchedLanguage);
             assert_eq!(languages(bad).check(), error);

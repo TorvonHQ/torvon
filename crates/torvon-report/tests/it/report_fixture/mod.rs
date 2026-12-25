@@ -90,3 +90,13 @@ pub fn file_of(finding: &mut Finding) -> &mut Location {
         Place::Endpoint(_) => unreachable!("seeded findings are in files"),
     }
 }
+
+/// Two findings of the rule `R`; the second one has a note after the recommendation.
+pub fn one_rule_with_a_note() -> CbomContent {
+    let mut content = content(&[
+        seed("R", Severity::High, "go", "a.go", 1),
+        seed("R", Severity::High, "go", "b.go", 2),
+    ]);
+    content.findings[1].recommendation = "fix R (kind argument)".to_string();
+    content
+}

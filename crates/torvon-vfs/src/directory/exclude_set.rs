@@ -6,7 +6,15 @@ use globset::{Glob, GlobSet, GlobSetBuilder};
 
 use super::source_error::SourceError;
 
-const DEFAULT_FOLDERS: [&str; 6] = [".git", "node_modules", "vendor", "target", "bin", "obj"];
+const DEFAULT_FOLDERS: [&str; 7] = [
+    ".git",
+    ".terraform",
+    "node_modules",
+    "vendor",
+    "target",
+    "bin",
+    "obj",
+];
 
 /// The reasons to leave a path alone, checked before a directory is opened.
 #[derive(Debug, Clone)]

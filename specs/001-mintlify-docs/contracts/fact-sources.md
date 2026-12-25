@@ -13,6 +13,7 @@
 | How `exclude` and `lang` reach the CLI, and what the patterns match | `scripts/scan.sh` of `TorvonHQ/scan-action`; runs of the built CLI (`specs/004-github-action-docs/research.md`) | `guides/github-action`, `cli/flags-and-exit-codes` |
 | What the SARIF file holds and leaves out | `crates/torvon-report/src/sarif/`, `corpus/golden/*.sarif` | `guides/ci` |
 | `torvon:` properties | a CBOM produced from `corpus/` by the built binary; `crates/torvon-cbom` | `reference/cbom-format` |
+| Terraform resources, defaults and TLS policies | `crates/torvon-rules/rules/terraform*.toml`, `corpus/golden/terraform-mixed.findings.json`, `corpus/README.md` | `reference/detectors-and-rules`, `reference/limits` |
 | Languages and rule format | `torvon langs list`, `crates/torvon-rules/rules/README.md` | `reference/detectors-and-rules` |
 | What is not analyzed | `README.md`, `corpus/README.md` | `reference/limits` |
 | Dependency files read (npm included) and the `package-type` values | `crates/torvon-detect/src/manifest/format.rs`, `crates/torvon-cbom/src/contract/library.rs`, `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |

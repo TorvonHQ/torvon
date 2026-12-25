@@ -1,0 +1,369 @@
+schema = 1
+
+# Terraform and OpenTofu rules. Rule ids name no provider.
+
+[[rule]]
+id = "hardcoded-private-key-terraform"
+title = "Private key embedded in a Terraform file"
+language = "terraform"
+pqc = "not-flagged"
+anti_pattern = "hardcoded-private-key"
+severity = "critical"
+asset = "key"
+algorithm = "private-key"
+redact = true
+search = "everywhere"
+recommendation = "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+positive = ["terraform/hardcoded-private-key-terraform/positive-01.tf", "terraform/hardcoded-private-key-terraform/positive-02.tf", "terraform/hardcoded-private-key-terraform/positive-03.tf", "terraform/hardcoded-private-key-terraform/positive-04.tfvars"]
+negative = ["terraform/hardcoded-private-key-terraform/negative-01.tf", "terraform/hardcoded-private-key-terraform/negative-02.tf", "terraform/hardcoded-private-key-terraform/negative-03.tf", "terraform/hardcoded-private-key-terraform/negative-04.tf", "terraform/hardcoded-private-key-terraform/negative-05.tfvars"]
+
+[rule.pattern]
+kind = "regex"
+expression = '''-----BEGIN[ A-Z]*PRIVATE KEY( BLOCK)?-----(?:\s|\\{1,2}[nrt]|"\s*[+,]\s*"|[/*#])+[A-Za-z0-9+/]{20,}'''
+context_any = ["PRIVATE KEY"]
+
+[[rule]]
+id = "kms-asymmetric-key-terraform"
+title = "Quantum-vulnerable KMS key declared"
+language = "terraform"
+pqc = "vulnerable"
+family = { rsa = "RSA", "elliptic-curve" = "EC|ECDSA|ECDH|Ed25519|SM2" }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+recommendation = "This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it."
+positive = ["terraform/kms-asymmetric-key-terraform/positive-01.tf", "terraform/kms-asymmetric-key-terraform/positive-02.tf", "terraform/kms-asymmetric-key-terraform/positive-03.tf"]
+negative = ["terraform/kms-asymmetric-key-terraform/negative-01.tf", "terraform/kms-asymmetric-key-terraform/negative-02.tf", "terraform/kms-asymmetric-key-terraform/negative-03.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['aws-kms-key-spec', 'aws-kms-external-key-spec']
+usage = { argument = "key_usage", default = "ENCRYPT_DECRYPT", source = "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/kms_key.html.markdown", read = "2026-12-24" }
+
+[[rule.pattern.mapping.value]]
+match = 'RSA_(?<size>[0-9]+)'
+algorithm = "RSA"
+on_usage.ENCRYPT_DECRYPT = { track = "A", status = "collectable", primitive = "pke" }
+on_usage.KEY_AGREEMENT = { track = "A", status = "collectable", primitive = "key-agree" }
+on_usage.SIGN_VERIFY = { track = "B", primitive = "signature" }
+
+[[rule.pattern.mapping.value]]
+match = 'ECC_NIST_P(?<size>[0-9]+)'
+algorithm = "EC"
+on_usage.SIGN_VERIFY = { algorithm = "ECDSA", track = "B", primitive = "signature" }
+on_usage.KEY_AGREEMENT = { algorithm = "ECDH", track = "A", status = "collectable", primitive = "key-agree" }
+
+[[rule.pattern.mapping.value]]
+match = 'ECC_SECG_P(?<size>256)K1'
+algorithm = "EC"
+on_usage.SIGN_VERIFY = { algorithm = "ECDSA", track = "B", primitive = "signature" }
+on_usage.KEY_AGREEMENT = { algorithm = "ECDH", track = "A", status = "collectable", primitive = "key-agree" }
+
+[[rule.pattern.mapping.value]]
+match = 'ECC_NIST_EDWARDS25519'
+algorithm = "Ed25519"
+on_usage.SIGN_VERIFY = { track = "B", primitive = "signature" }
+
+[[rule.pattern.mapping.value]]
+match = 'SM2'
+algorithm = "SM2"
+on_usage.ENCRYPT_DECRYPT = { track = "A", status = "collectable", primitive = "pke" }
+on_usage.KEY_AGREEMENT = { track = "A", status = "collectable", primitive = "key-agree" }
+on_usage.SIGN_VERIFY = { track = "B", primitive = "signature" }
+
+[[rule]]
+id = "kms-post-quantum-key-terraform"
+title = "Post-quantum KMS key declared"
+language = "terraform"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+recommendation = "This file declares a post-quantum KMS key. Confirm that every client of the key supports the algorithm."
+positive = ["terraform/kms-post-quantum-key-terraform/positive-01.tf", "terraform/kms-post-quantum-key-terraform/positive-02.tf"]
+negative = ["terraform/kms-post-quantum-key-terraform/negative-01.tf", "terraform/kms-post-quantum-key-terraform/negative-02.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['aws-kms-key-spec', 'aws-kms-external-key-spec']
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_44'
+algorithm = "ML-DSA-44"
+track = "B"
+primitive = "signature"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_65'
+algorithm = "ML-DSA-65"
+track = "B"
+primitive = "signature"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_87'
+algorithm = "ML-DSA-87"
+track = "B"
+primitive = "signature"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_KEM_512'
+algorithm = "ML-KEM-512"
+track = "A"
+primitive = "kem"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_KEM_768'
+algorithm = "ML-KEM-768"
+track = "A"
+primitive = "kem"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_KEM_1024'
+algorithm = "ML-KEM-1024"
+track = "A"
+primitive = "kem"
+
+[[rule]]
+id = "certificate-key-terraform"
+title = "Quantum-vulnerable certificate key declared"
+language = "terraform"
+pqc = "vulnerable"
+family = { rsa = "RSA", "elliptic-curve" = "EC|ECDSA|ECDH|Ed25519|SM2" }
+severity = "medium"
+asset = "algorithm"
+primitive = "signature"
+track = "B"
+recommendation = "This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one."
+positive = ["terraform/certificate-key-terraform/positive-01.tf", "terraform/certificate-key-terraform/positive-02.tf"]
+negative = ["terraform/certificate-key-terraform/negative-01.tf", "terraform/certificate-key-terraform/negative-02.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['aws-acm-key-algorithm']
+
+[[rule.pattern.mapping.value]]
+match = 'RSA_(?<size>[0-9]+)'
+algorithm = "RSA"
+
+[[rule.pattern.mapping.value]]
+match = 'EC_prime(?<size>256)v1'
+algorithm = "EC"
+
+[[rule.pattern.mapping.value]]
+match = 'EC_secp(?<size>[0-9]+)r1'
+algorithm = "EC"
+
+[[rule]]
+id = "private-ca-key-terraform"
+title = "Quantum-vulnerable private CA key declared"
+language = "terraform"
+pqc = "vulnerable"
+family = { rsa = "RSA", "elliptic-curve" = "EC|ECDSA|ECDH|Ed25519|SM2" }
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+track = "B"
+status = "forgeable-long-lived"
+recommendation = "This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates."
+positive = ["terraform/private-ca-key-terraform/positive-01.tf"]
+negative = ["terraform/private-ca-key-terraform/negative-01.tf", "terraform/private-ca-key-terraform/negative-02.tf", "terraform/private-ca-key-terraform/negative-03.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['aws-private-ca-key-algorithm']
+
+[[rule.pattern.mapping.value]]
+match = 'RSA_(?<size>[0-9]+)'
+algorithm = "RSA"
+
+[[rule.pattern.mapping.value]]
+match = 'EC_prime(?<size>256)v1'
+algorithm = "EC"
+
+[[rule.pattern.mapping.value]]
+match = 'EC_secp(?<size>[0-9]+)r1'
+algorithm = "EC"
+
+[[rule.pattern.mapping.value]]
+match = 'SM2'
+algorithm = "SM2"
+
+[[rule]]
+id = "private-ca-post-quantum-key-terraform"
+title = "Post-quantum private CA key declared"
+language = "terraform"
+pqc = "post-quantum"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+track = "B"
+recommendation = "This file declares a private certificate authority with a post-quantum key. Confirm that the clients that verify its certificates support the algorithm."
+positive = ["terraform/private-ca-post-quantum-key-terraform/positive-01.tf"]
+negative = ["terraform/private-ca-post-quantum-key-terraform/negative-01.tf", "terraform/private-ca-post-quantum-key-terraform/negative-02.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['aws-private-ca-key-algorithm']
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_44'
+algorithm = "ML-DSA-44"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_65'
+algorithm = "ML-DSA-65"
+
+[[rule.pattern.mapping.value]]
+match = 'ML_DSA_87'
+algorithm = "ML-DSA-87"
+
+[[rule]]
+id = "tls-private-key-terraform"
+title = "Private key generated by Terraform"
+language = "terraform"
+pqc = "vulnerable"
+family = { rsa = "RSA", "elliptic-curve" = "EC|ECDSA|ECDH|Ed25519|SM2" }
+severity = "high"
+asset = "algorithm"
+primitive = "unknown"
+recommendation = "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key."
+positive = ["terraform/tls-private-key-terraform/positive-01.tf", "terraform/tls-private-key-terraform/positive-02.tf"]
+negative = ["terraform/tls-private-key-terraform/negative-01.tf", "terraform/tls-private-key-terraform/negative-02.tf"]
+
+[rule.pattern]
+kind = "declaration"
+
+[[rule.pattern.mapping]]
+declarations = ['tls-private-key-algorithm']
+
+[[rule.pattern.mapping.value]]
+match = 'RSA'
+algorithm = "RSA"
+size = { argument = "rsa_bits", default = "2048", source = "https://github.com/hashicorp/terraform-provider-tls/blob/main/docs/resources/private_key.md", read = "2026-12-24", match = '(?<size>[0-9]+)' }
+
+[[rule.pattern.mapping.value]]
+match = 'ECDSA'
+algorithm = "ECDSA"
+size = { argument = "ecdsa_curve", default = "P224", source = "https://github.com/hashicorp/terraform-provider-tls/blob/main/docs/resources/private_key.md", read = "2026-12-24", match = 'P(?<size>224|256|384|521)' }
+primitive = "signature"
+
+[[rule.pattern.mapping.value]]
+match = 'ED25519'
+algorithm = "Ed25519"
+track = "B"
+primitive = "signature"
+
+[[rule]]
+id = "unresolved-value-terraform"
+title = "Cryptographic setting not determined"
+language = "terraform"
+pqc = "not-flagged"
+severity = "info"
+asset = "algorithm"
+primitive = "unknown"
+algorithm = "unspecified"
+recommendation = "The value could not be determined from this file. Check what the variable, expression or new value stands for."
+positive = ["terraform/unresolved-value-terraform/positive-01.tf", "terraform/unresolved-value-terraform/positive-02.tf", "terraform/unresolved-value-terraform/positive-03.tf"]
+negative = ["terraform/unresolved-value-terraform/negative-01.tf", "terraform/unresolved-value-terraform/negative-02.tf", "terraform/unresolved-value-terraform/negative-03.tf"]
+
+[rule.pattern]
+kind = "declaration"
+on = "unresolved"
+
+[[rule]]
+id = "tls-policy-rsa-key-transport-terraform"
+title = "TLS policy permits RSA key exchange"
+language = "terraform"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "protocol"
+track = "A"
+status = "collectable"
+recommendation = "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served."
+positive = ["terraform/tls-policy-rsa-key-transport-terraform/positive-01.tf", "terraform/tls-policy-rsa-key-transport-terraform/positive-02.tf", "terraform/tls-policy-rsa-key-transport-terraform/positive-03.tf", "terraform/tls-policy-rsa-key-transport-terraform/positive-04.tf", "terraform/tls-policy-rsa-key-transport-terraform/positive-05.tf"]
+negative = ["terraform/tls-policy-rsa-key-transport-terraform/negative-01.tf", "terraform/tls-policy-rsa-key-transport-terraform/negative-02.tf", "terraform/tls-policy-rsa-key-transport-terraform/negative-03.tf", "terraform/tls-policy-rsa-key-transport-terraform/negative-04.tf"]
+
+[rule.pattern]
+kind = "declaration"
+policy = "rsa-key-exchange"
+declarations = ["aws-lb-ssl-policy", "aws-cloudfront-viewer-policy"]
+
+[[rule]]
+id = "tls-policy-classical-only-terraform"
+title = "TLS policy permits no ML-KEM group"
+language = "terraform"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "protocol"
+track = "A"
+status = "collectable"
+recommendation = "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served."
+positive = ["terraform/tls-policy-classical-only-terraform/positive-01.tf", "terraform/tls-policy-classical-only-terraform/positive-02.tf", "terraform/tls-policy-classical-only-terraform/positive-03.tf"]
+negative = ["terraform/tls-policy-classical-only-terraform/negative-01.tf", "terraform/tls-policy-classical-only-terraform/negative-02.tf", "terraform/tls-policy-classical-only-terraform/negative-03.tf", "terraform/tls-policy-classical-only-terraform/negative-04.tf"]
+
+[rule.pattern]
+kind = "declaration"
+policy = "classical-only"
+declarations = ["aws-lb-ssl-policy", "aws-cloudfront-viewer-policy"]
+
+[[rule]]
+id = "tls-policy-legacy-protocol-terraform"
+title = "TLS policy permits TLS 1.0 or 1.1"
+language = "terraform"
+pqc = "not-flagged"
+severity = "medium"
+asset = "protocol"
+recommendation = "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served."
+positive = ["terraform/tls-policy-legacy-protocol-terraform/positive-01.tf", "terraform/tls-policy-legacy-protocol-terraform/positive-02.tf", "terraform/tls-policy-legacy-protocol-terraform/positive-03.tf", "terraform/tls-policy-legacy-protocol-terraform/positive-04.tf"]
+negative = ["terraform/tls-policy-legacy-protocol-terraform/negative-01.tf", "terraform/tls-policy-legacy-protocol-terraform/negative-02.tf", "terraform/tls-policy-legacy-protocol-terraform/negative-03.tf", "terraform/tls-policy-legacy-protocol-terraform/negative-04.tf"]
+
+[rule.pattern]
+kind = "declaration"
+policy = "legacy-protocol"
+declarations = ["aws-lb-ssl-policy", "aws-cloudfront-viewer-policy"]
+
+[[rule]]
+id = "tls-policy-hybrid-mlkem-terraform"
+title = "TLS policy permits a hybrid ML-KEM group"
+language = "terraform"
+pqc = "hybrid"
+severity = "info"
+asset = "protocol"
+track = "A"
+recommendation = "This TLS policy permits a hybrid ML-KEM group. Run `torvon scan endpoint` to measure what is served and whether clients use it."
+positive = ["terraform/tls-policy-hybrid-mlkem-terraform/positive-01.tf", "terraform/tls-policy-hybrid-mlkem-terraform/positive-02.tf", "terraform/tls-policy-hybrid-mlkem-terraform/positive-03.tf", "terraform/tls-policy-hybrid-mlkem-terraform/positive-04.tf"]
+negative = ["terraform/tls-policy-hybrid-mlkem-terraform/negative-01.tf", "terraform/tls-policy-hybrid-mlkem-terraform/negative-02.tf", "terraform/tls-policy-hybrid-mlkem-terraform/negative-03.tf", "terraform/tls-policy-hybrid-mlkem-terraform/negative-04.tf"]
+
+[rule.pattern]
+kind = "declaration"
+policy = "hybrid-mlkem"
+declarations = ["aws-lb-ssl-policy", "aws-cloudfront-viewer-policy"]
+
+[[rule]]
+id = "tls-policy-pure-mlkem-terraform"
+title = "TLS policy permits ML-KEM with no hybrid group"
+language = "terraform"
+pqc = "post-quantum"
+severity = "info"
+asset = "protocol"
+track = "A"
+recommendation = "This TLS policy permits ML-KEM and no hybrid group. Confirm that every client supports it, and run `torvon scan endpoint` to measure what is served."
+positive = ["terraform/tls-policy-pure-mlkem-terraform/positive-01.tf", "terraform/tls-policy-pure-mlkem-terraform/positive-02.tf"]
+negative = ["terraform/tls-policy-pure-mlkem-terraform/negative-01.tf", "terraform/tls-policy-pure-mlkem-terraform/negative-02.tf", "terraform/tls-policy-pure-mlkem-terraform/negative-03.tf", "terraform/tls-policy-pure-mlkem-terraform/negative-04.tf"]
+
+[rule.pattern]
+kind = "declaration"
+policy = "pure-mlkem"
+declarations = ["aws-lb-ssl-policy", "aws-cloudfront-viewer-policy"]

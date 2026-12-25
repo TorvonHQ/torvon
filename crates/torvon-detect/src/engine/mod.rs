@@ -22,6 +22,7 @@ mod query_run;
 mod query_text;
 mod rule_context;
 mod site_dedup;
+mod terraform;
 mod text_guard;
 mod value_resolver;
 mod variant_resolver;

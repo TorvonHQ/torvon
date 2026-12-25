@@ -22,7 +22,7 @@ use torvon_rules::{
 const CORPUS_DIR: &str = "corpus";
 
 /// The languages a rule may state, written out independently of the `Language` type.
-const RULE_LANGUAGE_VALUES: [&str; 6] = ["java", "go", "csharp", "ts", "js", "python"];
+const RULE_LANGUAGE_VALUES: [&str; 7] = ["java", "go", "csharp", "ts", "js", "terraform", "python"];
 
 const LOAD_BUDGET_RELEASE: Duration = Duration::from_millis(20);
 const LOAD_BUDGET_DEBUG: Duration = Duration::from_secs(1);

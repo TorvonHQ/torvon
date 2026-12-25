@@ -34,6 +34,8 @@ pub struct Report {
     pub coverage: Coverage,
     /// The title of each rule that has one, by rule id.
     pub rule_titles: BTreeMap<String, String>,
+    /// The recommendation of each rule, by rule id, without the note a finding may add.
+    pub rule_recommendations: BTreeMap<String, String>,
     /// Findings above informational that are not listed.
     pub above_informational_left_out: u32,
 }
@@ -68,6 +70,7 @@ impl Report {
             groups,
             coverage,
             rule_titles: rule_titles(input.rules),
+            rule_recommendations: rule_recommendations(input.rules),
             above_informational_left_out,
         })
     }
@@ -78,6 +81,14 @@ fn rule_titles(rules: &dyn RuleSet) -> BTreeMap<String, String> {
         .rules()
         .iter()
         .filter_map(|rule| Some((rule.id.clone(), rule.title.clone()?)))
+        .collect()
+}
+
+fn rule_recommendations(rules: &dyn RuleSet) -> BTreeMap<String, String> {
+    rules
+        .rules()
+        .iter()
+        .map(|rule| (rule.id.clone(), rule.recommendation.clone()))
         .collect()
 }
 

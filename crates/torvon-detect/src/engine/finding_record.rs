@@ -55,6 +55,7 @@ pub fn keep<'a>(
         track: resolved.track,
         status: resolved.status,
         primitive: resolved.primitive,
+        note: None,
     });
     found.findings.last_mut()
 }

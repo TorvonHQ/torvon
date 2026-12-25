@@ -176,8 +176,8 @@ fn other_json_and_config_files_are_not_source() {
 }
 
 #[test]
-fn the_configuration_languages_have_no_extension_and_eight_values_exist() {
-    assert_eq!(SourceLanguage::ALL.len(), 8);
+fn the_configuration_languages_have_no_extension_and_nine_values_exist() {
+    assert_eq!(SourceLanguage::ALL.len(), 9);
     assert!(SourceLanguage::Json.extensions().is_empty());
     assert!(SourceLanguage::Xml.extensions().is_empty());
     assert!(!SourceLanguage::all_extensions().contains(&"json"));
@@ -222,4 +222,34 @@ fn a_rule_goes_to_the_engine_of_its_language_and_grammar_only() {
             .collect();
         assert_eq!(taken, [only]);
     }
+}
+
+#[test]
+fn only_lowercase_tf_tofu_and_tfvars_extensions_are_terraform() {
+    for path in ["main.tf", "infra/kms.tofu", "prod.tfvars"] {
+        assert_eq!(
+            SourceLanguage::from_path(path),
+            Some(SourceLanguage::Terraform),
+            "{path}"
+        );
+    }
+    for path in [
+        "A.TF",
+        "a.tf.json",
+        "a.tfvars.json",
+        "a.tfstate",
+        "a.hcl",
+        "tf",
+    ] {
+        assert_eq!(SourceLanguage::from_path(path), None, "{path}");
+    }
+    assert_eq!(SourceLanguage::Terraform.name(), "terraform");
+    assert_eq!(
+        SourceLanguage::Terraform.extensions(),
+        ["tf", "tofu", "tfvars"]
+    );
+    assert_eq!(
+        SourceLanguage::grammars_of(Language::Terraform),
+        [SourceLanguage::Terraform]
+    );
 }

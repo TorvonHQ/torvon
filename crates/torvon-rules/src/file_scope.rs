@@ -18,6 +18,7 @@ impl Language {
             Self::Csharp => &["cs"],
             Self::Ts => &["ts", "tsx", "mts", "cts"],
             Self::Js => &["js", "jsx", "mjs", "cjs"],
+            Self::Terraform => &["tf", "tofu", "tfvars"],
             Self::Python => &["py"],
         }
     }

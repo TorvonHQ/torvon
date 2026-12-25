@@ -7,6 +7,7 @@
 use torvon_cbom::{AssetKind, Pqc};
 
 use crate::anti_pattern::AntiPattern;
+use crate::declaration_check::declaration_faults;
 use crate::example_path::{convention_fault, ExampleKind};
 use crate::rule::{Language, Pattern, Rule, Status, Track};
 use crate::rule_problem::ProblemKind;
@@ -40,6 +41,7 @@ pub(crate) fn faults(rule: &Rule) -> Vec<Fault> {
     found.extend(pqc_faults(rule));
     found.extend(variant_faults(rule));
     found.extend(import_faults(rule));
+    found.extend(declaration_faults(rule));
     found
 }
 
@@ -73,7 +75,7 @@ fn track_status_faults(rule: &Rule) -> Vec<Fault> {
 }
 
 /// Why a track and a status cannot go together, if they cannot.
-fn pairing_fault(track: Option<Track>, status: Option<Status>) -> Option<&'static str> {
+pub(crate) fn pairing_fault(track: Option<Track>, status: Option<Status>) -> Option<&'static str> {
     let status = status?;
     match track {
         None => Some("a status needs a track"),
@@ -217,7 +219,11 @@ fn pqc_faults(rule: &Rule) -> Vec<Fault> {
 }
 
 /// Why the pqc mark refuses a track or a status that is set, with the field that is set.
-fn mark_faults(pqc: Pqc, track: bool, status: bool) -> Vec<(&'static str, &'static str)> {
+pub(crate) fn mark_faults(
+    pqc: Pqc,
+    track: bool,
+    status: bool,
+) -> Vec<(&'static str, &'static str)> {
     let mut found = Vec::new();
     if track && pqc == Pqc::NotFlagged {
         found.push((

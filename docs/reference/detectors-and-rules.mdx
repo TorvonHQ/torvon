@@ -1,18 +1,37 @@
 ---
 title: "Languages and detection rules"
 sidebarTitle: "Detectors and rules"
-description: "Torvon Scan reads Java, C#, TypeScript, JavaScript, .NET configuration and dependency files. See how its detection rules are written as data."
+description: "Torvon Scan reads Java, C#, TypeScript, JavaScript, Terraform, .NET configuration and dependency files. See how its detection rules are written as data."
 ---
 
 ## What is analyzed
 
-- **Source code:** Java, C#, TypeScript and JavaScript. `torvon langs list` prints the ids: `java`, `csharp`, `ts`, `js`.
+- **Source code:** Java, C#, TypeScript and JavaScript. `torvon langs list` prints the ids: `java`, `csharp`, `ts`, `js`, `terraform`.
+- **Terraform:** `*.tf` and `*.tofu` files, and `*.tfvars` files for private keys, for some resources of the `hashicorp/aws` and `hashicorp/tls` providers. See [Terraform](#terraform).
 - **.NET configuration:** Kestrel endpoints and certificates and `machineKey` in `appsettings*.json`, `web.config` (including `web.*.config`) and `app.config`.
 - **Dependency files:** Maven, Gradle, NuGet and npm (`package.json`, `package-lock.json`, `npm-shrinkwrap.json`), for a built-in list of cryptographic libraries. A `package.json` under `node_modules` is not read.
 
 Source code in other languages, including Go and Python, is not analyzed. See [Limits](/reference/limits).
 
 `torvon rules list` shows the built-in rules, and `torvon rules list --lang java` limits them to one language.
+
+## Terraform
+
+The rules read what a file declares. They do not say what is deployed, and nothing is run: no `terraform init`, `plan` or state.
+
+| Declared | What is reported |
+|---|---|
+| `aws_kms_key`, `aws_kms_external_key` | RSA, elliptic curve, SM2 and post-quantum key specs. `key_usage` decides the track |
+| `aws_acm_certificate` | The key algorithm of a requested certificate. An imported certificate is not read |
+| `aws_acmpca_certificate_authority` | The key algorithm of the private authority |
+| `aws_lb_listener`, `aws_alb_listener` | What the `ssl_policy` permits: RSA key exchange, no ML-KEM group, TLS 1.0 or 1.1, hybrid or pure ML-KEM |
+| `aws_cloudfront_distribution` | What the viewer `minimum_protocol_version` permits. With `cloudfront_default_certificate = true` the policy is `TLSv1`, whatever is written. Every CloudFront policy is listed as hybrid, because AWS offers its ML-KEM groups with TLS 1.3 and every policy offers TLS 1.3 (AWS documentation read on 2026-12-25) |
+| `tls_private_key` | The algorithm and size of the key Terraform generates |
+| A private key block in a `.tf`, `.tofu` or `.tfvars` file | A critical finding. The key itself is never written to a report |
+
+- A value is read when it is written in the file or comes from a `locals` value of the same file. A value that is written but cannot be read, including a policy name that is not in the built-in table, is reported as informational `unresolved-value-terraform`, never as safe. An absent argument with no documented default gives no finding.
+- When an argument is absent and the provider documents a default, the default is used and the recommendation says that the value may be a default. An override file (`override.tf`, `*_override.tf`) gets no default.
+- A listener finding names the policy. To measure what a server offers, run [`torvon scan endpoint`](/reference/scan-endpoint).
 
 ## Hybrid key exchange in JavaScript and TypeScript
 
@@ -26,7 +45,7 @@ Besides Node crypto and Web Crypto, the TypeScript and JavaScript rules recogniz
 
 ## How a rule works
 
-Detection uses a tree-sitter parse of the file and rules written as data. Rules are TOML files, one per language, such as `java.toml`, with an optional `<language>-config.toml` for configuration files. They are embedded in the binary when it is built. The tool never reads rules from the scanned repository, the working directory or the network.
+Detection uses a tree-sitter parse of the file and rules written as data. Rules are TOML files, such as `java.toml`, with an optional `<language>-config.toml` for configuration files. The Terraform resources, defaults and TLS policies are data in their own files, one set per provider. They are embedded in the binary when it is built. The tool never reads rules from the scanned repository, the working directory or the network.
 
 - A rule reports what its pattern matches. A pattern that cannot tell a real use from a lookalike does not ship.
 - Every rule states a `pqc` classification, and a `vulnerable` rule states the algorithm `family`. Track, status and primitive may depend on the algorithm name the rule matched: `x25519` is key agreement and `ed25519` a signature.
