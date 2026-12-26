@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4](https://github.com/TorvonHQ/torvon/compare/v0.1.3...v0.1.4) - 2026-12-26
+
+### Bug fixes
+
+- classify hybrid kem curves in javascript and typescript ([#44](https://github.com/TorvonHQ/torvon/pull/44))
+
+### Features
+
+- scan terraform declarations for aws and tls resources ([#56](https://github.com/TorvonHQ/torvon/pull/56))
+
 ## [0.1.3](https://github.com/TorvonHQ/torvon/compare/v0.1.2...v0.1.3) - 2026-12-20
 
 ### Features
