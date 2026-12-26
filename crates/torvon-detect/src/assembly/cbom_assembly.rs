@@ -47,11 +47,16 @@ pub fn assemble(
     Ok(content)
 }
 
-/// The text of the size band when it applies and has one, else the rule's.
+/// The rule's recommendation, or the text of the size band when it applies and has one, with
+/// the note of this finding after it.
 fn recommendation_of(raw: &RawFinding) -> String {
-    band_of(raw)
-        .and_then(|band| band.recommendation.clone())
-        .unwrap_or_else(|| raw.rule.recommendation.clone())
+    let text = band_of(raw)
+        .and_then(|band| band.recommendation.as_deref())
+        .unwrap_or(&raw.rule.recommendation);
+    match &raw.note {
+        Some(note) => format!("{text} {note}"),
+        None => text.to_string(),
+    }
 }
 
 /// The name of the asset, and the written name when the two differ. The canonical name is
@@ -108,6 +113,7 @@ mod tests {
             track: Some(Track::A),
             status: Some(Status::Collectable),
             primitive: Some(Primitive::KeyAgree),
+            note: None,
         };
         let file = AnalyzedFile {
             path: "src/a.ts".to_string(),

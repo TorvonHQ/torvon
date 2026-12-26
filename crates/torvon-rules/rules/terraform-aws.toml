@@ -1,0 +1,63 @@
+schema = 1
+
+# Arguments of the hashicorp/aws provider that declaration rules read.
+
+[[declaration]]
+id = "aws-kms-key-spec"
+provider = "aws"
+resources = ['aws_kms_key']
+argument = "customer_master_key_spec"
+default = "SYMMETRIC_DEFAULT"
+source = "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/kms_key.html.markdown"
+read = "2026-12-24"
+quiet = ['SYMMETRIC_DEFAULT', 'HMAC_[0-9]+']
+
+[[declaration]]
+id = "aws-kms-external-key-spec"
+provider = "aws"
+resources = ['aws_kms_external_key']
+argument = "key_spec"
+default = "SYMMETRIC_DEFAULT"
+source = "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/kms_external_key.html.markdown"
+read = "2026-12-24"
+quiet = ['SYMMETRIC_DEFAULT', 'HMAC_[0-9]+']
+
+[[declaration]]
+id = "aws-acm-key-algorithm"
+provider = "aws"
+resources = ['aws_acm_certificate']
+argument = "key_algorithm"
+default = "RSA_2048"
+source = "https://docs.aws.amazon.com/cli/latest/reference/acm/request-certificate.html"
+read = "2026-12-24"
+when_present = "domain_name"
+
+[[declaration]]
+id = "aws-private-ca-key-algorithm"
+provider = "aws"
+resources = ['aws_acmpca_certificate_authority']
+block = "certificate_authority_configuration"
+argument = "key_algorithm"
+
+[[declaration]]
+id = "aws-lb-ssl-policy"
+policy_set = "load_balancer"
+provider = "aws"
+resources = ["aws_lb_listener", "aws_alb_listener"]
+argument = "ssl_policy"
+default = "ELBSecurityPolicy-2016-08"
+source = "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/lb_listener.html.markdown"
+read = "2026-12-24"
+when_value = { argument = "protocol", values = ["HTTPS", "TLS"] }
+
+[[declaration]]
+id = "aws-cloudfront-viewer-policy"
+policy_set = "cloudfront"
+provider = "aws"
+resources = ["aws_cloudfront_distribution"]
+block = "viewer_certificate"
+argument = "minimum_protocol_version"
+default = "TLSv1"
+source = "https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/cloudfront_distribution.html.markdown"
+read = "2026-12-25"
+forced = { argument = "cloudfront_default_certificate", values = ["true"], value = "TLSv1" }

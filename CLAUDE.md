@@ -6,7 +6,7 @@ Rust command line tool that scans source repositories for cryptographic assets (
 
 - `scan repo` is read-only on the scanned repository, and no command sends telemetry. `scan repo`, `validate`, `rules` and `langs` make no network call. `scan endpoint` connects only to the targets given, and no crate except `torvon-net` may use the network.
 - Findings, reports and errors never contain key, certificate or secret material.
-- Detectors: Java, Go, C#, TypeScript, JavaScript. Parsing is tree-sitter plus rules written as data in `crates/torvon-rules/rules/*.toml`.
+- Detectors: Java, Go, C#, TypeScript, JavaScript, Terraform. Parsing is tree-sitter plus rules written as data in `crates/torvon-rules/rules/*.toml`.
 - Exit codes: 0 clean, 1 findings at or above `--fail-on`, 2 tool error.
 - Do not state regulatory requirements, deadlines, fines or quantum timelines in code, rules, reports or docs.
 

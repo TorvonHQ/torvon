@@ -53,3 +53,13 @@ A rule with `asset = "material"` states `material` (`initialization-vector`, `no
 ## Equivalent names
 
 `algorithm-names.toml` lists, per `[[name]]`, a `canonical` name, the `written` names that mean it and optionally one `language`. A lookup ignores letter case and nothing else. A written name under two canonical names for one language is refused.
+
+## Declaration rules (Terraform)
+
+A rule with `kind = "declaration"` reads the arguments of resources. No resource, argument, value or policy name is in Rust code: a new provider is new data, in its own files.
+
+- `[[declaration]]`: `id`, `provider`, `resources`, `argument`, and optionally `block`, `default` (with `source` and `read`), `quiet` values that give no finding, `when_present`, `when_value` (sibling values ignore letter case), `forced` and `policy_set`.
+- `[[tls_policy]]`: `provider`, optionally `set`, `name`, `min_version`, `rsa_key_exchange`, `mlkem`, `source` and `read`.
+- A rule pattern takes one of: `[[rule.pattern.mapping]]` (declarations of one provider, `value` entries and, optionally, a `usage` argument), `policy` with `declarations` for a listener rule, or `on = "unresolved"` for a value that cannot be determined.
+
+Rule ids, titles and recommendations do not name a provider. `match` and `quiet` expressions cover the whole value and respect letter case.

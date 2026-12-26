@@ -31,7 +31,15 @@ fn tree_with_default_folders() -> TempDir {
     let dir = TempDir::new().expect("temp dir");
     put(dir.path(), "src/main.rs", "fn main() {}");
     put(dir.path(), "README.md", "hello");
-    for folder in [".git", "node_modules", "vendor", "target", "bin", "obj"] {
+    for folder in [
+        ".git",
+        ".terraform",
+        "node_modules",
+        "vendor",
+        "target",
+        "bin",
+        "obj",
+    ] {
         put(dir.path(), &format!("{folder}/inside.txt"), "x");
     }
     dir
@@ -48,8 +56,20 @@ fn default_folders_are_not_offered() {
 fn default_folders_are_walked_when_defaults_are_off() {
     let dir = tree_with_default_folders();
     let source = open(dir.path(), false, &[]);
-    assert_eq!(source.files().len(), 8);
+    assert_eq!(source.files().len(), 9);
     assert!(names(&source).contains(&"node_modules/inside.txt".to_string()));
+}
+
+#[test]
+fn downloaded_terraform_modules_are_skipped_by_default() {
+    let dir = TempDir::new().expect("temp dir");
+    put(dir.path(), "main.tf", "x");
+    put(dir.path(), "infra/.terraform/modules/lb/main.tf", "x");
+    assert_eq!(names(&open(dir.path(), true, &[])), ["main.tf"]);
+    assert_eq!(
+        names(&open(dir.path(), false, &[])),
+        ["infra/.terraform/modules/lb/main.tf", "main.tf"]
+    );
 }
 
 #[test]

@@ -131,7 +131,7 @@ fn coverage_lists_nine_counters_and_the_fixed_not_measured_list() {
         Some(9)
     );
     assert_eq!(coverage["findings_left_out"], 0);
-    assert_eq!(coverage["not_measured"].as_array().map(Vec::len), Some(20));
+    assert_eq!(coverage["not_measured"].as_array().map(Vec::len), Some(23));
 }
 
 #[test]
@@ -334,4 +334,23 @@ fn a_written_name_is_carried_only_when_the_finding_has_one() {
     assert!(parse(&render(&sample()))["findings"][0]
         .get("name_as_written")
         .is_none());
+}
+
+#[test]
+fn findings_of_one_rule_with_different_notes_keep_their_own_text() {
+    let data = report_fixture::one_rule_with_a_note();
+    let report = report_fixture::build(
+        &data,
+        &ScanSummary::default(),
+        &report_fixture::empty_rules(),
+    );
+    let document = parse(&render(&report));
+    let groups = document["groups"].as_array().expect("groups");
+    let texts: Vec<_> = groups
+        .iter()
+        .map(|group| (&group["recommendation"], &group["locations"][0]["file"]))
+        .collect();
+    assert_eq!(groups.len(), 2);
+    assert_eq!(texts[0], (&"fix R".into(), &"a.go".into()));
+    assert_eq!(texts[1], (&"fix R (kind argument)".into(), &"b.go".into()));
 }

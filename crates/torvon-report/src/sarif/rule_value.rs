@@ -7,7 +7,7 @@ use torvon_cbom::{Pqc, Severity};
 
 use super::result_value::{level, rule_id};
 use crate::display_text::visible;
-use crate::model::{FindingView, LibraryView};
+use crate::model::{FindingView, LibraryView, Report};
 
 /// GitHub rejects a description longer than this many characters.
 const MAX_DESCRIPTION_CHARS: usize = 1024;
@@ -59,12 +59,12 @@ fn rule((id, recommendation, severity, pqc): Source<'_>, title: Option<&String>)
     })
 }
 
-/// One descriptor per rule id listed, in rule id order, taken from its first result (for a
-/// finding rule, the most serious one).
+/// One descriptor per rule id listed, in rule id order: severity and mark from its first result
+/// (for a finding rule, the most serious one), the text from the rule.
 pub(super) fn rules(
     findings: &[FindingView],
     libraries: &[LibraryView],
-    titles: &BTreeMap<String, String>,
+    report: &Report,
 ) -> Vec<Value> {
     let of_findings = findings
         .iter()
@@ -80,6 +80,11 @@ pub(super) fn rules(
     }
     first
         .into_values()
-        .map(|source| rule(source, titles.get(source.0)))
+        .map(|(id, recommendation, severity, pqc)| {
+            let catalogued = report.rule_recommendations.get(id);
+            let recommendation = catalogued.map_or(recommendation, String::as_str);
+            let source = (id, recommendation, severity, pqc);
+            rule(source, report.rule_titles.get(id))
+        })
         .collect()
 }

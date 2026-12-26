@@ -7,13 +7,14 @@
 use std::sync::Arc;
 
 use regex::bytes::{Regex, RegexBuilder, RegexSet, RegexSetBuilder};
-use torvon_rules::{LetterCase, Pattern, Rule, SCANNER_REGEX_SIZE_LIMIT};
+use torvon_rules::{Declaration, LetterCase, Pattern, Rule, TlsPolicy, SCANNER_REGEX_SIZE_LIMIT};
 use tree_sitter::Query;
 
 use super::engine_error::EngineError;
 use super::family_resolver::FamilyResolver;
 use super::query_rule::{self, ALGORITHM, FINDING, IMPORT_RECEIVER, KEY_SIZE, KEY_SIZE_MAYBE};
 use super::rule_context::ContextCheck;
+use super::terraform::Table;
 use super::variant_resolver::VariantResolver;
 use super::whole_name::whole_name_regex;
 use crate::language::{grammar, helper_patterns, SourceLanguage};
@@ -25,6 +26,8 @@ pub enum Matcher {
     Query,
     /// A regular expression over the (masked) text.
     Regex(Regex),
+    /// Evaluated over the resources of a Terraform file.
+    Declaration,
 }
 
 /// One rule ready to run.
@@ -116,6 +119,10 @@ pub struct LanguageEngine {
     /// some rule names no word, so every file must be parsed. Checked on the raw bytes, which
     /// hold every word the comment-masked text holds, so it never skips a file a rule could match.
     pub prefilter: Option<RegexSet>,
+    /// What the declaration rules read; set by [`Self::with_declarations`].
+    pub declared: Option<Table>,
+    /// Whether a file is checked for cost before it is parsed.
+    pub guarded: bool,
 }
 
 impl LanguageEngine {
@@ -139,6 +146,7 @@ impl LanguageEngine {
                     Matcher::Query
                 }
                 Pattern::Regex { expression, .. } => Matcher::Regex(regex_of(rule, expression)?),
+                Pattern::Declaration { .. } => Matcher::Declaration,
             };
             compiled.push(compile(rule, matcher)?);
         }
@@ -158,7 +166,20 @@ impl LanguageEngine {
             query_rules,
             captures,
             query,
+            declared: None,
+            guarded: language == SourceLanguage::Terraform,
         })
+    }
+
+    /// The same engine able to evaluate its declaration rules over `declarations`.
+    pub fn with_declarations(
+        mut self,
+        declarations: &[Declaration],
+        policies: &[TlsPolicy],
+    ) -> Result<Self, EngineError> {
+        let table = Table::new(&self.rules, declarations, policies)?;
+        self.declared = (!table.is_empty()).then_some(table);
+        Ok(self)
     }
 }
 

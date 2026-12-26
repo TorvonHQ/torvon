@@ -3,13 +3,13 @@
   "theme": "sequoia",
   "version": 2,
   "colors": {
-    "primary": "#1F5BFF",
-    "light": "#A9C1E0",
-    "dark": "#1849CC"
+    "primary": "#1F55D0",
+    "light": "#5C86EE",
+    "dark": "#1A48B2"
   },
   "background": {
     "color": {
-      "light": "#F2F3F5",
+      "light": "#EDF1F6",
       "dark": "#0A0E14"
     }
   },
@@ -17,7 +17,7 @@
     "family": "Geist"
   },
   "name": "Torvon Scan",
-  "description": "Documentation for Torvon Scan, an open source command line tool that finds cryptography in source code and writes a CycloneDX 1.6 CBOM.",
+  "description": "Documentation for Torvon Scan, an open-source scanner that inventories cryptography in source code and TLS endpoints and writes a CycloneDX 1.6 CBOM.",
   "seo": {
     "organization": {
       "name": "Torvon",
@@ -35,12 +35,15 @@
   },
   "navbar": {
     "links": [
-      { "label": "GitHub", "href": "https://github.com/TorvonHQ/torvon" },
       {
-        "label": "torvon.io",
-        "href": "https://torvon.io"
+        "icon": "github",
+        "label": "GitHub",
+        "href": "https://github.com/TorvonHQ/torvon"
       }
     ]
+  },
+  "footer": {
+    "socials": { "github": "https://github.com/TorvonHQ/torvon" }
   },
   "metadata": {
     "timestamp": true
@@ -48,10 +51,14 @@
   "contextual": {
     "options": ["copy", "view", "claude", "chatgpt"]
   },
+  "icons": {
+    "library": "lucide"
+  },
   "styling": {
     "codeblocks": {
-      "themes": {
-        "light": "github-light"
+      "theme": {
+        "light": "github-light",
+        "dark": "poimandres"
       }
     }
   },

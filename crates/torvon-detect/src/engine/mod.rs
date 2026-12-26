@@ -26,6 +26,7 @@ mod rsa_signature;
 mod rule_context;
 mod site_dedup;
 mod size_band;
+mod terraform;
 mod text_guard;
 mod unvalued_names;
 mod value_resolver;

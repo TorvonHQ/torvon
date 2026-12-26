@@ -137,7 +137,7 @@ fn no_findings_gives_an_empty_report_that_still_has_coverage() {
     assert!(report.coverage.languages.is_empty());
     assert_eq!(report.coverage.files_analyzed, 0);
     assert_eq!(report.coverage.findings_left_out, 0);
-    assert_eq!(NOT_MEASURED.len(), 20);
+    assert_eq!(NOT_MEASURED.len(), 23);
 }
 
 #[test]
@@ -158,7 +158,7 @@ fn the_coverage_lists_the_searched_languages_only() {
     };
     assert_eq!(
         names(&CbomContent::default()),
-        ["java", "csharp", "ts", "js"]
+        ["java", "csharp", "ts", "js", "terraform"]
     );
     let only_csharp = CbomContent {
         coverage: Some(torvon_cbom::Coverage {

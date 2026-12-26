@@ -59,6 +59,7 @@ pub enum Lang {
     Csharp,
     Ts,
     Js,
+    Terraform,
 }
 
 impl From<Lang> for torvon_rules::Language {
@@ -68,6 +69,7 @@ impl From<Lang> for torvon_rules::Language {
             Lang::Csharp => Self::Csharp,
             Lang::Ts => Self::Ts,
             Lang::Js => Self::Js,
+            Lang::Terraform => Self::Terraform,
         }
     }
 }

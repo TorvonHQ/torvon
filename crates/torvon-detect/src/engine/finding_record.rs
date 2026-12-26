@@ -70,6 +70,7 @@ pub fn keep<'a>(
         track: resolved.track,
         status: resolved.status,
         primitive: resolved.primitive.filter(|_| asset == AssetKind::Algorithm),
+        note: None,
     });
     found.findings.last_mut()
 }

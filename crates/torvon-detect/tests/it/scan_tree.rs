@@ -99,7 +99,7 @@ fn the_mixed_tree_cbom_validates_and_records_the_coverage() {
     let text = to_cbom_json(&outcome.content, &stamp()).expect("serialize");
     assert_eq!(validate_cbom(text.as_bytes()), Verdict::Valid, "{text}");
     assert!(text.contains("\"torvon:files-analyzed\""));
-    assert!(text.contains("\"java,csharp,ts,js\""));
+    assert!(text.contains("\"java,csharp,ts,js,terraform\""));
     assert!(text.contains("\"torvon:not-measured:0\""));
 }
 

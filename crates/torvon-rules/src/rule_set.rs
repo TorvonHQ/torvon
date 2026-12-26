@@ -1,8 +1,10 @@
 //! The port detectors read rules through, and its loaded implementation.
 
+use crate::declaration::Declaration;
 use crate::library::Library;
 use crate::name_catalogue::NameCatalogue;
 use crate::rule::{Language, Rule};
+use crate::tls_policy::TlsPolicy;
 
 /// A set of validated rules in a stable order.
 pub trait RuleSet {
@@ -24,6 +26,16 @@ pub trait RuleSet {
     fn names(&self) -> &NameCatalogue {
         static NONE: NameCatalogue = NameCatalogue::EMPTY;
         &NONE
+    }
+
+    /// Terraform arguments that declaration rules read, sorted by id.
+    fn declarations(&self) -> &[Declaration] {
+        &[]
+    }
+
+    /// Named TLS policies, sorted by provider and name.
+    fn tls_policies(&self) -> &[TlsPolicy] {
+        &[]
     }
 
     /// What the tool detects: rules and known libraries together.
@@ -48,6 +60,8 @@ pub struct LoadedRuleSet {
     rules: Vec<Rule>,
     libraries: Vec<Library>,
     names: NameCatalogue,
+    declarations: Vec<Declaration>,
+    tls_policies: Vec<TlsPolicy>,
 }
 
 impl LoadedRuleSet {
@@ -59,7 +73,23 @@ impl LoadedRuleSet {
             rules,
             libraries: Vec::new(),
             names: NameCatalogue::default(),
+            declarations: Vec::new(),
+            tls_policies: Vec::new(),
         }
+    }
+
+    /// The same set with these declarations and policies, sorted.
+    #[must_use]
+    pub(crate) fn with_terraform(
+        mut self,
+        mut declarations: Vec<Declaration>,
+        mut policies: Vec<TlsPolicy>,
+    ) -> Self {
+        declarations.sort_by(|a, b| a.id.cmp(&b.id));
+        policies.sort_by(|a, b| (&a.provider, &a.name).cmp(&(&b.provider, &b.name)));
+        self.declarations = declarations;
+        self.tls_policies = policies;
+        self
     }
 
     /// The same set with these libraries, sorted by id.
@@ -91,6 +121,14 @@ impl RuleSet for LoadedRuleSet {
 
     fn libraries(&self) -> &[Library] {
         &self.libraries
+    }
+
+    fn declarations(&self) -> &[Declaration] {
+        &self.declarations
+    }
+
+    fn tls_policies(&self) -> &[TlsPolicy] {
+        &self.tls_policies
     }
 }
 

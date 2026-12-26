@@ -13,6 +13,7 @@ pub fn grammar(language: SourceLanguage) -> tree_sitter::Language {
         SourceLanguage::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
         SourceLanguage::Js => tree_sitter_javascript::LANGUAGE.into(),
         SourceLanguage::Csharp => tree_sitter_c_sharp::LANGUAGE.into(),
+        SourceLanguage::Terraform => tree_sitter_hcl::LANGUAGE.into(),
         SourceLanguage::Json => tree_sitter_json::LANGUAGE.into(),
         SourceLanguage::Xml => tree_sitter_xml::LANGUAGE_XML.into(),
     }
@@ -93,7 +94,8 @@ pub const fn helper_patterns(language: SourceLanguage) -> &'static str {
         SourceLanguage::Ts | SourceLanguage::Tsx => TYPESCRIPT_HELPER_PATTERNS,
         SourceLanguage::Js => JAVASCRIPT_HELPER_PATTERNS,
         SourceLanguage::Csharp => CSHARP_HELPER_PATTERNS,
-        SourceLanguage::Json => "(comment) @comment
+        // Terraform has no constants for the query to resolve: the declaration reader does.
+        SourceLanguage::Json | SourceLanguage::Terraform => "(comment) @comment
 ",
         SourceLanguage::Xml => "(Comment) @comment
 ",
@@ -113,7 +115,11 @@ mod tests {
                 .expect("the helper patterns compile");
             let names = query.capture_names();
             assert!(names.contains(&"comment"), "{}: comment", language.name());
-            if language.config_grammar().is_none() {
+            let comments_only =
+                language.config_grammar().is_some() || language == SourceLanguage::Terraform;
+            if comments_only {
+                assert_eq!(names, ["comment"], "{}", language.name());
+            } else {
                 for wanted in ["const_name", "const_value", "assigned"] {
                     assert!(names.contains(&wanted), "{}: {wanted}", language.name());
                 }
@@ -129,8 +135,6 @@ mod tests {
                         language.name()
                     );
                 }
-            } else {
-                assert_eq!(names, ["comment"], "{}", language.name());
             }
         }
     }

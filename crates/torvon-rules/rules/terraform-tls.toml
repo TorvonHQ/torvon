@@ -1,0 +1,9 @@
+schema = 1
+
+# Arguments of the hashicorp/tls provider that declaration rules read.
+
+[[declaration]]
+id = "tls-private-key-algorithm"
+provider = "tls"
+resources = ['tls_private_key']
+argument = "algorithm"

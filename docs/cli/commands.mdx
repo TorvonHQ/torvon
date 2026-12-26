@@ -40,7 +40,7 @@ torvon scan repo . --out ./report --fail-on high --strict
 
 - With one `--format` and no `--out`, the result goes to stdout. With several formats, `--out` is required.
 - Progress and warnings always go to stderr.
-- The scan reads only source files in the [supported languages](/reference/detectors-and-rules), .NET configuration files and dependency files. The summary line on stderr counts what was skipped.
+- The scan reads only source files in the [supported languages](/reference/detectors-and-rules), Terraform files included, .NET configuration files and dependency files. The summary line on stderr counts what was skipped.
 - Environment variables named `TORVON_*` override the matching options. `TORVON_VERBOSE=1` acts as `--verbose`, and `--quiet` wins over it.
 
 Every option is on [Flags and exit codes](/cli/flags-and-exit-codes).
@@ -79,7 +79,7 @@ torvon rules list --lang java
 
 ## langs list
 
-Prints the values `--lang` accepts, one per line: `java`, `csharp`, `ts` and `js`.
+Prints the values `--lang` accepts, one per line: `java`, `csharp`, `ts`, `js` and `terraform`.
 
 ```sh
 torvon langs list

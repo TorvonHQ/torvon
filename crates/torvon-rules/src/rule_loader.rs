@@ -6,6 +6,8 @@ use std::collections::HashMap;
 
 use toml::Value;
 
+use crate::declaration::{build_declaration, Declaration};
+use crate::declaration_check::reference_faults;
 use crate::library::Library;
 use crate::library_loader::{build_library, repeated_packages};
 use crate::rule::{Language, Rule};
@@ -13,7 +15,8 @@ use crate::rule_fields::build_rule;
 use crate::rule_limits::{MAX_FILE_BYTES, MAX_PROBLEMS, MAX_RULES_PER_FILE};
 use crate::rule_problem::{echo, ProblemKind, RuleProblem, FILE_LEVEL};
 use crate::rule_set::LoadedRuleSet;
-use crate::rule_text::{read_document, RawDocument};
+use crate::rule_text::{read_document, RawDocument, RawRule};
+use crate::tls_policy::{build_tls_policy, TlsPolicy};
 
 const SUPPORTED_SCHEMA: i64 = 1;
 const BYTE_ORDER_MARK: &[u8] = &[0xEF, 0xBB, 0xBF];
@@ -51,6 +54,26 @@ impl Problems {
 struct Entries {
     rules: Vec<(String, Rule)>,
     libraries: Vec<(String, Library)>,
+    declarations: Vec<(String, Declaration)>,
+    tls_policies: Vec<(String, TlsPolicy)>,
+}
+
+impl Entries {
+    fn extend(&mut self, more: Entries) {
+        self.rules.extend(more.rules);
+        self.libraries.extend(more.libraries);
+        self.declarations.extend(more.declarations);
+        self.tls_policies.extend(more.tls_policies);
+    }
+
+    fn into_set(self) -> LoadedRuleSet {
+        fn values<T>(entries: Vec<(String, T)>) -> Vec<T> {
+            entries.into_iter().map(|(_, value)| value).collect()
+        }
+        LoadedRuleSet::new(values(self.rules))
+            .with_libraries(values(self.libraries))
+            .with_terraform(values(self.declarations), values(self.tls_policies))
+    }
 }
 
 /// Loads every source, each given as a name and its bytes. Returns the sorted set, or every
@@ -60,21 +83,21 @@ pub fn load_rules(sources: &[(&str, &[u8])]) -> Result<LoadedRuleSet, Vec<RulePr
     let mut entries = Entries::default();
     for (name, bytes) in sources {
         match load_source(name, bytes) {
-            Ok(found) => {
-                entries.rules.extend(found.rules);
-                entries.libraries.extend(found.libraries);
-            }
+            Ok(found) => entries.extend(found),
             Err(found) => problems.add(found),
         }
     }
     problems.add(repeated_ids(&entries));
     problems.add(repeated_packages(&entries.libraries));
+    problems.add(reference_faults(
+        &entries.rules,
+        &entries.declarations,
+        &entries.tls_policies,
+    ));
     if problems.total > 0 {
         return Err(problems.finish());
     }
-    let rules = entries.rules.into_iter().map(|(_, rule)| rule).collect();
-    let libraries = entries.libraries.into_iter().map(|(_, found)| found);
-    Ok(LoadedRuleSet::new(rules).with_libraries(libraries.collect()))
+    Ok(entries.into_set())
 }
 
 /// One source: the size limit, the text, the schema, then each rule.
@@ -98,29 +121,22 @@ fn load_source(name: &str, bytes: &[u8]) -> Result<Entries, Vec<RuleProblem>> {
     };
     let document = read_document(name, text)?;
     check_document(name, &document)?;
-    let (rules, libraries) = build_entries(name, &document)?;
-    check_file_language(name, &rules)?;
-    let named = |name: &str| name.to_string();
-    Ok(Entries {
-        rules: rules.into_iter().map(|rule| (named(name), rule)).collect(),
-        libraries: libraries
-            .into_iter()
-            .map(|found| (named(name), found))
-            .collect(),
-    })
+    let entries = build_entries(name, &document)?;
+    check_file_language(name, &entries.rules)?;
+    Ok(entries)
 }
 
 /// A file named for a language (`java.toml`) holds rules of that language only. A source
 /// whose stem is not a language name, such as a test string, is not checked.
-fn check_file_language(name: &str, rules: &[Rule]) -> Result<(), Vec<RuleProblem>> {
+fn check_file_language(name: &str, rules: &[(String, Rule)]) -> Result<(), Vec<RuleProblem>> {
     let stem = name.strip_suffix(".toml").unwrap_or(name);
     if Language::parse(stem).is_none() {
         return Ok(());
     }
     let problems: Vec<RuleProblem> = rules
         .iter()
-        .filter(|rule| rule.language.as_str() != stem)
-        .map(|rule| {
+        .filter(|(_, rule)| rule.language.as_str() != stem)
+        .map(|(_, rule)| {
             let detail = format!("a rule in {name} must have language {stem}");
             RuleProblem::new(
                 name,
@@ -161,7 +177,11 @@ fn check_document(name: &str, document: &RawDocument) -> Result<(), Vec<RuleProb
             )]);
         }
     }
-    if document.rules.len() + document.libraries.len() > MAX_RULES_PER_FILE {
+    let count = document.rules.len()
+        + document.libraries.len()
+        + document.declarations.len()
+        + document.tls_policies.len();
+    if count > MAX_RULES_PER_FILE {
         let detail = format!("more than {MAX_RULES_PER_FILE} rules and libraries in one file");
         return Err(vec![file_problem(
             name,
@@ -173,9 +193,24 @@ fn check_document(name: &str, document: &RawDocument) -> Result<(), Vec<RuleProb
     Ok(())
 }
 
-type Built = (Vec<Rule>, Vec<Library>);
+/// Builds every table of one kind, each with the name of its file; problems go to `problems`.
+fn built<T>(
+    name: &str,
+    tables: &[RawRule],
+    build: impl Fn(&str, &RawRule) -> Result<T, Vec<RuleProblem>>,
+    problems: &mut Vec<RuleProblem>,
+) -> Vec<(String, T)> {
+    let mut found = Vec::with_capacity(tables.len());
+    for raw in tables {
+        match build(name, raw) {
+            Ok(value) => found.push((name.to_string(), value)),
+            Err(more) => problems.extend(more),
+        }
+    }
+    found
+}
 
-fn build_entries(name: &str, document: &RawDocument) -> Result<Built, Vec<RuleProblem>> {
+fn build_entries(name: &str, document: &RawDocument) -> Result<Entries, Vec<RuleProblem>> {
     let mut problems: Vec<RuleProblem> = document
         .extra_keys
         .iter()
@@ -188,22 +223,24 @@ fn build_entries(name: &str, document: &RawDocument) -> Result<Built, Vec<RulePr
             )
         })
         .collect();
-    let mut rules = Vec::with_capacity(document.rules.len());
-    for raw in &document.rules {
-        match build_rule(name, raw) {
-            Ok(rule) => rules.push(rule),
-            Err(found) => problems.extend(found),
-        }
-    }
-    let mut libraries = Vec::with_capacity(document.libraries.len());
-    for raw in &document.libraries {
-        match build_library(name, raw) {
-            Ok(library) => libraries.push(library),
-            Err(found) => problems.extend(found),
-        }
-    }
+    let entries = Entries {
+        rules: built(name, &document.rules, build_rule, &mut problems),
+        libraries: built(name, &document.libraries, build_library, &mut problems),
+        declarations: built(
+            name,
+            &document.declarations,
+            build_declaration,
+            &mut problems,
+        ),
+        tls_policies: built(
+            name,
+            &document.tls_policies,
+            build_tls_policy,
+            &mut problems,
+        ),
+    };
     if problems.is_empty() {
-        Ok((rules, libraries))
+        Ok(entries)
     } else {
         Err(problems)
     }

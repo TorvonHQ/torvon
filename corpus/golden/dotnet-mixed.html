@@ -126,9 +126,9 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <a href="#section-0">Post-quantum</a>
 <a href="#section-1">Summary</a>
 <a href="#section-2">Coverage</a>
-<a href="#section-3">Groups<span class="count">8</span></a>
+<a href="#section-3">Groups<span class="count">9</span></a>
 <a href="#section-4">Findings<span class="count">14</span></a>
-<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-290</span>
+<span class="tool">torvon 0.0.0 (REV) cyclonedx-1.6 rules-303</span>
 </nav>
 <main>
 <h1>Scan result</h1>
@@ -191,6 +191,7 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <tr><td class="mono">csharp</td><td class="n">39</td><td class="n">6</td><td class="n">0</td></tr>
 <tr><td class="mono">ts</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
 <tr><td class="mono">js</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="mono">terraform</td><td class="n">13</td><td class="n">0</td><td class="n">0</td></tr>
 </tbody>
 </table>
 </div>
@@ -226,12 +227,15 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li>Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables</li>
 <li>Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python</li>
 <li>Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read</li>
-<li>Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off</li>
+<li>Folders skipped by default (.git, .terraform, node_modules, vendor, target, bin, obj), unless default exclusions are turned off</li>
 <li>Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve</li>
 <li>Cryptographic APIs and libraries that no built-in rule covers</li>
-<li>Post-quantum algorithms in languages other than Java, TypeScript and JavaScript</li>
+<li>Post-quantum algorithms in languages other than Java, TypeScript, JavaScript and Terraform</li>
 <li>Committed key, keystore and certificate files</li>
-<li>TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files</li>
+<li>TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Helm), and the secrets, keys and encoded certificates written in those files</li>
+<li>Terraform providers other than hashicorp/aws and hashicorp/tls</li>
+<li>Other resources of those two providers, including other AWS resources with a TLS setting, and the origin settings of CloudFront</li>
+<li>Terraform values from other files or modules, .tf.json files, what .tfvars files hold other than private keys, and plan and state files (a state file can hold private keys in clear text)</li>
 <li>Libraries that are not in the built-in list</li>
 <li>Whether the code calls a declared library</li>
 <li>Dependency files of Go, Python and other languages</li>
@@ -246,12 +250,11 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <section id="section-3" aria-label="Remediation groups">
 <h2>Remediation groups</h2>
 <details class="panel gdet" id="group-0">
-<summary><span class="sev critical"><i class="dot c-crit"></i>critical</span><b class="mono">hardcoded-key-length-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-crit" style="width:75%"></span></span><span class="n gcount">3</span></summary>
+<summary><span class="sev critical"><i class="dot c-crit"></i>critical</span><b class="mono">hardcoded-key-length-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-crit" style="width:50%"></span></span><span class="n gcount">2</span></summary>
 <div class="gbody"><p>A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.</p>
 <ol>
 <li class="mono">src/Keys.cs:9</li>
 <li class="mono">tests/KeysTests.cs:7 <span class="tag">test</span></li>
-<li class="mono">src/Keys.cs:7</li>
 </ol></div>
 </details>
 <details class="panel gdet" id="group-1">
@@ -286,13 +289,20 @@ tr.more td { color: var(--muted); font-size: 12px; }
 </ol></div>
 </details>
 <details class="panel gdet" id="group-5">
+<summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">hardcoded-key-length-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
+<div class="gbody"><p>A key length is fixed in code. Read it from configuration so it can change without a new release.</p>
+<ol>
+<li class="mono">src/Keys.cs:7</li>
+</ol></div>
+</details>
+<details class="panel gdet" id="group-6">
 <summary><span class="sev high"><i class="dot c-high"></i>high</span><b class="mono">legacy-tls-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-high" style="width:25%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A legacy protocol is requested (SSL or TLS 1.0 or 1.1). Use TLS 1.2 or later, or leave the choice to the operating system.</p>
 <ol>
 <li class="mono">src/Tls.cs:8</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-6">
+<details class="panel gdet" id="group-7">
 <summary><span class="sev medium"><i class="dot c-med"></i>medium</span><b class="mono">digest-weak-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-med" style="width:50%"></span></span><span class="n gcount">2</span></summary>
 <div class="gbody"><p>A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.</p>
 <ol>
@@ -300,7 +310,7 @@ tr.more td { color: var(--muted); font-size: 12px; }
 <li class="mono">src/Hash.cs:13</li>
 </ol></div>
 </details>
-<details class="panel gdet" id="group-7">
+<details class="panel gdet" id="group-8">
 <summary><span class="sev informational"><i class="dot c-none"></i>informational</span><b class="mono">digest-recognized-csharp</b><span class="tag">csharp</span><span class="gbar"><span class="c-none" style="width:25%"></span></span><span class="n gcount">1</span></summary>
 <div class="gbody"><p>A current hash is in use. Listed for the inventory; this rule does not assess how it is used.</p>
 <ol>

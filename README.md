@@ -78,6 +78,7 @@ Open `report/torvon-report.html` to read the results.
 ## What is analyzed
 
 - **Source code:** Java, C#, TypeScript and JavaScript (`torvon langs list`).
+- **Terraform:** KMS keys, ACM certificates, private certificate authorities, load balancer listeners and CloudFront viewer policies of `hashicorp/aws`, keys of `tls_private_key`, and private keys written in `.tf`, `.tofu` and `.tfvars` files.
 - **.NET configuration:** Kestrel endpoints and certificates and `machineKey` in `appsettings*.json`, `web.config` (including `web.*.config`) and `app.config`.
 - **Dependency files:** Maven, Gradle, NuGet and npm (`package.json`, `package-lock.json`, `npm-shrinkwrap.json`), for a built-in list of cryptographic libraries.
 
@@ -91,12 +92,13 @@ No findings does not mean that a repository is safe. Among other things, `scan r
 - `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
 - committed key, keystore and certificate files;
 - TLS and cryptography settings in Spring, server and infrastructure configuration;
+- Terraform providers other than `hashicorp/aws` and `hashicorp/tls`, other resources of those two, values from other files or modules, `.tf.json`, plan and state files, and what `.tfvars` holds other than private keys;
 - cryptography reached through wrappers, reflection or values built at run time;
 - cloud and vault settings, compiled binaries, network traffic and runtime behavior.
 
-The CBOM and the reports carry a longer list, which is not exhaustive either. The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
+The CBOM and the reports carry a longer list, which is not exhaustive either. The folders `.git`, `.terraform`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
 
-Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript declaration files are not analyzed. A file that takes over 5 seconds or exceeds 10,000 matches is only partly analyzed, and a file with syntax errors may be too. Check the summary line and the reports for skipped and incomplete files.
+Terraform files over 512 KiB are searched for private keys only. Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript declaration files are not analyzed. A file that takes over 5 seconds or exceeds 10,000 matches is only partly analyzed, and a file with syntax errors may be too. Check the summary line and the reports for skipped and incomplete files.
 
 ## Quantum-vulnerable marks
 
@@ -108,12 +110,13 @@ Files over 2 MiB, folders deeper than 32 levels, symbolic links and TypeScript d
 | `track: A` | key exchange or encryption: secrecy is at stake |
 | `track: B` | signature: authenticity is at stake |
 | `status: collectable-today` | data could be recorded now and decrypted later |
+| `status: long-lived-forgeable` | a signing key that a forged signature would rest on for a long time |
 
 `track` and `status` appear only where a rule sets them. A missing `status` does not mean that data is safe from later decryption. Limits of this version:
 
 - C# findings never carry `status`;
 - .NET configuration findings are never marked vulnerable, and dependency entries carry no mark;
-- post-quantum use is detected in Java, TypeScript and JavaScript, for the APIs the built-in rules name;
+- post-quantum use is detected in Java, TypeScript, JavaScript and Terraform, for the APIs and values the built-in rules name;
 - a TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked;
 - `publicEncrypt` and similar calls are marked on any receiver;
 - third-party JavaScript library calls (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned; libsodium through `libsodium-wrappers` and `libsodium-wrappers-sumo`) are found only in a file that imports the library, and a method of the same name on a local object of another API in that file may be reported as that library's. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not.

@@ -5,6 +5,7 @@
 mod bouncycastle_names;
 mod catalogue;
 mod loader_config_grammar;
+mod loader_declaration;
 mod loader_extended_invalid;
 mod loader_extended_valid;
 mod loader_hostile;

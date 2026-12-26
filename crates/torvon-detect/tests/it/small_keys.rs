@@ -89,3 +89,20 @@ fn a_size_in_one_call_is_critical_once() {
     );
     assert_eq!(found, [(2, Critical, true), (2, High, false)]);
 }
+
+#[test]
+fn a_small_key_terraform_generates_is_critical_and_a_curve_is_not() {
+    let resource = |arguments: &str| {
+        let source = format!("resource \"tls_private_key\" \"a\" {{\n{arguments}\n}}\n");
+        scanned("main.tf", &source)
+    };
+    let small = resource("algorithm = \"RSA\"\nrsa_bits = 1024");
+    assert!(
+        small.iter().any(|row| row.1 == Critical && row.2),
+        "{small:?}"
+    );
+    for arguments in ["algorithm = \"RSA\"", "algorithm = \"ECDSA\""] {
+        let found = resource(arguments);
+        assert!(found.iter().all(|row| row.1 == High), "{found:?}");
+    }
+}
