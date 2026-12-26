@@ -92,6 +92,11 @@ fn the_report_coverage_tree_is_partial_in_sarif() {
 }
 
 #[test]
+fn cbom_assets() {
+    check("cbom-assets", &[]);
+}
+
+#[test]
 fn hybrid_kem_inventory() {
     check("hybrid-kem", &["--sarif-inventory"]);
 }

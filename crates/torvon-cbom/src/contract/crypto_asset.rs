@@ -2,6 +2,8 @@
 
 use super::contract_error::ContractError;
 use super::location::Location;
+use super::material::MaterialType;
+use super::mode::Mode;
 use super::string_enum::string_enum;
 
 string_enum! {
@@ -15,6 +17,8 @@ string_enum! {
         Certificate => "certificate",
         /// A protocol or protocol configuration.
         Protocol => "protocol",
+        /// Related cryptographic material that is not a key, such as an IV. Never its value.
+        Material => "material",
     }
 }
 
@@ -75,6 +79,10 @@ pub struct CryptoAsset {
     pub primitive: Primitive,
     /// Key size in bits, when detectable.
     pub key_size: Option<u32>,
+    /// Block cipher mode, when the name states one; only on an algorithm.
+    pub mode: Option<Mode>,
+    /// What the material is; set exactly on a `Material` asset.
+    pub material_type: Option<MaterialType>,
     /// Where it was seen; never empty.
     pub locations: Vec<Location>,
     /// Set only for a component of a network endpoint scan.
@@ -105,9 +113,27 @@ impl CryptoAsset {
             algorithm,
             primitive,
             key_size,
+            mode: None,
+            material_type: None,
             locations,
             endpoint: None,
         })
+    }
+
+    /// The same asset with the mode its name states. Only an algorithm has one; any other
+    /// asset stays without.
+    #[must_use]
+    pub fn with_mode(mut self, mode: Option<Mode>) -> Self {
+        self.mode = mode.filter(|_| self.kind == AssetKind::Algorithm);
+        self
+    }
+
+    /// The same asset with its kind of material. Only a material asset has one; any other
+    /// asset stays without.
+    #[must_use]
+    pub fn with_material(mut self, material: Option<MaterialType>) -> Self {
+        self.material_type = material.filter(|_| self.kind == AssetKind::Material);
+        self
     }
 
     /// The same asset as a component of an endpoint scan.

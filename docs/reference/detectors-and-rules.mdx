@@ -30,6 +30,7 @@ Detection uses a tree-sitter parse of the file and rules written as data. Rules 
 
 - A rule reports what its pattern matches. A pattern that cannot tell a real use from a lookalike does not ship.
 - Every rule states a `pqc` classification, and a `vulnerable` rule states the algorithm `family`. Track, status and primitive may depend on the algorithm name the rule matched: `x25519` is key agreement and `ed25519` a signature.
+- A finding that states an RSA, DSA or DH key size under 2048 bits, in a key marked `vulnerable`, is `critical`, so `--fail-on critical` stops on it. The finding that only names the algorithm keeps its severity, and so does a size that is not tied to an algorithm.
 - A rule that finds a secret sets `redact`, so the value is withheld from the reports.
 - Every rule has at least one positive and one negative example in the repository's `corpus/` folder, and the tests fail without them.
 

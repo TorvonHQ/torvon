@@ -1,0 +1,1571 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
+          "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-js"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 1024,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 2048,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "EC: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "key_size": 256,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-spec-quantum-vulnerable-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSA: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 63
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSA: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Bouncy.java"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "pke",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "bc-engine-quantum-vulnerable-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Bouncy.java"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDSA: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "bc-signer-quantum-vulnerable-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Bouncy.java"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "unknown",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "bc-signer-quantum-vulnerable-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 1024,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-generator-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSA: A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA256withRSA: A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSAandMGF1: A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "unknown",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-quantum-vulnerable-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.ts"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 1024,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSA: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 1024,
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "key-pair-generator-quantum-vulnerable-js"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA1withRSA: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "signature-weak-hash-js"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RC4: A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "stream-cipher",
+            "severity": "high"
+          },
+          "ruleId": "cipher-legacy-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 2048,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "EC: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 256,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "AES: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 128,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "algorithm-parameter: An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration."
+          },
+          "properties": {
+            "asset": "material",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "high"
+          },
+          "ruleId": "hardcoded-algorithm-parameter-java"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-java"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.java"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-java"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Bouncy.java"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "bc-digest-weak-java"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Bouncy.java"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "bc-digest-weak-java"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Assets.cs"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-csharp"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.ts"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-ts"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/assets.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "hash",
+            "severity": "medium"
+          },
+          "ruleId": "digest-weak-js"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+              },
+              "id": "bc-digest-weak-java",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak hash through Bouncy Castle"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "help": {
+                "text": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment."
+              },
+              "id": "bc-engine-quantum-vulnerable-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable Bouncy Castle asymmetric engine or KEM"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+              },
+              "id": "bc-signer-quantum-vulnerable-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable Bouncy Castle signer"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+              },
+              "help": {
+                "text": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash."
+              },
+              "id": "cipher-legacy-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Legacy encryption algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "id": "digest-weak-csharp",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak hash algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high."
+              },
+              "id": "digest-weak-java",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak hash algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "id": "digest-weak-js",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak hash algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "help": {
+                "text": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+              },
+              "id": "digest-weak-ts",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak hash algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration."
+              },
+              "help": {
+                "text": "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration."
+              },
+              "id": "hardcoded-algorithm-parameter-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Algorithm parameter fixed in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "help": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "id": "hardcoded-key-length-csharp",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Key length fixed in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "help": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "id": "hardcoded-key-length-java",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Key length fixed in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "help": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "id": "hardcoded-key-length-js",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Key length fixed in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "help": {
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+              },
+              "id": "hardcoded-key-length-ts",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Key length fixed in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
+              },
+              "id": "key-generator-quantum-vulnerable-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable asymmetric key"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-pair-generator-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable key pair generation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-pair-generator-quantum-vulnerable-js",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable key pair generation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-pair-generator-quantum-vulnerable-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable key pair generation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "help": {
+                "text": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+              },
+              "id": "key-spec-quantum-vulnerable-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable key specification"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
+              },
+              "id": "signature-quantum-vulnerable-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable signature scheme"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-csharp",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Signature with a weak hash"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-java",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Signature with a weak hash"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-js",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Signature with a weak hash"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "help": {
+                "text": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+              },
+              "id": "signature-weak-hash-ts",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Signature with a weak hash"
+              }
+            }
+          ],
+          "semanticVersion": "0.0.0",
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

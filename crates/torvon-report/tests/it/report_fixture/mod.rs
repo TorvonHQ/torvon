@@ -53,6 +53,7 @@ pub fn content(specs: &[FindingSeed]) -> CbomContent {
         .expect("valid asset");
         content.assets.push(asset);
         content.findings.push(Finding {
+            name_as_written: None,
             asset: content.assets.len() - 1,
             rule_id: item.rule.to_string(),
             track: None,

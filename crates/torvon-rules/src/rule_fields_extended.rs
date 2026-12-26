@@ -10,10 +10,10 @@ use crate::config_grammar::ConfigGrammar;
 use crate::file_scope::{FileScope, ScopeFault, ScopeTarget, MAX_SCOPE_ENTRIES};
 use crate::rule::{KeySizeSeverity, Language, SearchScope, Severity};
 use crate::rule_fields::{Presence, Reader};
-use crate::rule_limits::MAX_KEY_SIZE_BITS;
+use crate::rule_limits::{MAX_KEY_SIZE_BITS, MAX_TEXT_CHARS};
 use crate::rule_problem::ProblemKind;
 
-const BAND_FIELDS: [&str; 2] = ["below", "severity"];
+const BAND_FIELDS: [&str; 3] = ["below", "severity", "recommendation"];
 const BAND_PREFIX: &str = "severity_by_key_size.";
 
 /// The extended fields as read. `by_algorithm`, `asset` and `files` are `None` after a
@@ -103,8 +103,10 @@ impl Reader<'_> {
         self.refuse_unknown(inner, &BAND_FIELDS);
         let below = self.integer(inner, "below", (1, MAX_KEY_SIZE_BITS));
         let severity = self.choice::<Severity>(inner, "severity", Presence::Required);
+        let recommendation = self.text(inner, "recommendation", MAX_TEXT_CHARS, Presence::Optional);
         self.prefix = "";
         Some(KeySizeSeverity {
+            recommendation,
             below: below?,
             severity: severity?,
         })

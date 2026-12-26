@@ -70,6 +70,11 @@ fn read_finding(fields: &BTreeMap<&str, &str>, asset: usize) -> Result<Finding, 
         context: optional(fields, field::CONTEXT, Context::parse)?.unwrap_or(Context::Main),
         pqc: optional(fields, field::PQC, Pqc::parse)?.unwrap_or(Pqc::NotFlagged),
         family: optional(fields, field::FAMILY, Family::parse)?,
+        name_as_written: fields
+            .get(field::NAME_AS_WRITTEN)
+            .copied()
+            .filter(|value| !value.is_empty())
+            .map(str::to_string),
     };
     finding.check()?;
     Ok(finding)

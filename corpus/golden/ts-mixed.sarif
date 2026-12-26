@@ -42,6 +42,33 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "src/rsa.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "src/tls.ts"
                 },
                 "region": {
@@ -103,12 +130,13 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "test",
             "family": "rsa",
+            "key_size": 2048,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -133,12 +161,13 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 1024,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -193,39 +222,12 @@
             }
           ],
           "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+            "text": "RSA: A key length is fixed in code. Read it from configuration so it can change without a new release."
           },
           "properties": {
             "asset": "algorithm",
             "context": "test",
             "key_size": 2048,
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "high"
-          },
-          "ruleId": "hardcoded-key-length-ts"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/rsa.ts"
-                },
-                "region": {
-                  "startLine": 4
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
-          },
-          "properties": {
-            "asset": "algorithm",
-            "context": "main",
-            "key_size": 1024,
             "pqc": "not-flagged",
             "primitive": "unknown",
             "severity": "high"
@@ -273,7 +275,7 @@
             }
           ],
           "message": {
-            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "MD5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -299,7 +301,7 @@
             }
           ],
           "message": {
-            "text": "sha1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -342,14 +344,14 @@
                 "level": "error"
               },
               "fullDescription": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
               },
               "help": {
-                "text": "A key length is fixed in code. Read it from configuration so it can change without a new release."
+                "text": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
               },
               "id": "hardcoded-key-length-ts",
               "properties": {
-                "security-severity": "8.0",
+                "security-severity": "9.5",
                 "tags": [
                   "security"
                 ]

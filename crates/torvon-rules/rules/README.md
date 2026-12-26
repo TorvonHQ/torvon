@@ -14,7 +14,7 @@ A rule for a configuration file keeps its examples as `positive-NN.json` or `pos
 
 A rule that can report above `info` states `title`: at most 80 characters, the short name an alert shows in code scanning. It is true of everything the rule matches, so it names no single algorithm when the rule matches several. A repository test fails without it.
 
-Every rule states `pqc`, and a `vulnerable` rule states `family`. A rule is `vulnerable` only when its match proves it.
+Every rule states `pqc`, and a `vulnerable` rule states `family`. A rule is `vulnerable` only when the code its pattern matches states the algorithm and its family.
 
 A `vulnerable`, `post-quantum` or `hybrid` rule may state `track`; only a `vulnerable` rule states `status`.
 
@@ -45,3 +45,11 @@ A rule may state `algorithm` and `algorithm_match` together and capture `@algori
 ## Known libraries
 
 A file may also hold `[[library]]` tables, for the packages found in dependency manifests: `libraries-java.toml`, `libraries-dotnet.toml` and `libraries-npm.toml`. Fields, all required: `id`, `package-type` (`maven`, `npm` or `nuget`), `name`, `packages`, `recommendation`, `positive`, `negative`. A library has no severity, track, status or algorithm. Ids are unique among rules and libraries, and a package is listed by one library only (`NuGet` ids ignore letter case). Examples are `libraries/<id>/positive-NN/<manifest file>` and `negative-NN`, under the corpus root; a negative uses a near name.
+
+## Material
+
+A rule with `asset = "material"` states `material` (`initialization-vector`, `nonce`, `password`, `secret-key` or `other`) and no `primitive`. A `by_algorithm` entry may also set `name`, `asset` and `material`, so one rule reports each of its classes as what it is; the matched text stays on the finding as the name as written.
+
+## Equivalent names
+
+`algorithm-names.toml` lists, per `[[name]]`, a `canonical` name, the `written` names that mean it and optionally one `language`. A lookup ignores letter case and nothing else. A written name under two canonical names for one language is refused.

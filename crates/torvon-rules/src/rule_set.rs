@@ -1,6 +1,7 @@
 //! The port detectors read rules through, and its loaded implementation.
 
 use crate::library::Library;
+use crate::name_catalogue::NameCatalogue;
 use crate::rule::{Language, Rule};
 
 /// A set of validated rules in a stable order.
@@ -18,6 +19,12 @@ pub trait RuleSet {
 
     /// All known libraries, sorted by id.
     fn libraries(&self) -> &[Library];
+
+    /// The equivalent algorithm names; none unless the set carries a list.
+    fn names(&self) -> &NameCatalogue {
+        static NONE: NameCatalogue = NameCatalogue::EMPTY;
+        &NONE
+    }
 
     /// What the tool detects: rules and known libraries together.
     fn catalogue_len(&self) -> usize {
@@ -40,6 +47,7 @@ pub trait RuleSet {
 pub struct LoadedRuleSet {
     rules: Vec<Rule>,
     libraries: Vec<Library>,
+    names: NameCatalogue,
 }
 
 impl LoadedRuleSet {
@@ -50,6 +58,7 @@ impl LoadedRuleSet {
         Self {
             rules,
             libraries: Vec::new(),
+            names: NameCatalogue::default(),
         }
     }
 
@@ -62,7 +71,20 @@ impl LoadedRuleSet {
     }
 }
 
+impl LoadedRuleSet {
+    /// The same set with this list of equivalent names.
+    #[must_use]
+    pub(crate) fn with_names(mut self, names: NameCatalogue) -> Self {
+        self.names = names;
+        self
+    }
+}
+
 impl RuleSet for LoadedRuleSet {
+    fn names(&self) -> &NameCatalogue {
+        &self.names
+    }
+
     fn rules(&self) -> &[Rule] {
         &self.rules
     }

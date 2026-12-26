@@ -1,7 +1,7 @@
 //! The detector that matches rules against tree-sitter syntax trees. It only composes: the
 //! engine finds, the scan counts, the assembly builds the CBOM content.
 
-use torvon_rules::{Rule, RuleSet};
+use torvon_rules::{NameCatalogue, Rule, RuleSet};
 use torvon_vfs::FileSource;
 
 use crate::assembly::assemble;
@@ -15,6 +15,7 @@ use crate::scan::{analyze_all, tally, Engines, ScanProgress};
 #[derive(Debug)]
 pub struct TreeSitterDetector {
     engines: Engines,
+    names: NameCatalogue,
 }
 
 impl TreeSitterDetector {
@@ -33,6 +34,7 @@ impl TreeSitterDetector {
         }
         Ok(Self {
             engines: Engines::new(engines, LibraryCatalogue::new(rules.libraries())),
+            names: rules.names().clone(),
         })
     }
 
@@ -58,7 +60,7 @@ impl Detector for TreeSitterDetector {
         let totals = tally(outcomes, source, options);
         let mut coverage = totals.coverage();
         coverage.searched_languages = self.engines.searched(options);
-        let content = assemble(&totals.files, &totals.manifests, coverage)?;
+        let content = assemble(&totals.files, &totals.manifests, coverage, &self.names)?;
         Ok(ScanOutcome {
             content,
             summary: totals.summary,

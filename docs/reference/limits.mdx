@@ -21,6 +21,21 @@ Among other things, Torvon Scan does not examine:
 
 The CBOM and the reports carry a longer list, which is not exhaustive either. What the rules of each language do not see is in the [corpus README](https://github.com/TorvonHQ/torvon/blob/main/corpus/README.md), which is the statement of what the rules do not measure.
 
+## Key sizes that are not tied to an algorithm
+
+A key size is reported on an asset named `unspecified` when, for example:
+
+- the Java generator is a parameter or a field, is assigned again, or receives two different sizes or a size that cannot be read;
+- the algorithm name cannot be read from the file;
+- a C# size is set through `KeySize`;
+- a JavaScript or TypeScript call states `divisorLength` and no `modulusLength`. The `divisorLength` value is then reported as a key size on an `unspecified` asset, although it is not the size of the key.
+
+A size written as a name that the file also uses for a parameter, a destructured value or a loop variable is not read. A key length finding that needs that size is not reported.
+
+## C# signatures
+
+A `SignData`, `SignHash`, `VerifyData` or `VerifyHash` call is reported as an RSA signature, such as `SHA256withRSA` or `SHA256withRSAandMGF1`, only when the call writes both `HashAlgorithmName.<hash>` and `RSASignaturePadding.Pkcs1` or `RSASignaturePadding.Pss`. With the padding in a variable, RSA is not inferred. In JavaScript and TypeScript, `createSign("SHA1")` does not name a key type, so RSA is not inferred there.
+
 ## Files that are skipped or cut short
 
 The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.

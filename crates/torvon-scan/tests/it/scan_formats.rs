@@ -203,14 +203,14 @@ fn the_written_findings_document_and_sarif_agree_with_the_stderr_summary() {
     let (out, output) = scan_to_dir(&path, ALL_FORMATS, &[]);
     let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
     assert!(
-        stderr.contains("6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info"),
+        stderr.contains("6 findings: 3 critical, 2 high, 0 medium, 0 low, 1 info"),
         "{stderr}"
     );
     let findings: Value =
         serde_json::from_str(&written(&out, "torvon.findings.json")).expect("JSON");
     let counts = &findings["summary"]["by_severity"];
-    assert_eq!(counts["critical"], 2);
-    assert_eq!(counts["high"], 3);
+    assert_eq!(counts["critical"], 3);
+    assert_eq!(counts["high"], 2);
     assert_eq!(counts["informational"], 1);
     let sarif: Value = serde_json::from_str(&written(&out, "torvon.sarif")).expect("JSON");
     let levels: Vec<&str> = sarif["runs"][0]["results"]

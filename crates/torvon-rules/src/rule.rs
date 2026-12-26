@@ -1,6 +1,6 @@
 //! A detection rule written as data, and the value types of its fields.
 
-use torvon_cbom::{AssetKind, Pqc, Primitive};
+use torvon_cbom::{AssetKind, MaterialType, Pqc, Primitive};
 
 use crate::algorithm_variant::AlgorithmVariant;
 use crate::anti_pattern::AntiPattern;
@@ -124,12 +124,14 @@ impl Pattern {
 }
 
 /// A different severity for keys shorter than a given size.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeySizeSeverity {
     /// Key sizes in bits under this value get `severity`.
     pub below: u32,
     /// The severity for a key under `below`.
     pub severity: Severity,
+    /// The text of such a finding, when the rule's does not say enough.
+    pub recommendation: Option<String>,
 }
 
 /// One validated detection rule.
@@ -177,6 +179,8 @@ pub struct Rule {
     pub asset: AssetKind,
     /// What the algorithm is for; present exactly when `asset` is an algorithm.
     pub primitive: Option<Primitive>,
+    /// The kind of material; present exactly when `asset` is material.
+    pub material: Option<MaterialType>,
     /// The files the rule runs on.
     pub files: FileScope,
     /// npm packages a file must import before the rule runs on it; empty means no condition.
@@ -222,6 +226,7 @@ impl Rule {
             anti_pattern: None,
             asset: AssetKind::Algorithm,
             primitive: Some(Primitive::Unknown),
+            material: None,
             files: FileScope::default_for(language),
             imports: Vec::new(),
             search: SearchScope::Code,

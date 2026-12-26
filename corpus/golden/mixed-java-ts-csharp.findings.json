@@ -73,9 +73,38 @@
       "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
+      "file": "cs/Keys.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 5,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "ts/keys.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 3,
+      "name_as_written": "rsa",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
       "family": "rsa",
       "file": "cs/Keys.cs",
-      "key_size": null,
+      "key_size": 1024,
       "language": "csharp",
       "line": 5,
       "pqc": "vulnerable",
@@ -85,14 +114,15 @@
       "severity": "high"
     },
     {
-      "algorithm": "rsa",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
       "family": "rsa",
       "file": "ts/keys.ts",
-      "key_size": null,
+      "key_size": 1024,
       "language": "ts",
       "line": 3,
+      "name_as_written": "rsa",
       "pqc": "vulnerable",
       "primitive": "unknown",
       "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
@@ -112,37 +142,37 @@
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
       "rule": "hardcoded-key-length-java",
       "severity": "high"
-    },
-    {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "cs/Keys.cs",
-      "key_size": 1024,
-      "language": "csharp",
-      "line": 5,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-csharp",
-      "severity": "high"
-    },
-    {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "ts/keys.ts",
-      "key_size": 1024,
-      "language": "ts",
-      "line": 3,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-ts",
-      "severity": "high"
     }
   ],
   "groups": [
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "cs/Keys.cs",
+          "line": 5
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "ts/keys.ts",
+          "line": 3
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
     {
       "count": 1,
       "language": "csharp",
@@ -184,34 +214,6 @@
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
       "rule": "hardcoded-key-length-java",
       "severity": "high"
-    },
-    {
-      "count": 1,
-      "language": "csharp",
-      "locations": [
-        {
-          "context": "main",
-          "file": "cs/Keys.cs",
-          "line": 5
-        }
-      ],
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-csharp",
-      "severity": "high"
-    },
-    {
-      "count": 1,
-      "language": "ts",
-      "locations": [
-        {
-          "context": "main",
-          "file": "ts/keys.ts",
-          "line": 3
-        }
-      ],
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-ts",
-      "severity": "high"
     }
   ],
   "libraries": [],
@@ -223,8 +225,8 @@
     },
     "by_language": {
       "csharp": {
-        "critical": 0,
-        "high": 2,
+        "critical": 1,
+        "high": 1,
         "informational": 0,
         "low": 0,
         "medium": 0
@@ -237,16 +239,16 @@
         "medium": 0
       },
       "ts": {
-        "critical": 0,
-        "high": 2,
+        "critical": 1,
+        "high": 1,
         "informational": 0,
         "low": 0,
         "medium": 0
       }
     },
     "by_severity": {
-      "critical": 0,
-      "high": 5,
+      "critical": 2,
+      "high": 3,
       "informational": 0,
       "low": 0,
       "medium": 0

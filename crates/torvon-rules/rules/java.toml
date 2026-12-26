@@ -173,8 +173,8 @@ language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
 severity = "high"
-asset = "algorithm"
-primitive = "unknown"
+asset = "material"
+material = "other"
 algorithm = "algorithm-parameter"
 recommendation = "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration."
 positive = ["java/hardcoded-algorithm-parameter-java/positive-01.java", "java/hardcoded-algorithm-parameter-java/positive-02.java"]
@@ -197,11 +197,12 @@ language = "java"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "unknown"
 algorithm = "unspecified"
 recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
-positive = ["java/hardcoded-key-length-java/positive-01.java", "java/hardcoded-key-length-java/positive-02.java"]
+positive = ["java/hardcoded-key-length-java/positive-01.java", "java/hardcoded-key-length-java/positive-02.java", "java/hardcoded-key-length-java/positive-03.java"]
 negative = ["java/hardcoded-key-length-java/negative-01.java", "java/hardcoded-key-length-java/negative-02.java", "java/hardcoded-key-length-java/negative-03.java", "java/hardcoded-key-length-java/negative-04.java"]
 
 [rule.pattern]
@@ -365,6 +366,14 @@ expression = '''
 '''
 context_any = ["Cipher"]
 
+[[rule.by_algorithm]]
+match = '(RC4|ARCFOUR|PBEWithSHA1AndRC4_(40|128))(/.*)?'
+primitive = "stream-cipher"
+
+[[rule.by_algorithm]]
+match = '[^/]+/(GCM|GCM-SIV|CCM|OCB|EAX)(/.*)?'
+primitive = "ae"
+
 [[rule]]
 id = "cipher-rsa-java"
 title = "Quantum-vulnerable RSA encryption"
@@ -430,7 +439,7 @@ asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''(AES|AES_128|AES_192|AES_256|AESWrap|AESWrap_128|AESWrap_192|AESWrap_256|AESWrapPad|ChaCha20|ChaCha20-Poly1305|Camellia|ARIA|SEED|Serpent|Twofish|SM4|Salsa20|XSalsa20|Threefish-(256|512|1024)|PBEWithHmacSHA(224|256|384|512)AndAES_(128|256))(/.*)?'''
 recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
-positive = ["java/cipher-recognized-java/positive-01.java", "java/cipher-recognized-java/positive-02.java"]
+positive = ["java/cipher-recognized-java/positive-01.java", "java/cipher-recognized-java/positive-02.java", "java/cipher-recognized-java/positive-03.java"]
 negative = ["java/cipher-recognized-java/negative-01.java", "java/cipher-recognized-java/negative-02.java", "java/cipher-recognized-java/negative-03.java"]
 
 [rule.pattern]
@@ -444,6 +453,18 @@ expression = '''
   (#eq? @method "getInstance")) @finding
 '''
 context_any = ["Cipher"]
+
+[[rule.by_algorithm]]
+match = '(ChaCha20|Salsa20|XSalsa20)(/.*)?'
+primitive = "stream-cipher"
+
+[[rule.by_algorithm]]
+match = 'ChaCha20-Poly1305(/.*)?'
+primitive = "ae"
+
+[[rule.by_algorithm]]
+match = '[^/]+/(GCM|GCM-SIV|CCM|OCB|EAX)(/.*)?'
+primitive = "ae"
 
 [[rule]]
 id = "digest-weak-java"
@@ -1077,6 +1098,7 @@ language = "java"
 pqc = "vulnerable"
 family = "rsa"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "pke"
 algorithm = "RSA"
@@ -1101,6 +1123,7 @@ language = "java"
 pqc = "vulnerable"
 family = "diffie-hellman"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "key-agree"
 algorithm = "DH"
@@ -1164,6 +1187,54 @@ expression = '''
 '''
 context_any = ["GCMParameterSpec", "IvParameterSpec", "MGF1ParameterSpec", "PSSParameterSpec", "OAEPParameterSpec", "PBEParameterSpec", "ChaCha20ParameterSpec", "RC2ParameterSpec", "RC5ParameterSpec"]
 
+[[rule.by_algorithm]]
+match = 'IvParameterSpec|GCMParameterSpec'
+asset = "material"
+material = "initialization-vector"
+name = "initialization-vector"
+
+[[rule.by_algorithm]]
+match = 'ChaCha20ParameterSpec'
+asset = "material"
+material = "nonce"
+name = "nonce"
+
+[[rule.by_algorithm]]
+match = 'PSSParameterSpec'
+asset = "material"
+material = "other"
+name = "pss-parameters"
+
+[[rule.by_algorithm]]
+match = 'OAEPParameterSpec'
+asset = "material"
+material = "other"
+name = "oaep-parameters"
+
+[[rule.by_algorithm]]
+match = 'MGF1ParameterSpec'
+asset = "material"
+material = "other"
+name = "mgf1-parameters"
+
+[[rule.by_algorithm]]
+match = 'PBEParameterSpec'
+asset = "material"
+material = "other"
+name = "pbe-parameters"
+
+[[rule.by_algorithm]]
+match = 'RC2ParameterSpec'
+asset = "material"
+material = "other"
+name = "rc2-parameters"
+
+[[rule.by_algorithm]]
+match = 'RC5ParameterSpec'
+asset = "material"
+material = "other"
+name = "rc5-parameters"
+
 [[rule]]
 id = "key-spec-legacy-java"
 title = "DES or Triple DES key specification"
@@ -1184,6 +1255,16 @@ expression = '''
   type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
 '''
 context_any = ["DESKeySpec", "DESedeKeySpec"]
+
+[[rule.by_algorithm]]
+match = 'DESKeySpec'
+name = "DES"
+primitive = "block-cipher"
+
+[[rule.by_algorithm]]
+match = 'DESedeKeySpec'
+name = "3DES"
+primitive = "block-cipher"
 
 [[rule]]
 id = "key-spec-quantum-vulnerable-java"
@@ -1207,6 +1288,22 @@ expression = '''
 '''
 context_any = ["DHPrivateKeySpec", "DHPublicKeySpec", "DSAPrivateKeySpec", "DSAPublicKeySpec", "ECPrivateKeySpec", "ECPublicKeySpec", "RSAPrivateKeySpec", "RSAPublicKeySpec", "RSAPrivateCrtKeySpec", "RSAMultiPrimePrivateCrtKeySpec"]
 
+[[rule.by_algorithm]]
+match = 'RSA.*KeySpec'
+name = "RSA"
+
+[[rule.by_algorithm]]
+match = 'DSA.*KeySpec'
+name = "DSA"
+
+[[rule.by_algorithm]]
+match = 'DH.*KeySpec'
+name = "DH"
+
+[[rule.by_algorithm]]
+match = 'EC.*KeySpec'
+name = "EC"
+
 [[rule]]
 id = "key-spec-recognized-java"
 language = "java"
@@ -1226,6 +1323,18 @@ expression = '''
   type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
 '''
 context_any = ["PBEKeySpec", "KeyParameter"]
+
+[[rule.by_algorithm]]
+match = 'PBEKeySpec'
+asset = "material"
+material = "password"
+name = "password"
+
+[[rule.by_algorithm]]
+match = 'KeyParameter'
+asset = "material"
+material = "secret-key"
+name = "secret-key"
 
 [[rule]]
 id = "secret-key-spec-legacy-java"
@@ -1387,6 +1496,10 @@ expression = '''
 '''
 context_any = ["org.bouncycastle"]
 
+[[rule.by_algorithm]]
+match = 'RC4Engine'
+primitive = "stream-cipher"
+
 [[rule]]
 id = "bc-engine-recognized-java"
 language = "java"
@@ -1406,6 +1519,10 @@ expression = '''
   type: [(type_identifier) @algorithm (scoped_type_identifier (type_identifier) @algorithm .)]) @finding
 '''
 context_any = ["org.bouncycastle"]
+
+[[rule.by_algorithm]]
+match = 'ChaChaEngine|ChaCha7539Engine|XChaCha20Engine|Salsa20Engine|XSalsa20Engine'
+primitive = "stream-cipher"
 
 [[rule]]
 id = "bc-engine-quantum-vulnerable-java"
@@ -1598,6 +1715,10 @@ expression = '''
 '''
 context_any = ["org.bouncycastle"]
 
+[[rule.by_algorithm]]
+match = 'CCMBlockCipher|GCMBlockCipher|EAXBlockCipher|OCBBlockCipher|GCMSIVBlockCipher|ChaCha20Poly1305|XChaCha20Poly1305'
+primitive = "ae"
+
 [[rule]]
 id = "bc-rsa-key-size-java"
 title = "RSA key generation parameters set in code"
@@ -1605,6 +1726,7 @@ language = "java"
 pqc = "vulnerable"
 family = "rsa"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "pke"
 algorithm = "RSA"

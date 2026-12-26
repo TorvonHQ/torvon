@@ -33,3 +33,12 @@ string_enum! {
         Unknown => "unknown",
     }
 }
+
+impl Family {
+    /// True for a family whose strength is read from a key size in bits, on one scale: an
+    /// elliptic curve size is not.
+    #[must_use]
+    pub const fn is_sized_by_bits(self) -> bool {
+        matches!(self, Self::Rsa | Self::Dsa | Self::DiffieHellman)
+    }
+}

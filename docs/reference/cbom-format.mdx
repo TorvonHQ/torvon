@@ -48,6 +48,18 @@ Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the
 
 On an asset component, `torvon:key-size` holds the key size in bits when a rule found one.
 
+When the code shows that a size and an algorithm belong to the same key, both findings are on one asset that has the algorithm name, its primitive and the size. This is the case for a `modulusLength` in the same `generateKeyPair` or `generateKeyPairSync` call as the key type, for a size argument in the same C# `RSA.Create`, `DSA.Create` or constructor call that names the algorithm, and for a Java local variable declared with `KeyPairGenerator.getInstance` or `KeyGenerator.getInstance` and given its size in the same block, after the declaration, with the algorithm name written as a literal or a same-file constant. A size that is not tied to an algorithm is on an asset named `unspecified`.
+
+The primitive of a cipher follows the name the source writes: `RC4` is `stream-cipher`, `AES/GCM/NoPadding` is `ae`, `AES/CBC/PKCS5Padding` is `block-cipher`. When the name of a `block-cipher` or `ae` asset states a mode, the asset has it in `cryptoProperties.algorithmProperties.mode`: `cbc`, `ecb`, `ccm`, `gcm`, `cfb`, `ofb`, `ctr` or `other`. No mode is written for a name that states none, such as `AES`, and assets that differ in mode are separate. The findings JSON carries the mode too.
+
+One algorithm has one name. `sha1`, `SHA1` and `SHA-1` are all on the asset `SHA-1`; `RSA-SHA1` and `SHA1WithRSA` are on `SHA1withRSA`. Letter case is ignored and nothing else: `SHA-256` and `SHA3-256` stay apart, and a name that is not in the list stays as written. When the source spells a name differently, the finding has `torvon:finding:<n>:name-as-written` (`name_as_written` in the findings JSON). Names that state a mode, a padding or a size, such as `AES/GCM/NoPadding` or `aes-256-gcm`, are not merged with `AES`.
+
+A class that holds the parameters or the key material of an algorithm is not listed as an algorithm. It is on an asset of `assetType` `related-crypto-material`, with `relatedCryptoMaterialProperties.type`: `initialization-vector` (`IvParameterSpec`, `GCMParameterSpec`), `nonce` (`ChaCha20ParameterSpec`), `password` (`PBEKeySpec`), `secret-key` (`KeyParameter`) or `other` (the other parameter specifications, and a parameter fixed in code). The value of an IV, nonce, salt, password or key is never written. The Java key specification classes are on their algorithm: `RSAPublicKeySpec` is `RSA`, `DESedeKeySpec` is `3DES`. In each case the class name is kept as the name as written.
+
+A key size under 2048 bits of an RSA, DSA or DH key makes the finding that states it `critical`, with a recommendation that says the size is weak today, apart from the quantum risk. Elliptic curve and symmetric sizes are not judged this way.
+
+A Bouncy Castle class is named after its algorithm: `AESEngine` is on the asset `AES`, `SHA1Digest` on `SHA-1`, with the class as the name as written. A mode wrapper is named after its mode, such as `GCM`, and the cipher it wraps is its own finding. A class that names no algorithm, such as a padding wrapper or a provider, is `unspecified`.
+
 ## Endpoint components
 
 A CBOM from [`scan endpoint`](/reference/scan-endpoint) has one TLS `protocol` component per target and one `certificate` component per certificate. They carry `torvon:source` = `network` and `torvon:endpoint`; a finding names the endpoint in `torvon:finding:<n>:endpoint` instead of a file and line.

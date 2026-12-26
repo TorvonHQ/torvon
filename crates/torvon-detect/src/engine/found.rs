@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use torvon_cbom::{IncompleteReason, Primitive};
-use torvon_rules::{Rule, Severity, Status, Track};
+use torvon_rules::{Rule, Status, Track};
 
 /// One detection of one rule at one line.
 #[derive(Debug, Clone)]
@@ -16,6 +16,16 @@ pub struct RawFinding {
     pub key_size: Option<u32>,
     /// The algorithm: a guarded capture, or the rule's own.
     pub algorithm: String,
+    /// The kind of asset, from the rule or its entry for this name.
+    pub asset: torvon_cbom::AssetKind,
+    /// The kind of material of a material asset.
+    pub material: Option<torvon_cbom::MaterialType>,
+    /// The text the rule captured, when an entry named the asset differently.
+    pub name_as_written: Option<String>,
+    /// False for a key size received from another finding of the same key.
+    pub size_is_own: bool,
+    /// Family of the vulnerable key a joined size belongs to.
+    pub key_family: Option<torvon_cbom::Family>,
     /// Algorithm family; present exactly for a vulnerable rule.
     pub family: Option<torvon_cbom::Family>,
     /// Quantum threat track: the rule's, or its `by_algorithm` entry's for this algorithm.
@@ -30,12 +40,14 @@ pub struct RawFinding {
 impl RawFinding {
     /// The order findings are kept in: line, rule id, then what was captured.
     #[must_use]
-    pub fn sort_key(&self) -> (u32, &str, Option<u32>, &str) {
+    pub fn sort_key(&self) -> (u32, &str, Option<u32>, &str, Option<&str>) {
         (
             self.line,
             self.rule.id.as_str(),
             self.key_size,
             self.algorithm.as_str(),
+            // Two classes given one name on one line are still two findings.
+            self.name_as_written.as_deref(),
         )
     }
 }
@@ -66,14 +78,5 @@ impl FileAnalysis {
         });
         self.findings
             .dedup_by(|a, b| a.sort_key() == b.sort_key() && a.rule.pqc == b.rule.pqc);
-    }
-}
-
-/// The severity a finding has: the rule's, or the key-size band's for a small key.
-#[must_use]
-pub fn severity_of(finding: &RawFinding) -> Severity {
-    match (&finding.rule.severity_by_key_size, finding.key_size) {
-        (Some(band), Some(bits)) if bits < band.below => band.severity,
-        _ => finding.rule.severity,
     }
 }

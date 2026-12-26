@@ -50,14 +50,19 @@ impl VariantResolver {
         })
     }
 
+    /// The entry that applies to `algorithm`: the first that matches it.
+    #[must_use]
+    pub fn entry(&self, algorithm: &str) -> Option<&AlgorithmVariant> {
+        self.entries
+            .iter()
+            .find(|(pattern, _)| pattern.is_match(algorithm.as_bytes()))
+            .map(|(_, variant)| variant)
+    }
+
     /// The values for `algorithm`: those of the first entry that matches it, over the rule's.
     #[must_use]
     pub fn resolve(&self, algorithm: &str) -> Resolved {
-        let Some((_, variant)) = self
-            .entries
-            .iter()
-            .find(|(pattern, _)| pattern.is_match(algorithm.as_bytes()))
-        else {
+        let Some(variant) = self.entry(algorithm) else {
             return self.own;
         };
         Resolved {
@@ -91,6 +96,9 @@ mod tests {
 
     fn entry(pattern: &str, track: Track, primitive: Primitive) -> AlgorithmVariant {
         AlgorithmVariant {
+            name: None,
+            asset: None,
+            material: None,
             pattern: pattern.to_string(),
             track: Some(track),
             status: (track == Track::A).then_some(Status::Collectable),
@@ -141,6 +149,9 @@ mod tests {
     #[test]
     fn an_entry_keeps_the_rule_value_it_does_not_set() {
         let mut rule = rule_with(vec![AlgorithmVariant {
+            name: None,
+            asset: None,
+            material: None,
             pattern: "ec".to_string(),
             track: None,
             status: None,

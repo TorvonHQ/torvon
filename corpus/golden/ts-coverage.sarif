@@ -314,12 +314,13 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 2048,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -374,7 +375,7 @@
             }
           ],
           "message": {
-            "text": "ec: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "EC: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -501,6 +502,7 @@
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 3072,
             "pqc": "vulnerable",
             "primitive": "signature",
             "severity": "high",
@@ -585,12 +587,13 @@
             }
           ],
           "message": {
-            "text": "dsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "DSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "dsa",
+            "key_size": 2048,
             "pqc": "vulnerable",
             "primitive": "signature",
             "severity": "high",
@@ -615,7 +618,7 @@
             }
           ],
           "message": {
-            "text": "dh: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "DH: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -1275,7 +1278,7 @@
             }
           ],
           "message": {
-            "text": "ecdsa: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
+            "text": "ECDSA: An elliptic-curve key is created. Elliptic-curve schemes could be broken by a sufficiently large quantum computer. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
@@ -1305,7 +1308,7 @@
             }
           ],
           "message": {
-            "text": "RSA-SHA256: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
+            "text": "SHA256withRSA: A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
           },
           "properties": {
             "asset": "algorithm",
@@ -1335,7 +1338,7 @@
             }
           ],
           "message": {
-            "text": "RSA-SHA1: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
+            "text": "SHA1withRSA: A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
           },
           "properties": {
             "asset": "algorithm",
@@ -1576,7 +1579,7 @@
             }
           ],
           "message": {
-            "text": "md5: A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
+            "text": "MD5: A MAC built on MD5 or an older hash is in use. Use HMAC with a SHA-2 hash."
           },
           "properties": {
             "asset": "algorithm",
@@ -1602,7 +1605,7 @@
             }
           ],
           "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+            "text": "RSA: A key length is fixed in code. Read it from configuration so it can change without a new release."
           },
           "properties": {
             "asset": "algorithm",
@@ -1629,14 +1632,14 @@
             }
           ],
           "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+            "text": "rsa-pss: A key length is fixed in code. Read it from configuration so it can change without a new release."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "key_size": 3072,
             "pqc": "not-flagged",
-            "primitive": "unknown",
+            "primitive": "signature",
             "severity": "high"
           },
           "ruleId": "hardcoded-key-length-ts"
@@ -1656,14 +1659,14 @@
             }
           ],
           "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
+            "text": "DSA: A key length is fixed in code. Read it from configuration so it can change without a new release."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "key_size": 2048,
             "pqc": "not-flagged",
-            "primitive": "unknown",
+            "primitive": "signature",
             "severity": "high"
           },
           "ruleId": "hardcoded-key-length-ts"
@@ -1735,7 +1738,7 @@
             }
           ],
           "message": {
-            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "MD5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -1761,7 +1764,7 @@
             }
           ],
           "message": {
-            "text": "sha1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
+            "text": "SHA-1: A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key."
           },
           "properties": {
             "asset": "algorithm",
@@ -1787,7 +1790,7 @@
             }
           ],
           "message": {
-            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "MD5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -1813,7 +1816,7 @@
             }
           ],
           "message": {
-            "text": "sha1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "SHA-1: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -1839,7 +1842,7 @@
             }
           ],
           "message": {
-            "text": "md5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
+            "text": "MD5: A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
           },
           "properties": {
             "asset": "algorithm",
@@ -1891,7 +1894,7 @@
             }
           ],
           "message": {
-            "text": "sha1: HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
+            "text": "SHA-1: HMAC with SHA-1 is in use. A SHA-2 hash is the preferred choice."
           },
           "properties": {
             "asset": "algorithm",

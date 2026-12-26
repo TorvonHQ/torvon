@@ -4,10 +4,11 @@
 //! finished rule. The severity of an anti-pattern is deliberately not checked: the table
 //! lives in the repository tests, so a rule file cannot move it.
 
-use torvon_cbom::{AssetKind, Pqc};
+use torvon_cbom::{AssetKind, MaterialType, Pqc};
 
 use crate::anti_pattern::AntiPattern;
 use crate::example_path::{convention_fault, ExampleKind};
+use crate::family_rule::FamilyRule;
 use crate::rule::{Language, Pattern, Rule, Status, Track};
 use crate::rule_problem::ProblemKind;
 
@@ -40,6 +41,7 @@ pub(crate) fn faults(rule: &Rule) -> Vec<Fault> {
     found.extend(pqc_faults(rule));
     found.extend(variant_faults(rule));
     found.extend(import_faults(rule));
+    found.extend(material_faults(rule));
     found
 }
 
@@ -161,18 +163,26 @@ fn secret_faults(rule: &Rule) -> Vec<Fault> {
 /// Algorithms whose key size is a single number that the band can judge.
 const BANDED_ALGORITHMS: [&str; 3] = ["RSA", "DSA", "DH"];
 
+/// True when a finding of `rule` can be about an RSA, DSA or DH key: the rule names one, only
+/// states a size that is joined to its algorithm later, or decides the family by name.
+fn may_have_a_banded_key(rule: &Rule) -> bool {
+    let named = rule
+        .algorithm
+        .as_deref()
+        .is_some_and(|name| BANDED_ALGORITHMS.contains(&name));
+    let by_name = matches!(&rule.family, Some(FamilyRule::ByName(table))
+        if table.iter().any(|(family, _)| family.is_sized_by_bits()));
+    named || by_name || rule.anti_pattern == Some(AntiPattern::HardcodedKeyLength)
+}
+
 fn key_size_faults(rule: &Rule) -> Vec<Fault> {
     let Some(band) = &rule.severity_by_key_size else {
         return Vec::new();
     };
     let detail = if !matches!(rule.pattern, Pattern::Query { .. }) {
         "needs a query rule that captures @key_size"
-    } else if !rule
-        .algorithm
-        .as_deref()
-        .is_some_and(|name| BANDED_ALGORITHMS.contains(&name))
-    {
-        "needs a static algorithm of RSA, DSA or DH"
+    } else if !may_have_a_banded_key(rule) {
+        "needs a static algorithm of RSA, DSA or DH, a hardcoded-key-length rule or a family table with one of them"
     } else if band.severity == rule.severity {
         "the band's severity must differ from the rule's severity"
     } else {
@@ -245,6 +255,22 @@ fn captures_algorithm(expression: &str) -> bool {
     })
 }
 
+/// A material asset names its kind of material, and no other asset does.
+fn material_fault(asset: AssetKind, material: Option<MaterialType>) -> Option<&'static str> {
+    match (asset, material) {
+        (AssetKind::Material, None) => Some("a material asset states its material"),
+        (AssetKind::Material, Some(_)) | (_, None) => None,
+        (_, Some(_)) => Some("only a material asset states a material"),
+    }
+}
+
+fn material_faults(rule: &Rule) -> Vec<Fault> {
+    material_fault(rule.asset, rule.material)
+        .map(|detail| fault("material", ProblemKind::Inconsistent, detail))
+        .into_iter()
+        .collect()
+}
+
 /// Each `by_algorithm` entry, with the rule's value standing in for one it leaves unset, must
 /// pass the checks the rule's own values pass.
 fn variant_faults(rule: &Rule) -> Vec<Fault> {
@@ -268,7 +294,11 @@ fn variant_faults(rule: &Rule) -> Vec<Fault> {
         {
             found.push(fault(VARIANTS, ProblemKind::Inconsistent, detail));
         }
-        if variant.primitive.is_some() && rule.asset != AssetKind::Algorithm {
+        let asset = variant.asset.unwrap_or(rule.asset);
+        if let Some(detail) = material_fault(asset, variant.material.or(rule.material)) {
+            found.push(fault(VARIANTS, ProblemKind::Inconsistent, detail));
+        }
+        if variant.primitive.is_some() && asset != AssetKind::Algorithm {
             let detail = "only an algorithm asset has a primitive";
             found.push(fault(VARIANTS, ProblemKind::BadValue, detail));
         }

@@ -43,6 +43,7 @@ fn every_rule_that_can_report_above_info_has_a_title() {
             rule.severity != Severity::Info
                 || rule
                     .severity_by_key_size
+                    .as_ref()
                     .is_some_and(|band| band.severity != Severity::Info)
         })
         .filter(|rule| rule.title.is_none())
@@ -246,4 +247,39 @@ fn five_hundred_rules_load_within_the_budget() {
         LOAD_BUDGET_RELEASE
     };
     assert!(elapsed < budget, "took {elapsed:?}, budget {budget:?}");
+}
+
+#[test]
+fn the_rules_that_can_prove_a_small_key_carry_the_size_band() {
+    let set = builtin_rules().expect("the built-in rules are valid");
+    let mut banded: Vec<&str> = set
+        .rules()
+        .iter()
+        .filter(|rule| {
+            rule.severity_by_key_size
+                .as_ref()
+                .is_some_and(|band| band.below == 2048 && band.recommendation.is_some())
+        })
+        .map(|rule| rule.id.as_str())
+        .collect();
+    banded.sort_unstable();
+    let mut expected = vec![
+        "bc-rsa-key-size-java",
+        "dh-key-size-java",
+        "hardcoded-key-length-csharp",
+        "hardcoded-key-length-java",
+        "rsa-key-size-java",
+    ];
+    expected.extend([
+        "dh-key-size-js",
+        "dh-key-size-ts",
+        "forge-rsa-key-size-js",
+        "forge-rsa-key-size-ts",
+        "hardcoded-key-length-js",
+        "hardcoded-key-length-ts",
+        "webcrypto-key-quantum-vulnerable-js",
+        "webcrypto-key-quantum-vulnerable-ts",
+    ]);
+    expected.sort_unstable();
+    assert_eq!(banded, expected);
 }

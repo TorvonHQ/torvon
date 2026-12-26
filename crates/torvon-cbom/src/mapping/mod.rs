@@ -3,6 +3,7 @@
 //! Boundary: pure conversion. No file access, no clock, no randomness (those enter
 //! through `BuildStamp`). Checking a document against the schema is `validation/`, not this.
 
+mod crypto_properties;
 mod from_document;
 mod library_component;
 mod ordering;

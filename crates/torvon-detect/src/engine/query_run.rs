@@ -12,12 +12,15 @@ use super::import_gate::{ImportSet, MAX_BINDING_BYTES, MAX_IMPORT_SOURCE_BYTES};
 use super::language_engine::LanguageEngine;
 use super::limits::{FileClock, Limits, IN_PROGRESS_MATCHES};
 use super::match_capture::{capture_node, capture_text, node_text};
+use super::unvalued_names::for_each_unvalued_name;
 use super::value_resolver::Constants;
 
 /// A match of a query rule, with the nodes of the captures the engine reads.
 pub(super) struct Hit<'tree> {
     pub(super) pattern: usize,
     pub(super) start: usize,
+    /// The `@finding` node. A start byte alone is shared by chained calls.
+    pub(super) node: Option<Node<'tree>>,
     pub(super) key_size: Option<Node<'tree>>,
     /// True when the rule needs the size: no size, no finding.
     pub(super) key_size_required: bool,
@@ -72,6 +75,9 @@ impl LanguageEngine {
                 }
             }
         }
+        for_each_unvalued_name(tree.root_node(), source, |name| {
+            run.constants.bind_without_value(name);
+        });
         if run.stopped.is_none() && expired {
             run.stopped = Some(IncompleteReason::TimeLimit);
         } else if run.stopped.is_none() && cursor.did_exceed_match_limit() {
@@ -113,9 +119,11 @@ impl LanguageEngine {
     }
 
     fn hit_of<'tree>(&self, found: &QueryMatch<'_, 'tree>) -> Hit<'tree> {
+        let node = capture_node(found, self.captures.finding);
         Hit {
             pattern: found.pattern_index,
-            start: capture_node(found, self.captures.finding).map_or(0, |node| node.start_byte()),
+            start: node.map_or(0, |node| node.start_byte()),
+            node,
             key_size: capture_node(found, self.captures.key_size)
                 .or_else(|| capture_node(found, self.captures.key_size_maybe)),
             key_size_required: capture_node(found, self.captures.key_size).is_some(),

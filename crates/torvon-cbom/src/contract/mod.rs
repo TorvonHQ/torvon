@@ -13,6 +13,8 @@ mod crypto_asset;
 mod finding;
 mod library;
 mod location;
+mod material;
+mod mode;
 mod place;
 mod pqc;
 
@@ -26,5 +28,7 @@ pub use crypto_asset::{AssetKind, CryptoAsset, EndpointAsset, Primitive};
 pub use finding::{Context, Finding, Severity, Status, Track};
 pub use library::{LibraryFinding, PackageType, Relation};
 pub use location::Location;
+pub use material::MaterialType;
+pub use mode::Mode;
 pub use place::{EndpointRef, Place};
 pub use pqc::{Family, Pqc};

@@ -1,6 +1,6 @@
 //! Enums whose values have one fixed text each in a rule file.
 
-use torvon_cbom::{AssetKind, Family, Pqc, Primitive};
+use torvon_cbom::{AssetKind, Family, MaterialType, Pqc, Primitive};
 
 /// A value written as fixed text in a rule file.
 pub(crate) trait TextValue: Sized + Copy + 'static {
@@ -113,5 +113,19 @@ impl TextValue for Family {
 
     fn from_text(text: &str) -> Option<Self> {
         Family::parse(text)
+    }
+}
+
+impl TextValue for MaterialType {
+    fn all() -> &'static [Self] {
+        MaterialType::ALL
+    }
+
+    fn text(self) -> &'static str {
+        self.as_str()
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        MaterialType::parse(text)
     }
 }

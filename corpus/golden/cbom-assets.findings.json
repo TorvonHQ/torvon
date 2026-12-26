@@ -1,0 +1,1650 @@
+{
+  "coverage": {
+    "files_analyzed": 5,
+    "files_with_parse_errors": 0,
+    "findings_left_out": 0,
+    "incomplete": [],
+    "incomplete_more": 0,
+    "languages": [
+      {
+        "files_analyzed": 2,
+        "files_with_parse_errors": 0,
+        "language": "java",
+        "rules": 67
+      },
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "csharp",
+        "rules": 39
+      },
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "ts",
+        "rules": 70
+      },
+      {
+        "files_analyzed": 1,
+        "files_with_parse_errors": 0,
+        "language": "js",
+        "rules": 70
+      }
+    ],
+    "no_post_quantum_detection": [
+      "csharp"
+    ],
+    "not_measured": [
+      "Cloud and vault settings",
+      "Runtime behavior",
+      "Compiled binaries",
+      "Network traffic",
+      "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+      "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+      "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
+      "Folders skipped by default (.git, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+      "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+      "Cryptographic APIs and libraries that no built-in rule covers",
+      "Post-quantum algorithms in languages other than Java, TypeScript and JavaScript",
+      "Committed key, keystore and certificate files",
+      "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Terraform), and the secrets, keys and encoded certificates written in those files",
+      "Libraries that are not in the built-in list",
+      "Whether the code calls a declared library",
+      "Dependency files of Go, Python and other languages",
+      "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
+      "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+      "Computed or unusual declarations in Maven, Gradle and .NET project files",
+      "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
+    ],
+    "skipped": {
+      "binary": 0,
+      "declaration-file": 0,
+      "not-source": 0,
+      "special": 0,
+      "symlink": 0,
+      "symlink-outside-root": 0,
+      "too-deep": 0,
+      "too-large": 0,
+      "unreadable": 0
+    }
+  },
+  "findings": [
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 1024,
+      "language": "java",
+      "line": 24,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 5,
+      "name_as_written": "rsa",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.js",
+      "key_size": 1024,
+      "language": "js",
+      "line": 5,
+      "name_as_written": "rsa",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-js",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.java",
+      "key_size": 1024,
+      "language": "java",
+      "line": 23,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.java",
+      "key_size": 2048,
+      "language": "java",
+      "line": 28,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "EC",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/Assets.java",
+      "key_size": 256,
+      "language": "java",
+      "line": 33,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 51,
+      "name_as_written": "RSAPublicKeySpec",
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-spec-quantum-vulnerable-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 62,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-java",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "SHA1withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 63,
+      "name_as_written": "SHA1WithRSA",
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-java",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 14,
+      "name_as_written": "RSAEngine",
+      "pqc": "vulnerable",
+      "primitive": "pke",
+      "recommendation": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "bc-engine-quantum-vulnerable-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "ECDSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "elliptic-curve",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 17,
+      "name_as_written": "ECDSASigner",
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "bc-signer-quantum-vulnerable-java",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "unknown",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 17,
+      "name_as_written": "DSADigestSigner",
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "bc-signer-quantum-vulnerable-java",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 8,
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 15,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "SHA256withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 16,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature.",
+      "rule": "signature-quantum-vulnerable-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "SHA1withRSAandMGF1",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 17,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "unknown",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 18,
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature.",
+      "rule": "signature-quantum-vulnerable-csharp",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/assets.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 5,
+      "name_as_written": "rsa",
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/assets.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 7,
+      "name_as_written": "RSA-SHA1",
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-ts",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/assets.js",
+      "key_size": 1024,
+      "language": "js",
+      "line": 5,
+      "name_as_written": "rsa",
+      "pqc": "vulnerable",
+      "primitive": "unknown",
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-js",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA1withRSA",
+      "asset": "algorithm",
+      "context": "main",
+      "family": "rsa",
+      "file": "src/assets.js",
+      "key_size": null,
+      "language": "js",
+      "line": 7,
+      "name_as_written": "RSA-SHA1",
+      "pqc": "vulnerable",
+      "primitive": "signature",
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-js",
+      "severity": "high",
+      "track": "B"
+    },
+    {
+      "algorithm": "RC4",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 14,
+      "pqc": "not-flagged",
+      "primitive": "stream-cipher",
+      "recommendation": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.",
+      "rule": "cipher-legacy-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 2048,
+      "language": "java",
+      "line": 29,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "EC",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 256,
+      "language": "java",
+      "line": 34,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 128,
+      "language": "java",
+      "line": 39,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 1024,
+      "language": "java",
+      "line": 43,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 1024,
+      "language": "java",
+      "line": 45,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "algorithm-parameter",
+      "asset": "material",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 52,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration.",
+      "rule": "hardcoded-algorithm-parameter-java",
+      "severity": "high"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 56,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 57,
+      "name_as_written": "SHA1",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 13,
+      "name_as_written": "SHA1Digest",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "bc-digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 17,
+      "name_as_written": "SHA1Digest",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "bc-digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 10,
+      "name_as_written": "SHA1",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 6,
+      "name_as_written": "sha1",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "SHA-1",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.js",
+      "key_size": null,
+      "language": "js",
+      "line": 6,
+      "name_as_written": "sha1",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-js",
+      "severity": "medium"
+    },
+    {
+      "algorithm": "AES/GCM/NoPadding",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 15,
+      "mode": "gcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES/CBC/PKCS5Padding",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 16,
+      "mode": "cbc",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES/XTS/NoPadding",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 17,
+      "mode": "other",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 18,
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 19,
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": 128,
+      "language": "java",
+      "line": 38,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-generator-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "initialization-vector",
+      "asset": "material",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 49,
+      "name_as_written": "IvParameterSpec",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "parameter-spec-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "password",
+      "asset": "material",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 50,
+      "name_as_written": "PBEKeySpec",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-spec-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 58,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "digest-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA3-256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 59,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "digest-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-512",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 60,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "digest-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-512/256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.java",
+      "key_size": null,
+      "language": "java",
+      "line": 61,
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "digest-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 12,
+      "name_as_written": "AESEngine",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-engine-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 15,
+      "name_as_written": "AESEngine",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-engine-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "GCM",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 15,
+      "mode": "gcm",
+      "name_as_written": "GCMBlockCipher",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-mode-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 16,
+      "name_as_written": "AESEngine",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-engine-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "unspecified",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Bouncy.java",
+      "key_size": null,
+      "language": "java",
+      "line": 16,
+      "name_as_written": "PaddedBufferedBlockCipher",
+      "pqc": "not-flagged",
+      "primitive": "block-cipher",
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-mode-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES-GCM",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 9,
+      "mode": "gcm",
+      "name_as_written": "AesGcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-csharp",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "SHA-256",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Assets.cs",
+      "key_size": null,
+      "language": "csharp",
+      "line": 18,
+      "name_as_written": "SHA256",
+      "pqc": "not-flagged",
+      "primitive": "hash",
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "digest-recognized-csharp",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "aes-256-gcm",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 4,
+      "mode": "gcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES-GCM",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.ts",
+      "key_size": null,
+      "language": "ts",
+      "line": 10,
+      "mode": "gcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "aes-256-gcm",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.js",
+      "key_size": null,
+      "language": "js",
+      "line": 4,
+      "mode": "gcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-js",
+      "severity": "informational"
+    },
+    {
+      "algorithm": "AES-GCM",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/assets.js",
+      "key_size": null,
+      "language": "js",
+      "line": 10,
+      "mode": "gcm",
+      "pqc": "not-flagged",
+      "primitive": "ae",
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "webcrypto-recognized-js",
+      "severity": "informational"
+    }
+  ],
+  "groups": [
+    {
+      "count": 6,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 24
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 29
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 34
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 39
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 43
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 45
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 8
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 5
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-js",
+      "severity": "critical"
+    },
+    {
+      "count": 3,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 23
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 28
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 33
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-java",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 51
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-spec-quantum-vulnerable-java",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 62
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 63
+        }
+      ],
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-java",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 14
+        }
+      ],
+      "recommendation": "A key establishment that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum key establishment.",
+      "rule": "bc-engine-quantum-vulnerable-java",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 17
+        },
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 17
+        }
+      ],
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature.",
+      "rule": "bc-signer-quantum-vulnerable-java",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 8
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
+      "rule": "key-generator-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 15
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 17
+        }
+      ],
+      "recommendation": "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 16
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 18
+        }
+      ],
+      "recommendation": "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature.",
+      "rule": "signature-quantum-vulnerable-csharp",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 5
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 7
+        }
+      ],
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-ts",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 5
+        }
+      ],
+      "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
+      "rule": "key-pair-generator-quantum-vulnerable-js",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 7
+        }
+      ],
+      "recommendation": "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature.",
+      "rule": "signature-weak-hash-js",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 14
+        }
+      ],
+      "recommendation": "A legacy algorithm is in use. Replace it with a current one, for example AES with an authenticated mode or a SHA-2 or SHA-3 hash.",
+      "rule": "cipher-legacy-java",
+      "severity": "high"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 52
+        }
+      ],
+      "recommendation": "An algorithm parameter is fixed in code. Read parameters such as sizes and curve names from configuration.",
+      "rule": "hardcoded-algorithm-parameter-java",
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 56
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 57
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "count": 2,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 13
+        },
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 17
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by signature-weak-hash-java at high.",
+      "rule": "bc-digest-weak-java",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 10
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-csharp",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 6
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-ts",
+      "severity": "medium"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 6
+        }
+      ],
+      "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
+      "rule": "digest-weak-js",
+      "severity": "medium"
+    },
+    {
+      "count": 5,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 15
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 16
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 17
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 18
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 19
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "cipher-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 38
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-generator-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 49
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "parameter-spec-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 50
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "key-spec-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 4,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 58
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 59
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 60
+        },
+        {
+          "context": "main",
+          "file": "src/Assets.java",
+          "line": 61
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "digest-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 3,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 12
+        },
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 15
+        },
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 16
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-engine-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 2,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 15
+        },
+        {
+          "context": "main",
+          "file": "src/Bouncy.java",
+          "line": 16
+        }
+      ],
+      "recommendation": "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used.",
+      "rule": "bc-mode-recognized-java",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 9
+        }
+      ],
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-csharp",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Assets.cs",
+          "line": 18
+        }
+      ],
+      "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "digest-recognized-csharp",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.ts",
+          "line": 10
+        }
+      ],
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "webcrypto-recognized-ts",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 4
+        }
+      ],
+      "recommendation": "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "cipher-recognized-js",
+      "severity": "informational"
+    },
+    {
+      "count": 1,
+      "language": "js",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/assets.js",
+          "line": 10
+        }
+      ],
+      "recommendation": "A current Web Crypto algorithm is in use. Listed for the inventory; this rule does not assess how it is used.",
+      "rule": "webcrypto-recognized-js",
+      "severity": "informational"
+    }
+  ],
+  "libraries": [],
+  "schema": 1,
+  "summary": {
+    "by_context": {
+      "main": 59,
+      "test": 0
+    },
+    "by_language": {
+      "csharp": {
+        "critical": 1,
+        "high": 5,
+        "informational": 2,
+        "low": 0,
+        "medium": 1
+      },
+      "java": {
+        "critical": 1,
+        "high": 16,
+        "informational": 17,
+        "low": 0,
+        "medium": 4
+      },
+      "js": {
+        "critical": 1,
+        "high": 2,
+        "informational": 2,
+        "low": 0,
+        "medium": 1
+      },
+      "ts": {
+        "critical": 1,
+        "high": 2,
+        "informational": 2,
+        "low": 0,
+        "medium": 1
+      }
+    },
+    "by_severity": {
+      "critical": 4,
+      "high": 25,
+      "informational": 23,
+      "low": 0,
+      "medium": 7
+    },
+    "findings": 59,
+    "pqc": {
+      "hybrid": 0,
+      "libraries_not_classified": 0,
+      "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+      "not_flagged": 41,
+      "post_quantum": 0,
+      "vulnerable": {
+        "key_exchange": 0,
+        "signature": 10,
+        "undetermined": 8
+      },
+      "vulnerable_by_family": {
+        "diffie_hellman": 0,
+        "dsa": 0,
+        "elgamal": 0,
+        "elliptic_curve": 2,
+        "rsa": 14,
+        "unknown": 2
+      }
+    }
+  },
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-290"
+}

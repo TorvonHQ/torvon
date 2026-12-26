@@ -12,11 +12,12 @@ language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "unknown"
 algorithm = "unspecified"
 recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
-positive = ["csharp/hardcoded-key-length-csharp/positive-01.cs", "csharp/hardcoded-key-length-csharp/positive-02.cs", "csharp/hardcoded-key-length-csharp/positive-03.cs", "csharp/hardcoded-key-length-csharp/positive-04.cs"]
+positive = ["csharp/hardcoded-key-length-csharp/positive-01.cs", "csharp/hardcoded-key-length-csharp/positive-02.cs", "csharp/hardcoded-key-length-csharp/positive-03.cs", "csharp/hardcoded-key-length-csharp/positive-04.cs", "csharp/hardcoded-key-length-csharp/positive-05.cs"]
 negative = ["csharp/hardcoded-key-length-csharp/negative-01.cs", "csharp/hardcoded-key-length-csharp/negative-02.cs", "csharp/hardcoded-key-length-csharp/negative-03.cs", "csharp/hardcoded-key-length-csharp/negative-04.cs"]
 
 [rule.pattern]
@@ -56,8 +57,8 @@ asset = "algorithm"
 primitive = "hash"
 algorithm_match = '''(MD5|SHA1|MD5CryptoServiceProvider|MD5Cng|SHA1CryptoServiceProvider|SHA1Cng|SHA1Managed|RIPEMD160|RIPEMD160Managed)'''
 recommendation = "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high."
-positive = ["csharp/digest-weak-csharp/positive-01.cs", "csharp/digest-weak-csharp/positive-02.cs", "csharp/digest-weak-csharp/positive-03.cs", "csharp/digest-weak-csharp/positive-04.cs"]
-negative = ["csharp/digest-weak-csharp/negative-01.cs", "csharp/digest-weak-csharp/negative-02.cs", "csharp/digest-weak-csharp/negative-03.cs", "csharp/digest-weak-csharp/negative-04.cs"]
+positive = ["csharp/digest-weak-csharp/positive-01.cs", "csharp/digest-weak-csharp/positive-02.cs", "csharp/digest-weak-csharp/positive-03.cs"]
+negative = ["csharp/digest-weak-csharp/negative-01.cs", "csharp/digest-weak-csharp/negative-02.cs", "csharp/digest-weak-csharp/negative-03.cs", "csharp/digest-weak-csharp/negative-04.cs", "csharp/digest-weak-csharp/negative-05.cs"]
 
 [rule.pattern]
 kind = "query"
@@ -312,8 +313,8 @@ language = "csharp"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
 severity = "high"
-asset = "algorithm"
-primitive = "unknown"
+asset = "material"
+material = "other"
 algorithm = "algorithm-parameter"
 recommendation = "An algorithm parameter is fixed in code (the RSA public exponent). Read it from configuration or from the key so it can change without a new release."
 positive = ["csharp/hardcoded-algorithm-parameter-csharp/positive-01.cs", "csharp/hardcoded-algorithm-parameter-csharp/positive-02.cs", "csharp/hardcoded-algorithm-parameter-csharp/positive-03.cs"]
@@ -412,7 +413,7 @@ primitive = "signature"
 algorithm = "unspecified"
 track = "B"
 recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use (RSA, DSA or ECDSA). Plan a move to a post-quantum signature."
-positive = ["csharp/signature-quantum-vulnerable-csharp/positive-01.cs", "csharp/signature-quantum-vulnerable-csharp/positive-02.cs"]
+positive = ["csharp/signature-quantum-vulnerable-csharp/positive-01.cs", "csharp/signature-quantum-vulnerable-csharp/positive-02.cs", "csharp/signature-quantum-vulnerable-csharp/positive-03.cs"]
 negative = ["csharp/signature-quantum-vulnerable-csharp/negative-01.cs", "csharp/signature-quantum-vulnerable-csharp/negative-02.cs"]
 
 [rule.pattern]
@@ -438,7 +439,7 @@ primitive = "signature"
 algorithm_match = '''(SHA1|MD5)'''
 track = "B"
 recommendation = "A signature uses SHA-1 or MD5, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
-positive = ["csharp/signature-weak-hash-csharp/positive-01.cs", "csharp/signature-weak-hash-csharp/positive-02.cs"]
+positive = ["csharp/signature-weak-hash-csharp/positive-01.cs", "csharp/signature-weak-hash-csharp/positive-02.cs", "csharp/signature-weak-hash-csharp/positive-03.cs"]
 negative = ["csharp/signature-weak-hash-csharp/negative-01.cs", "csharp/signature-weak-hash-csharp/negative-02.cs"]
 
 [rule.pattern]
@@ -633,7 +634,7 @@ asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''(Aes|AesGcm|AesCcm|ChaCha20Poly1305|AesCng|AesManaged|AesCryptoServiceProvider)'''
 recommendation = "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used."
-positive = ["csharp/cipher-recognized-csharp/positive-01.cs", "csharp/cipher-recognized-csharp/positive-02.cs"]
+positive = ["csharp/cipher-recognized-csharp/positive-01.cs", "csharp/cipher-recognized-csharp/positive-02.cs", "csharp/cipher-recognized-csharp/positive-03.cs"]
 negative = ["csharp/cipher-recognized-csharp/negative-01.cs", "csharp/cipher-recognized-csharp/negative-02.cs"]
 
 [rule.pattern]
@@ -650,6 +651,10 @@ expression = '''
 ]
 '''
 context_any = ["Aes", "ChaCha20Poly1305"]
+
+[[rule.by_algorithm]]
+match = 'AesGcm|AesCcm|ChaCha20Poly1305'
+primitive = "ae"
 
 [[rule]]
 id = "tls-recognized-csharp"

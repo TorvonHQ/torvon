@@ -1,5 +1,6 @@
 //! The rules built into the binary: rule files embedded at build time.
 
+use crate::name_catalogue::load_names;
 use crate::rule_loader::load_rules;
 use crate::rule_problem::RuleProblem;
 use crate::rule_set::LoadedRuleSet;
@@ -37,7 +38,8 @@ pub fn builtin_rules() -> Result<LoadedRuleSet, Vec<RuleProblem>> {
         .iter()
         .map(|(name, text)| (*name, text.as_bytes()))
         .collect();
-    load_rules(&sources)
+    let names = load_names(include_bytes!("../rules/algorithm-names.toml"))?;
+    Ok(load_rules(&sources)?.with_names(names))
 }
 
 #[cfg(test)]

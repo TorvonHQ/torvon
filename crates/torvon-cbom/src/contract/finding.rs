@@ -79,6 +79,8 @@ pub struct Finding {
     pub pqc: Pqc,
     /// Algorithm family; Torvon writes one exactly for vulnerable findings.
     pub family: Option<Family>,
+    /// The name as the source writes it; present only when it differs from the asset name.
+    pub name_as_written: Option<String>,
 }
 
 impl Finding {
@@ -101,6 +103,7 @@ mod tests {
 
     fn finding(rule_id: &str) -> Finding {
         Finding {
+            name_as_written: None,
             asset: 0,
             rule_id: rule_id.to_string(),
             track: Some(Track::B),

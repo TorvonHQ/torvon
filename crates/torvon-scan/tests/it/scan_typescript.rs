@@ -53,7 +53,7 @@ fn the_summary_counts_tsx_files_and_names_the_declaration_file() {
         "{stderr}"
     );
     assert!(
-        stderr.contains("12 findings: 2 critical, 6 high, 2 medium"),
+        stderr.contains("12 findings: 3 critical, 5 high, 2 medium"),
         "{stderr}"
     );
 }

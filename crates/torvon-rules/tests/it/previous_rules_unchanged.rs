@@ -12,7 +12,14 @@ use torvon_rules::{builtin_rules, RuleSet};
 const SNAPSHOT: &str = "tests/snapshots/previous_rules.txt";
 
 /// Fields added after the snapshot was taken, in the form they take when left at their default.
-const ADDED_LATER: [&str; 3] = ["grammar: None,", "by_algorithm: [],", "imports: [],"];
+const ADDED_LATER: [&str; 6] = [
+    "grammar: None,",
+    "by_algorithm: [],",
+    "imports: [],",
+    "material: None,",
+    "name: None,",
+    "asset: None,",
+];
 
 /// The debug text without the `title` field, added later: one line when absent, three when set.
 fn without_title(text: &str) -> impl Iterator<Item = &str> {
