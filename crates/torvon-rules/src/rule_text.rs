@@ -12,8 +12,12 @@ const SCHEMA_KEY: &str = "schema";
 const RULE_HEADER: &str = "[[rule]]";
 const LIBRARIES_KEY: &str = "library";
 const LIBRARY_HEADER: &str = "[[library]]";
+const DECLARATIONS_KEY: &str = "declaration";
+const DECLARATION_HEADER: &str = "[[declaration]]";
+const POLICIES_KEY: &str = "tls_policy";
+const POLICY_HEADER: &str = "[[tls_policy]]";
 
-/// One `[[rule]]` or `[[library]]` table as written, with where it starts.
+/// One top-level table, such as a `[[rule]]`, as written, with where it starts.
 #[derive(Debug)]
 pub(crate) struct RawRule {
     pub table: Table,
@@ -29,6 +33,8 @@ pub(crate) struct RawDocument {
     pub schema: Option<Value>,
     pub rules: Vec<RawRule>,
     pub libraries: Vec<RawRule>,
+    pub declarations: Vec<RawRule>,
+    pub tls_policies: Vec<RawRule>,
     pub extra_keys: Vec<String>,
 }
 
@@ -44,10 +50,14 @@ pub(crate) fn read_document(source: &str, text: &str) -> Result<RawDocument, Vec
     };
     let rules = tables(RULES_KEY, RULE_HEADER)?;
     let libraries = tables(LIBRARIES_KEY, LIBRARY_HEADER)?;
+    let declarations = tables(DECLARATIONS_KEY, DECLARATION_HEADER)?;
+    let tls_policies = tables(POLICIES_KEY, POLICY_HEADER)?;
     Ok(RawDocument {
         schema,
         rules,
         libraries,
+        declarations,
+        tls_policies,
         extra_keys: table.keys().cloned().collect(),
     })
 }

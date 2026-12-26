@@ -7,6 +7,7 @@ use crate::anti_pattern::AntiPattern;
 use crate::config_grammar::ConfigGrammar;
 use crate::family_rule::FamilyRule;
 use crate::file_scope::FileScope;
+use crate::rule_declaration::DeclarationPattern;
 use crate::text_enum::text_enum;
 
 text_enum! {
@@ -22,6 +23,8 @@ text_enum! {
         Ts => "ts",
         /// JavaScript and JSX: `.js`, `.jsx`, `.mjs`, `.cjs`.
         Js => "js",
+        /// Terraform and `OpenTofu`: `.tf`, `.tofu`, `.tfvars`.
+        Terraform => "terraform",
         /// Python.
         Python => "python",
     }
@@ -111,6 +114,13 @@ pub enum Pattern {
         /// Words that must also appear in the file.
         context: ContextWords,
     },
+    /// Arguments of Terraform resources, described as data.
+    Declaration {
+        /// What is reported.
+        select: DeclarationPattern,
+        /// Always empty: the declarations name what is read.
+        context: ContextWords,
+    },
 }
 
 impl Pattern {
@@ -118,7 +128,9 @@ impl Pattern {
     #[must_use]
     pub fn context(&self) -> &ContextWords {
         match self {
-            Self::Regex { context, .. } | Self::Query { context, .. } => context,
+            Self::Regex { context, .. }
+            | Self::Query { context, .. }
+            | Self::Declaration { context, .. } => context,
         }
     }
 }
@@ -262,7 +274,8 @@ mod tests {
     #[test]
     fn languages_use_the_text_forms_of_the_lang_option() {
         let forms: Vec<_> = Language::ALL.iter().map(|l| l.as_str()).collect();
-        assert_eq!(forms, ["java", "go", "csharp", "ts", "js", "python"]);
+        let expected = ["java", "go", "csharp", "ts", "js", "terraform", "python"];
+        assert_eq!(forms, expected);
     }
 
     #[test]

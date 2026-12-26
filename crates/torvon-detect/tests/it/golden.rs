@@ -69,6 +69,11 @@ fn the_mixed_java_typescript_and_csharp_tree_matches_its_golden_file() {
 }
 
 #[test]
+fn the_mixed_terraform_tree_matches_its_golden_file() {
+    check("terraform-mixed");
+}
+
+#[test]
 fn the_configuration_tree_matches_its_golden_file() {
     check("dotnet-config");
 }

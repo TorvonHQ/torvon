@@ -32,7 +32,7 @@ pub fn assemble(
                 status: raw.status.map(rule_values::status),
                 language: file.language.name().to_string(),
                 place: place.into(),
-                recommendation: raw.rule.recommendation.clone(),
+                recommendation: recommendation_of(raw),
                 context: file.context,
                 pqc: raw.rule.pqc,
                 family: raw.family,
@@ -41,6 +41,14 @@ pub fn assemble(
     }
     content.check()?;
     Ok(content)
+}
+
+/// The rule's recommendation, with the note of this finding after it.
+fn recommendation_of(raw: &RawFinding) -> String {
+    match &raw.note {
+        Some(note) => format!("{} {note}", raw.rule.recommendation),
+        None => raw.rule.recommendation.clone(),
+    }
 }
 
 fn asset_of(raw: &RawFinding, place: Location) -> Result<CryptoAsset, ContractError> {
@@ -83,6 +91,7 @@ mod tests {
             track: Some(Track::A),
             status: Some(Status::Collectable),
             primitive: Some(Primitive::KeyAgree),
+            note: None,
         };
         let file = AnalyzedFile {
             path: "src/a.ts".to_string(),

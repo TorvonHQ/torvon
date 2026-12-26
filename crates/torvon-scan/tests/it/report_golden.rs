@@ -54,6 +54,11 @@ fn clean() {
 }
 
 #[test]
+fn terraform_mixed() {
+    check("terraform-mixed", &[]);
+}
+
+#[test]
 fn ts_mixed() {
     check("ts-mixed", &[]);
 }

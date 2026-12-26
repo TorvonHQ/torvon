@@ -28,7 +28,7 @@ pub(super) fn driver(report: &Report, listed: &[FindingView], libraries: &[Libra
         driver.insert("version".to_string(), json!(version));
         driver.insert("semanticVersion".to_string(), json!(version));
     }
-    let descriptors = rules(listed, libraries, &report.rule_titles);
+    let descriptors = rules(listed, libraries, report);
     driver.insert("rules".to_string(), json!(descriptors));
     Value::Object(driver)
 }

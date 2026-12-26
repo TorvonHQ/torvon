@@ -1,4 +1,4 @@
-//! Findings grouped by rule, so one recommendation covers every place it applies to.
+//! Findings grouped by rule and recommendation, so one text covers every place it applies to.
 
 use std::collections::HashMap;
 
@@ -17,7 +17,7 @@ pub struct GroupLocation {
     pub context: Context,
 }
 
-/// All the findings of one rule.
+/// The findings of one rule that have the same recommendation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Group {
     /// Identifier of the rule.
@@ -26,7 +26,7 @@ pub struct Group {
     pub severity: Severity,
     /// Language identifier of the rule.
     pub language: String,
-    /// The rule's recommendation.
+    /// The recommendation of its findings.
     pub recommendation: String,
     /// Post-quantum classification of the rule.
     pub pqc: Pqc,
@@ -42,9 +42,10 @@ pub struct Group {
 /// order.
 pub(super) fn group(findings: &[FindingView]) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
-    let mut index: HashMap<&str, usize> = HashMap::new();
+    let mut index: HashMap<(&str, &str), usize> = HashMap::new();
     for finding in findings {
-        let slot = *index.entry(finding.rule.as_str()).or_insert_with(|| {
+        let key = (finding.rule.as_str(), finding.recommendation.as_str());
+        let slot = *index.entry(key).or_insert_with(|| {
             groups.push(Group {
                 rule: finding.rule.clone(),
                 severity: finding.severity,

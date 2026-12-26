@@ -45,3 +45,13 @@ A rule may state `algorithm` and `algorithm_match` together and capture `@algori
 ## Known libraries
 
 A file may also hold `[[library]]` tables, for the packages found in dependency manifests: `libraries-java.toml`, `libraries-dotnet.toml` and `libraries-npm.toml`. Fields, all required: `id`, `package-type` (`maven`, `npm` or `nuget`), `name`, `packages`, `recommendation`, `positive`, `negative`. A library has no severity, track, status or algorithm. Ids are unique among rules and libraries, and a package is listed by one library only (`NuGet` ids ignore letter case). Examples are `libraries/<id>/positive-NN/<manifest file>` and `negative-NN`, under the corpus root; a negative uses a near name.
+
+## Declaration rules (Terraform)
+
+A rule with `kind = "declaration"` reads the arguments of resources. No resource, argument, value or policy name is in Rust code: a new provider is new data, in its own files.
+
+- `[[declaration]]`: `id`, `provider`, `resources`, `argument`, and optionally `block`, `default` (with `source` and `read`), `quiet` values that give no finding, `when_present`, `when_value` (sibling values ignore letter case), `forced` and `policy_set`.
+- `[[tls_policy]]`: `provider`, optionally `set`, `name`, `min_version`, `rsa_key_exchange`, `mlkem`, `source` and `read`.
+- A rule pattern takes one of: `[[rule.pattern.mapping]]` (declarations of one provider, `value` entries and, optionally, a `usage` argument), `policy` with `declarations` for a listener rule, or `on = "unresolved"` for a value that cannot be determined.
+
+Rule ids, titles and recommendations do not name a provider. `match` and `quiet` expressions cover the whole value and respect letter case.

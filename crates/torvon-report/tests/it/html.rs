@@ -411,3 +411,11 @@ fn the_page_holds_no_timestamp_host_or_user_name() {
         assert!(!page.contains(token), "{token}");
     }
 }
+
+#[test]
+fn findings_of_one_rule_with_different_notes_keep_their_own_text() {
+    let data = report_fixture::one_rule_with_a_note();
+    let page = render(&build(&data, &scanned(), &empty_rules()));
+    assert!(page.contains("<p>fix R</p>"));
+    assert!(page.contains("<p>fix R (kind argument)</p>"));
+}

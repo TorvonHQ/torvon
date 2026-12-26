@@ -83,7 +83,7 @@ Write one glob pattern per line. Each pattern is compared with the whole path of
 
 - `*` also matches `/`.
 - Do not end a pattern with `/` or start it with `./`. `test/` and `./test` match nothing, with no warning.
-- The default excludes (`.git`, `node_modules`, `vendor`, `target`, `bin`, `obj`) still apply. The Action has no input to turn them off.
+- The default excludes (`.git`, `.terraform`, `node_modules`, `vendor`, `target`, `bin`, `obj`) still apply. The Action has no input to turn them off.
 - Excluded files are not scanned. They are absent from every report and do not count for `fail-on`.
 - A malformed pattern fails the job, whatever `fail-on` is set to.
 
@@ -108,7 +108,7 @@ Write the patterns from the folder in `path`. Here `src/test` skips `services/ap
     lang: java,ts
 ```
 
-The values are `java`, `csharp`, `ts` and `js`. `ts` does not include `.js` files: list `ts,js` to scan both.
+The values are `java`, `csharp`, `ts`, `js` and `terraform`. `ts` does not include `.js` files: list `ts,js` to scan both.
 
 - Dependency files of the languages left out are skipped too. With `lang: ts`, a `pom.xml` is not read.
 - .NET configuration files, such as `appsettings.json` and `web.config`, are read only when `csharp` is selected.
@@ -173,7 +173,7 @@ All inputs are optional.
 |---|---|---|
 | `path` | `.` | Folder to scan, inside the workspace |
 | `exclude` | empty | Glob patterns of paths to skip, one per line, relative to `path`. See [Skip paths](#skip-paths) |
-| `lang` | empty (all) | Languages to scan, comma-separated: `java`, `csharp`, `ts`, `js`. See [Scan only some languages](#scan-only-some-languages) |
+| `lang` | empty (all) | Languages to scan, comma-separated: `java`, `csharp`, `ts`, `js`, `terraform`. See [Scan only some languages](#scan-only-some-languages) |
 | `fail-on` | `none` | Fail on a finding at or above `critical`, `high`, `medium`, `low` or `info` |
 | `version` | set by the Action release | [Torvon Scan release](https://github.com/TorvonHQ/torvon/releases) to run |
 | `upload-sarif` | `true` | Upload findings to code scanning when the repository and run allow it |

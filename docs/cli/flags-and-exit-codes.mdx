@@ -17,9 +17,9 @@ torvon scan repo [OPTIONS] <PATH>
 | `-f`, `--format <FORMAT>` | `cbom` | `TORVON_FORMAT` | Output formats. Repeat the option or comma-separate. Values: `cbom`, `json`, `html`, `sarif`, `text` |
 | `-o`, `--out <DIR>` | none | `TORVON_OUT` | Directory for output files, created if missing |
 | `--fail-on <LEVEL>` | `none` | `TORVON_FAIL_ON` | Exit 1 when a finding has at least this severity. Values: `critical`, `high`, `medium`, `low`, `info`, `none` |
-| `-l`, `--lang <LANGS>` | all | `TORVON_LANG` | Restrict the scan to these languages. Values: `java`, `csharp`, `ts`, `js` |
+| `-l`, `--lang <LANGS>` | all | `TORVON_LANG` | Restrict the scan to these languages. Values: `java`, `csharp`, `ts`, `js`, `terraform` |
 | `-x`, `--exclude <GLOB>` | none | none | Skip paths matching this glob, in addition to the default excludes |
-| `--no-default-excludes` | off | none | Do not skip `.git`, `node_modules`, `vendor`, `target`, `bin`, `obj` |
+| `--no-default-excludes` | off | none | Do not skip `.git`, `.terraform`, `node_modules`, `vendor`, `target`, `bin`, `obj` |
 | `--max-file-size <SIZE>` | `2MiB` | none | Skip files larger than this. A source file is listed as incomplete |
 | `--max-depth <N>` | `32` | none | Do not descend deeper than this many directory levels |
 | `--file-timeout <DURATION>` | `5s` | none | Time allowed for parsing and matching one file. The file is reported as incomplete when it is reached |

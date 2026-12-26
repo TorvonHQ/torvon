@@ -28,6 +28,7 @@ mod scan_pqc_line;
 mod scan_progress;
 mod scan_progress_speed;
 mod scan_target;
+mod scan_terraform;
 mod scan_typescript;
 mod streams;
 mod successful_stdout;

@@ -21,6 +21,8 @@ pub enum SourceLanguage {
     Js,
     /// C#, `.cs`.
     Csharp,
+    /// Terraform and `OpenTofu`, `.tf`, `.tofu`, `.tfvars`.
+    Terraform,
     /// A JSON configuration file, known by name (`appsettings*.json`); no extension of its own.
     Json,
     /// An XML configuration file, known by name (`web.config`, `app.config`); no extension of its own.
@@ -43,13 +45,14 @@ const DECLARATION_ENDINGS: [&str; 3] = [".d.ts", ".d.mts", ".d.cts"];
 
 impl SourceLanguage {
     /// Every language, in a fixed order.
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Java,
         Self::Go,
         Self::Ts,
         Self::Tsx,
         Self::Js,
         Self::Csharp,
+        Self::Terraform,
         Self::Json,
         Self::Xml,
     ];
@@ -108,6 +111,7 @@ impl SourceLanguage {
             Self::Tsx => &["tsx"],
             Self::Js => &["js", "jsx", "mjs", "cjs"],
             Self::Csharp => &["cs"],
+            Self::Terraform => &["tf", "tofu", "tfvars"],
             Self::Json | Self::Xml => &[],
         }
     }
@@ -130,6 +134,7 @@ impl SourceLanguage {
             Self::Go => Language::Go,
             Self::Ts | Self::Tsx => Language::Ts,
             Self::Js => Language::Js,
+            Self::Terraform => Language::Terraform,
             Self::Csharp | Self::Json | Self::Xml => Language::Csharp,
         }
     }
@@ -143,6 +148,7 @@ impl SourceLanguage {
             Language::Ts => &[Self::Ts, Self::Tsx],
             Language::Js => &[Self::Js],
             Language::Csharp => &[Self::Csharp, Self::Json, Self::Xml],
+            Language::Terraform => &[Self::Terraform],
             Language::Python => &[],
         }
     }
@@ -153,7 +159,13 @@ impl SourceLanguage {
         match self {
             Self::Json => Some(ConfigGrammar::Json),
             Self::Xml => Some(ConfigGrammar::Xml),
-            Self::Java | Self::Go | Self::Ts | Self::Tsx | Self::Js | Self::Csharp => None,
+            Self::Java
+            | Self::Go
+            | Self::Ts
+            | Self::Tsx
+            | Self::Js
+            | Self::Csharp
+            | Self::Terraform => None,
         }
     }
 
@@ -164,7 +176,8 @@ impl SourceLanguage {
         rule.language == self.rules_language() && rule.grammar == self.config_grammar()
     }
 
-    /// The text used in the CBOM and in messages: `java`, `go`, `ts`, `js` or `csharp`.
+    /// The text used in the CBOM and in messages: `java`, `go`, `ts`, `js`, `csharp` or
+    /// `terraform`.
     #[must_use]
     pub const fn name(self) -> &'static str {
         self.rules_language().as_str()

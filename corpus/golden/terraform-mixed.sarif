@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "findings_left_out": 0,
+        "incomplete_files": 0,
+        "not_measured": [
+          "Cloud and vault settings",
+          "Runtime behavior",
+          "Compiled binaries",
+          "Network traffic",
+          "Application-named configuration keys, flat colon-separated keys, and values given as placeholders or environment variables",
+          "Source code in languages other than Java, C#, TypeScript and JavaScript, including Go and Python",
+          "Other file kinds, including YAML and properties files, apart from the .NET configuration files and the dependency files that are read",
+          "Folders skipped by default (.git, .terraform, node_modules, vendor, target, bin, obj), unless default exclusions are turned off",
+          "Cryptography reached through wrappers, aliases, reflection, strings built at run time or values the scan cannot resolve",
+          "Cryptographic APIs and libraries that no built-in rule covers",
+          "Post-quantum algorithms in languages other than Java, TypeScript, JavaScript and Terraform",
+          "Committed key, keystore and certificate files",
+          "TLS and cryptography settings in Spring, server and infrastructure configuration (such as nginx, Envoy, Kubernetes and Helm), and the secrets, keys and encoded certificates written in those files",
+          "Terraform providers other than hashicorp/aws and hashicorp/tls",
+          "Other resources of those two providers, including other AWS resources with a TLS setting, and the origin settings of CloudFront",
+          "Terraform values from other files or modules, .tf.json files, what .tfvars files hold other than private keys, and plan and state files (a state file can hold private keys in clear text)",
+          "Libraries that are not in the built-in list",
+          "Whether the code calls a declared library",
+          "Dependency files of Go, Python and other languages",
+          "yarn.lock and pnpm-lock.yaml, npm lock files of version 1 and npm lock files over the size limit",
+          "Other dependency file names and forms, such as Directory.Build.props, legacy Reference items and other version catalog names",
+          "Computed or unusual declarations in Maven, Gradle and .NET project files",
+          "Transitive dependencies, except those listed in packages.lock.json, package-lock.json and npm-shrinkwrap.json"
+        ],
+        "pqc_limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
+        "skipped_files": 0
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixture.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "private-key: A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+          },
+          "properties": {
+            "asset": "key",
+            "context": "test",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-private-key-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixture.tfvars"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "private-key: A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+          },
+          "properties": {
+            "asset": "key",
+            "context": "test",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-private-key-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/cdn.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TLSv1: This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "tls-policy-rsa-key-transport-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/keys.tf"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 4096,
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "private-ca-key-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/keys.tf"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDSA: This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key. The value may be a default: the argument is not set."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "elliptic-curve",
+            "key_size": 224,
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "tls-private-key-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/listeners.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ELBSecurityPolicy-2016-08: This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "tls-policy-classical-only-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/listeners.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ELBSecurityPolicy-2016-08: This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "family": "rsa",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "tls-policy-rsa-key-transport-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/quickstart.tf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 2048,
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "kms-asymmetric-key-terraform"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/quickstart.tf"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ELBSecurityPolicy-TLS13-1-2-2021-06: This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "family": "elliptic-curve",
+            "pqc": "vulnerable",
+            "primitive": "unknown",
+            "severity": "high",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "tls-policy-classical-only-terraform"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/keys.tf"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one. The value may be a default: the argument is not set."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "family": "rsa",
+            "key_size": 2048,
+            "pqc": "vulnerable",
+            "primitive": "signature",
+            "severity": "medium",
+            "tags": [
+              "pqc-vulnerable"
+            ]
+          },
+          "ruleId": "certificate-key-terraform"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/cdn.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TLSv1: This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. Another argument of the resource fixes this value."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "medium"
+          },
+          "ruleId": "tls-policy-legacy-protocol-terraform"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/listeners.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ELBSecurityPolicy-2016-08: This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served. The value may be a default: the argument is not set."
+          },
+          "properties": {
+            "asset": "protocol",
+            "context": "main",
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "medium"
+          },
+          "ruleId": "tls-policy-legacy-protocol-terraform"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/TorvonHQ/torvon",
+          "name": "torvon",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one."
+              },
+              "help": {
+                "text": "This file declares a certificate with an RSA or elliptic curve key. Plan its replacement with a post-quantum certificate when the services that use it support one."
+              },
+              "id": "certificate-key-terraform",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable certificate key declared"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+              },
+              "help": {
+                "text": "A private key is embedded in a Terraform file. Remove it from the repository, treat it as exposed, and load keys from a secret store at run time."
+              },
+              "id": "hardcoded-private-key-terraform",
+              "properties": {
+                "security-severity": "9.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Private key embedded in a Terraform file"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it."
+              },
+              "help": {
+                "text": "This file declares an RSA or elliptic curve KMS key. Plan its move to a post-quantum or hybrid key and note which data and clients depend on it."
+              },
+              "id": "kms-asymmetric-key-terraform",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable KMS key declared"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates."
+              },
+              "help": {
+                "text": "This file declares a private certificate authority with an RSA, elliptic curve or SM2 key. Everything it signs depends on that key: plan a post-quantum authority and the move of its certificates."
+              },
+              "id": "private-ca-key-terraform",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Quantum-vulnerable private CA key declared"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served."
+              },
+              "help": {
+                "text": "This TLS policy permits no ML-KEM key exchange group. Plan a move to a policy with a hybrid group, and run `torvon scan endpoint` to measure what is served."
+              },
+              "id": "tls-policy-classical-only-terraform",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "TLS policy permits no ML-KEM group"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served."
+              },
+              "help": {
+                "text": "This TLS policy permits TLS 1.0 or 1.1. Choose a policy that starts at TLS 1.2 or later, and run `torvon scan endpoint` to measure what is served."
+              },
+              "id": "tls-policy-legacy-protocol-terraform",
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "TLS policy permits TLS 1.0 or 1.1"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served."
+              },
+              "help": {
+                "text": "This TLS policy permits RSA key exchange, which has no forward secrecy. Choose a policy without it, and run `torvon scan endpoint` to measure what is served."
+              },
+              "id": "tls-policy-rsa-key-transport-terraform",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "TLS policy permits RSA key exchange"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key."
+              },
+              "help": {
+                "text": "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key."
+              },
+              "id": "tls-private-key-terraform",
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "pqc-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "Private key generated by Terraform"
+              }
+            }
+          ],
+          "semanticVersion": "0.0.0",
+          "version": "0.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

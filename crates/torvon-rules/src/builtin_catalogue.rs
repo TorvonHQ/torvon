@@ -13,6 +13,19 @@ const FILES: &[(&str, &str)] = &[
     ("ts.toml", include_str!("../rules/ts.toml")),
     ("js.toml", include_str!("../rules/js.toml")),
     ("csharp.toml", include_str!("../rules/csharp.toml")),
+    ("terraform.toml", include_str!("../rules/terraform.toml")),
+    (
+        "terraform-aws.toml",
+        include_str!("../rules/terraform-aws.toml"),
+    ),
+    (
+        "terraform-tls-policies-aws.toml",
+        include_str!("../rules/terraform-tls-policies-aws.toml"),
+    ),
+    (
+        "terraform-tls.toml",
+        include_str!("../rules/terraform-tls.toml"),
+    ),
     (
         "libraries-java.toml",
         include_str!("../rules/libraries-java.toml"),

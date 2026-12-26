@@ -41,6 +41,9 @@ impl Reader<'_> {
             }
         };
         self.prefix = PATTERN_PREFIX;
+        if inner.get("kind").and_then(Value::as_str) == Some("declaration") {
+            return self.declaration_table(inner);
+        }
         self.refuse_renamed_context(inner);
         let kind = self.text(inner, "kind", MAX_ID_CHARS, Presence::Required);
         let expression = self.text(inner, "expression", MAX_PATTERN_CHARS, Presence::Required);
@@ -59,6 +62,20 @@ impl Reader<'_> {
         };
         self.prefix = "";
         PatternTable { pattern, imports }
+    }
+
+    fn declaration_table(&mut self, inner: &Table) -> PatternTable {
+        let pattern = self
+            .declaration_pattern(inner)
+            .map(|select| Pattern::Declaration {
+                select,
+                context: ContextWords::default(),
+            });
+        self.prefix = "";
+        PatternTable {
+            pattern,
+            imports: Some(Vec::new()),
+        }
     }
 
     /// The `imports` of the pattern table: npm package names, at least one.
@@ -148,7 +165,7 @@ impl Reader<'_> {
             }
             other => {
                 let detail = format!(
-                    "unknown value \"{}\" (expected regex or query)",
+                    "unknown value \"{}\" (expected regex, query or declaration)",
                     echo(other)
                 );
                 self.flag("kind", ProblemKind::BadValue, detail);

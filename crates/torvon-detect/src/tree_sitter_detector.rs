@@ -28,7 +28,8 @@ impl TreeSitterDetector {
                 .filter(|rule| language.takes(rule))
                 .collect();
             if !chosen.is_empty() {
-                engines.push(LanguageEngine::new(language, &chosen)?);
+                let engine = LanguageEngine::new(language, &chosen)?;
+                engines.push(engine.with_declarations(rules.declarations(), rules.tls_policies())?);
             }
         }
         Ok(Self {

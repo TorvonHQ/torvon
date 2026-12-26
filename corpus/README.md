@@ -7,6 +7,7 @@ Small source files that rules must match (positive) or must not match (negative)
 - `java/<rule-id>/positive-NN.java`, `negative-NN.java`
 - `ts/<rule-id>/positive-NN.ts|tsx|mts|cts`, `negative-NN.<same>`; `js/<rule-id>/positive-NN.js|jsx|mjs|cjs`, `negative-NN.<same>` (the folder is the rule's language: `ts` or `js`)
 - `csharp/<rule-id>/positive-NN.cs`, `negative-NN.cs`
+- `terraform/<rule-id>/positive-NN.tf|tfvars`, `negative-NN.<same>`
 - `libraries/<library-id>/positive-NN/<manifest file>`, `negative-NN/<manifest file>`: examples of the dependency-file catalogue.
 - `trees/<case>/`: small repositories scanned end to end by the tests.
 - `golden/<case>.cbom.json`: the expected CBOM of `trees/<case>`, generated with the tool and then reviewed by hand.
@@ -70,6 +71,20 @@ The C# rules do not see these, by design (precision over recall):
 - Type names written with a namespace or an alias are not found: see above. The same applies to every rule that reads a type name.
 - Several rules can report the same line on purpose (for example `legacy-tls-csharp`, `hardcoded-protocol-choice-csharp` and `security-context-set-as-system-default-csharp` on one assignment, or `key-generator-quantum-vulnerable-csharp` with `elliptic-curve-csharp`): each states a different fact.
 - `CryptoConfig.AddAlgorithm`, which edits the algorithm-name mapping of the application domain: recorded, not implemented (anti-pattern 11 is not applicable to .NET).
+
+## Terraform and what the rules do not measure
+
+Tree: `terraform-mixed` (the quickstart sample, one resource for each rule and a made-up key in a test file).
+
+- Only the `hashicorp/aws` and `hashicorp/tls` providers, and of them only KMS keys, ACM certificates, private certificate authorities, load balancer listeners, CloudFront viewer policies and `tls_private_key`. Other AWS resources with a TLS setting are not read.
+- One file at a time: a value from a variable, a module, another file or an expression is reported as unresolved. `.tf.json`, plan and state files are not read. A `.tfvars` file is searched for private keys only.
+- CloudFront origin settings are not read. CloudFront policies are recorded as hybrid by reading two statements of AWS together, not from a table that says so.
+- `count` and `for_each` are not evaluated: a resource is reported once, even when it is never created. A `dynamic` block is not expanded, so an argument written inside one is not read.
+- The TLS policy table holds AWS names as read on a given date. A name that is not in it is unresolved.
+- The provider is taken from the resource type name; `provider` blocks are not read.
+- Secrets other than private key blocks are not reported.
+- An override file (`override.tf`, `*_override.tf`) is read on its own: its written values are reported and no default is applied.
+- A file over 512 KiB, or with templates nested more than 16 deep, is not parsed: it is reported as incomplete and searched for private keys only.
 
 ## Endpoint scan
 

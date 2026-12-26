@@ -26,7 +26,7 @@ The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, comman
 ## Constraints
 
 - Language: Rust, `unsafe` forbidden, no `unwrap`, `expect` or `panic` outside tests.
-- Detectors: Java, Go, C#, TypeScript and JavaScript, parsed with tree-sitter.
+- Detectors: Java, Go, C#, TypeScript, JavaScript and Terraform, parsed with tree-sitter. Terraform was added with spec 008, because keys and TLS policies are declared there and not in application code.
 - License: Apache 2.0. Contributions are accepted under `CLA.md`.
 - Third-party catalogues (for example sonar-cryptography) are references and test oracles, never dependencies. Their attribution is kept in `corpus/ATTRIBUTION.md`.
 
@@ -40,4 +40,4 @@ The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, comman
 
 This constitution and `CLAUDE.md` must agree. A change to a principle is made in a pull request that says why, and updates both files.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-20
+**Version**: 1.3.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-25

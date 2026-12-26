@@ -15,7 +15,9 @@ Among other things, Torvon Scan does not examine:
 - source code in other languages, including Go and Python;
 - `yarn.lock` and `pnpm-lock.yaml`, npm lock files of version 1 and npm lock files over the size limit;
 - committed key, keystore and certificate files;
-- TLS and cryptography settings in Spring, server and infrastructure configuration;
+- TLS and cryptography settings in Spring, server and infrastructure configuration, such as nginx, Envoy, Kubernetes and Helm;
+- Terraform providers other than `hashicorp/aws` and `hashicorp/tls`, other resources of those two, and the origin settings of CloudFront;
+- Terraform values from other files or modules, `.tf.json` files, what `.tfvars` files hold other than private keys, and plan and state files. A state file can hold private keys in clear text;
 - cryptography reached through wrappers, reflection or values built at run time;
 - cloud and vault settings, compiled binaries, network traffic and runtime behavior.
 
@@ -23,7 +25,7 @@ The CBOM and the reports carry a longer list, which is not exhaustive either. Wh
 
 ## Files that are skipped or cut short
 
-The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
+The folders `.git`, `.terraform`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skipped unless you pass `--no-default-excludes`.
 
 | Limit | Default | Option |
 |---|---|---|
@@ -32,13 +34,16 @@ The folders `.git`, `node_modules`, `vendor`, `target`, `bin` and `obj` are skip
 | Time for one file | 5 seconds | `--file-timeout` |
 | Matches kept from one file | 10,000 | `--max-matches` |
 
+A Terraform file over 512 KiB, or with templates nested more than 16 deep, is searched for private keys only and listed as incomplete.
+
 Symbolic links and TypeScript declaration files are not analyzed. A file over a limit is only partly analyzed, and a file with syntax errors may be too. Check the summary line and the reports for skipped and incomplete files. With `--strict`, the scan exits with 1 when any source file or folder was not fully analyzed.
 
 ## Quantum-vulnerable marks in this version
 
 - C# findings never carry `status`.
 - .NET configuration findings are never marked vulnerable, and dependency entries carry no mark.
-- Post-quantum use is detected in Java, TypeScript and JavaScript, for the APIs the built-in rules name.
+- Post-quantum use is detected in Java, TypeScript, JavaScript and Terraform, for the APIs and values the built-in rules name.
+- A Terraform mark describes what the file declares, not what is deployed.
 - A TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked.
 - `publicEncrypt` and similar calls are marked on any receiver.
 - Third-party JavaScript library calls (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned) are found only in a file that imports the library, and a method of the same name on a local object of another API in that file may be reported as that library's. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not.

@@ -1,0 +1,7 @@
+locals {
+  key = <<-PEM
+    -----BEGIN PRIVATE KEY-----
+    AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    -----END PRIVATE KEY-----
+  PEM
+}

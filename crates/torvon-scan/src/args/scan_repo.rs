@@ -51,10 +51,10 @@ pub struct ScanRepoArgs {
     #[arg(short = 'x', long, value_name = "GLOB")]
     pub exclude: Vec<String>,
 
-    /// Do not skip `.git`, `node_modules`, `vendor`, `target`, `bin`, `obj`.
+    /// Do not skip `.git`, `.terraform`, `node_modules`, `vendor`, `target`, `bin`, `obj`.
     #[arg(
         long,
-        help = "Do not skip .git, node_modules, vendor, target, bin, obj"
+        help = "Do not skip .git, .terraform, node_modules, vendor, target, bin, obj"
     )]
     pub no_default_excludes: bool,
 
