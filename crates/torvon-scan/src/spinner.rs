@@ -92,6 +92,12 @@ impl<W: Write + Send + 'static> Spinner<W> {
         line.text = text(dot);
     }
 
+    /// Like [`Self::set_text`], drawn at once: for a text replaced before the next frame.
+    pub fn show_now(&self, text: impl FnOnce(&str) -> String) {
+        self.set_text(text);
+        lock(&self.line).draw();
+    }
+
     /// Like [`Self::set_text`] for a new stage: the time starts again at zero.
     pub fn next_stage(&self, text: impl FnOnce(&str) -> String) {
         lock(&self.line).started = Instant::now();

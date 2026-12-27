@@ -157,3 +157,10 @@ US2 and US3 need US1 only for `scan_repo.rs`; edit that file one task at a time 
 ## Implementation strategy
 
 Implement in the order: T045 to T048, Phases 2 to 6, Phase 7, then documentation and checks.
+
+## Phase 13: Convergence
+
+- [ ] T067 Bring rule preparation under 1 s for a project in TypeScript only, starting from research R16, or change the target in the spec if it stays as it is (deferred for now) per SC-009 (partial)
+- [X] T068 Test, then write `none needed` in stage 2 of `crates/torvon-scan/src/repo_spinner.rs` when there is no language to prepare per FR-036 (partial)
+- [X] T069 Add `no usable answer` to the set of answers in `contracts/text-report.md`, or write that case with a word of the set in `crates/torvon-endpoint/src/probe_answer.rs` per FR-025 (contradicts)
+- [X] T070 Remove from the Constitution Check of `plan.md` the statement that the key size rules drop the word "today", which was reverted per plan: Constitution Check III (contradicts)

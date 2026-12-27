@@ -47,7 +47,11 @@ impl<W: Write + Send + 'static> ScanProgress for RepoSpinner<W> {
         });
     }
 
-    fn rules_prepared(&self, _rules: usize, _languages: &[Language]) {
+    fn rules_prepared(&self, _rules: usize, languages: &[Language]) {
+        if languages.is_empty() {
+            self.spinner
+                .show_now(|dot| format!("{PREPARING} {dot} none needed"));
+        }
         let total = *self.total.lock().unwrap_or_else(PoisonError::into_inner);
         self.spinner
             .next_stage(|dot| format!("{READING} {dot} 0 of {total}"));

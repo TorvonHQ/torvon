@@ -111,6 +111,21 @@ fn the_stages_of_a_scan_share_one_line() {
 }
 
 #[test]
+fn stage_two_says_when_there_is_no_rule_to_prepare() {
+    let screen = Screen::default();
+    let progress = RepoSpinner::new(screen.clone(), false);
+    progress.files_found(1);
+    progress.rules_prepared(0, &[]);
+    // No wait: the stage ends as soon as it starts, so it is drawn at once.
+    let text = screen.text();
+    drop(progress);
+    assert!(
+        text.contains("[2/3] Preparing rules · none needed"),
+        "{text:?}"
+    );
+}
+
+#[test]
 fn a_classic_console_gets_ascii_stages() {
     let screen = Screen::default();
     let progress = RepoSpinner::new(screen.clone(), true);

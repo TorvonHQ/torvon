@@ -34,7 +34,7 @@
 |---|---|---|
 | I. Read-only, no secrets, network only where named | Pass | Pass: new lines hold paths, extensions, counts, times and fixed words. No server text. Paths are cleaned. No new I/O or network use |
 | II. Precision over recall | Pass | Pass with principle II as amended to 1.4.0: the text report names three limits, counts the rest and says where to read them. No change to what a rule matches; never `OK` |
-| III. Rules are data | Pass | Pass: no rule changes what it matches; the recommendation of the key size rules drops the word "today" |
+| III. Rules are data | Pass | Pass: no rule changes |
 | IV. Layered crates, one responsibility | Pass | Pass: rendering in `torvon-report`, per-file facts in `torvon-detect`, probe answers in `torvon-endpoint`, composition in `torvon-scan`. No new crate, `ALLOWED` unchanged |
 | V. Tests first, gates green | Pass | Pass: each story starts with its golden or table test |
 | VI. Honest claims | Pass | Pass: fixed sentences only, checked by `claim-checker` |

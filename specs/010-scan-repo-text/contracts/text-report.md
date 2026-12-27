@@ -199,4 +199,5 @@ The words are the same as in the text report: `not accepted` for an answer, `no 
 - `not accepted`, alone or with `: TLS alert`, `: connection closed` or `: older version`
 - `no answer: connection reset`, `no answer: timeout`
 - `no connection: refused`, `unreachable`, `timed out` or `not TLS`
+- `no usable answer`, when an answer came that says nothing
 - `not run`
