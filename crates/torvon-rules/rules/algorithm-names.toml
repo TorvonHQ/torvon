@@ -1,0 +1,1152 @@
+# Equivalent algorithm names: the canonical name of each written name. A lookup ignores
+# letter case and nothing else; the canonical name also matches itself.
+schema = 1
+
+[[name]]
+canonical = "MD5"
+written = ["MD5CryptoServiceProvider", "MD5Cng"]
+
+[[name]]
+canonical = "SHA-1"
+written = ["sha1", "SHA1CryptoServiceProvider", "SHA1Cng", "SHA1Managed"]
+
+[[name]]
+canonical = "SHA-1"
+written = ["SHA"]
+language = "java"
+
+[[name]]
+canonical = "SHA-224"
+written = ["sha224"]
+
+[[name]]
+canonical = "SHA-256"
+written = ["sha256", "SHA256Managed", "SHA256Cng", "SHA256CryptoServiceProvider"]
+
+[[name]]
+canonical = "SHA-384"
+written = ["sha384", "SHA384Managed", "SHA384Cng", "SHA384CryptoServiceProvider"]
+
+[[name]]
+canonical = "SHA-512"
+written = ["sha512", "SHA512Managed", "SHA512Cng", "SHA512CryptoServiceProvider"]
+
+[[name]]
+canonical = "SHA-512/224"
+written = ["sha512-224", "SHA512/224"]
+
+[[name]]
+canonical = "SHA-512/256"
+written = ["sha512-256", "SHA512/256"]
+
+[[name]]
+canonical = "SHA3-256"
+written = ["SHA3_256"]
+
+[[name]]
+canonical = "SHA3-384"
+written = ["SHA3_384"]
+
+[[name]]
+canonical = "SHA3-512"
+written = ["SHA3_512"]
+
+[[name]]
+canonical = "RSA"
+written = ["RSACryptoServiceProvider", "RSACng", "RSAOpenSsl"]
+
+[[name]]
+canonical = "DSA"
+written = ["DSACryptoServiceProvider", "DSACng", "DSAOpenSsl"]
+
+[[name]]
+canonical = "EC"
+written = []
+
+[[name]]
+canonical = "ECDSA"
+written = ["ECDsaCng", "ECDsaOpenSsl"]
+
+[[name]]
+canonical = "ECDH"
+written = ["ECDiffieHellman", "ECDiffieHellmanCng", "ECDiffieHellmanOpenSsl"]
+
+[[name]]
+canonical = "DH"
+written = ["DiffieHellman"]
+
+[[name]]
+canonical = "RC4"
+written = ["ARCFOUR"]
+
+[[name]]
+canonical = "3DES"
+written = ["DESede", "TripleDES", "des3", "TripleDESCryptoServiceProvider", "TripleDESCng"]
+
+[[name]]
+canonical = "AES"
+written = ["AesCng", "AesManaged", "AesCryptoServiceProvider"]
+
+[[name]]
+canonical = "AES-GCM"
+written = ["AesGcm"]
+
+[[name]]
+canonical = "AES-CCM"
+written = ["AesCcm"]
+
+[[name]]
+canonical = "ChaCha20-Poly1305"
+written = ["ChaCha20Poly1305"]
+
+[[name]]
+canonical = "MD5withRSA"
+written = ["RSA-MD5", "MD5WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA1withRSA"
+written = ["RSA-SHA1", "SHA1WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA224withRSA"
+written = ["RSA-SHA224", "SHA224WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA256withRSA"
+written = ["RSA-SHA256", "SHA256WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA384withRSA"
+written = ["RSA-SHA384", "SHA384WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA512withRSA"
+written = ["RSA-SHA512", "SHA512WithRSAEncryption"]
+
+[[name]]
+canonical = "SHA1withECDSA"
+written = ["ecdsa-with-SHA1"]
+
+[[name]]
+canonical = "SHA224withECDSA"
+written = ["ecdsa-with-SHA224"]
+
+[[name]]
+canonical = "SHA256withECDSA"
+written = ["ecdsa-with-SHA256"]
+
+[[name]]
+canonical = "SHA384withECDSA"
+written = ["ecdsa-with-SHA384"]
+
+[[name]]
+canonical = "SHA512withECDSA"
+written = ["ecdsa-with-SHA512"]
+
+# Bouncy Castle classes, each named after the algorithm it proves. A class that names none is
+# `unspecified`.
+
+[[name]]
+canonical = "MD2"
+written = ["MD2Digest"]
+language = "java"
+
+[[name]]
+canonical = "MD4"
+written = ["MD4Digest"]
+language = "java"
+
+[[name]]
+canonical = "MD5"
+written = ["MD5Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-1"
+written = ["SHA1Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-1-Interleave"
+written = ["SHA1InterleaveDigest"]
+language = "java"
+
+[[name]]
+canonical = "RIPEMD128"
+written = ["RIPEMD128Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-224"
+written = ["SHA224Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-256"
+written = ["SHA256Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-384"
+written = ["SHA384Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-512"
+written = ["SHA512Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHA-512/t"
+written = ["SHA512tDigest"]
+language = "java"
+
+[[name]]
+canonical = "SHA3"
+written = ["SHA3Digest"]
+language = "java"
+
+[[name]]
+canonical = "SHAKE"
+written = ["SHAKEDigest"]
+language = "java"
+
+[[name]]
+canonical = "cSHAKE"
+written = ["CSHAKEDigest"]
+language = "java"
+
+[[name]]
+canonical = "Keccak"
+written = ["KeccakDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE2b"
+written = ["Blake2bDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE2bp"
+written = ["Blake2bpDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE2s"
+written = ["Blake2sDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE2sp"
+written = ["Blake2spDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE2xs"
+written = ["Blake2xsDigest"]
+language = "java"
+
+[[name]]
+canonical = "BLAKE3"
+written = ["Blake3Digest", "Blake3Mac"]
+language = "java"
+
+[[name]]
+canonical = "RIPEMD160"
+written = ["RIPEMD160Digest"]
+language = "java"
+
+[[name]]
+canonical = "RIPEMD256"
+written = ["RIPEMD256Digest"]
+language = "java"
+
+[[name]]
+canonical = "RIPEMD320"
+written = ["RIPEMD320Digest"]
+language = "java"
+
+[[name]]
+canonical = "Whirlpool"
+written = ["WhirlpoolDigest"]
+language = "java"
+
+[[name]]
+canonical = "Tiger"
+written = ["TigerDigest"]
+language = "java"
+
+[[name]]
+canonical = "SM3"
+written = ["SM3Digest"]
+language = "java"
+
+[[name]]
+canonical = "Skein"
+written = ["SkeinDigest", "SkeinMac"]
+language = "java"
+
+[[name]]
+canonical = "GOST3411"
+written = ["GOST3411Digest"]
+language = "java"
+
+[[name]]
+canonical = "GOST3411-2012-256"
+written = ["GOST3411_2012_256Digest"]
+language = "java"
+
+[[name]]
+canonical = "GOST3411-2012-512"
+written = ["GOST3411_2012_512Digest"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7564"
+written = ["DSTU7564Digest", "DSTU7564Mac"]
+language = "java"
+
+[[name]]
+canonical = "KangarooTwelve"
+written = ["Kangaroo"]
+language = "java"
+
+[[name]]
+canonical = "ParallelHash"
+written = ["ParallelHash"]
+language = "java"
+
+[[name]]
+canonical = "TupleHash"
+written = ["TupleHash"]
+language = "java"
+
+[[name]]
+canonical = "Haraka-256"
+written = ["Haraka256Digest"]
+language = "java"
+
+[[name]]
+canonical = "Haraka-512"
+written = ["Haraka512Digest"]
+language = "java"
+
+[[name]]
+canonical = "Ascon"
+written = ["AsconDigest", "AsconHash256", "AsconXof", "AsconXof128", "AsconCXof128", "AsconEngine", "AsconAEAD128"]
+language = "java"
+
+[[name]]
+canonical = "PHOTON-Beetle"
+written = ["PhotonBeetleDigest", "PhotonBeetleEngine"]
+language = "java"
+
+[[name]]
+canonical = "Romulus"
+written = ["RomulusDigest", "RomulusEngine"]
+language = "java"
+
+[[name]]
+canonical = "SPARKLE"
+written = ["SparkleDigest", "SparkleEngine"]
+language = "java"
+
+[[name]]
+canonical = "Xoodyak"
+written = ["XoodyakDigest", "XoodyakEngine"]
+language = "java"
+
+[[name]]
+canonical = "ISAP"
+written = ["ISAPDigest", "ISAPEngine"]
+language = "java"
+
+[[name]]
+canonical = "DES"
+written = ["DESEngine", "DESKeyGenerator"]
+language = "java"
+
+[[name]]
+canonical = "3DES"
+written = ["DESedeEngine", "DESedeKeyGenerator", "DESedeWrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "RC2"
+written = ["RC2Engine", "RC2WrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "RC4"
+written = ["RC4Engine"]
+language = "java"
+
+[[name]]
+canonical = "Blowfish"
+written = ["BlowfishEngine"]
+language = "java"
+
+[[name]]
+canonical = "CAST5"
+written = ["CAST5Engine"]
+language = "java"
+
+[[name]]
+canonical = "IDEA"
+written = ["IDEAEngine"]
+language = "java"
+
+[[name]]
+canonical = "Skipjack"
+written = ["SkipjackEngine"]
+language = "java"
+
+[[name]]
+canonical = "ISO9797-Alg3-MAC"
+written = ["ISO9797Alg3Mac"]
+language = "java"
+
+[[name]]
+canonical = "AES"
+written = ["AESEngine", "AESFastEngine", "AESLightEngine", "AESWrapEngine", "AESWrapPadEngine"]
+language = "java"
+
+[[name]]
+canonical = "ARIA"
+written = ["ARIAEngine", "ARIAWrapEngine", "ARIAWrapPadEngine"]
+language = "java"
+
+[[name]]
+canonical = "Camellia"
+written = ["CamelliaEngine", "CamelliaLightEngine", "CamelliaWrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "ChaCha"
+written = ["ChaChaEngine"]
+language = "java"
+
+[[name]]
+canonical = "ChaCha20"
+written = ["ChaCha7539Engine"]
+language = "java"
+
+[[name]]
+canonical = "XChaCha20"
+written = ["XChaCha20Engine"]
+language = "java"
+
+[[name]]
+canonical = "Salsa20"
+written = ["Salsa20Engine"]
+language = "java"
+
+[[name]]
+canonical = "XSalsa20"
+written = ["XSalsa20Engine"]
+language = "java"
+
+[[name]]
+canonical = "Serpent"
+written = ["SerpentEngine"]
+language = "java"
+
+[[name]]
+canonical = "Tnepres"
+written = ["TnepresEngine"]
+language = "java"
+
+[[name]]
+canonical = "Twofish"
+written = ["TwofishEngine"]
+language = "java"
+
+[[name]]
+canonical = "SEED"
+written = ["SEEDEngine", "SEEDWrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "SM4"
+written = ["SM4Engine"]
+language = "java"
+
+[[name]]
+canonical = "Rijndael"
+written = ["RijndaelEngine"]
+language = "java"
+
+[[name]]
+canonical = "SHACAL-2"
+written = ["Shacal2Engine"]
+language = "java"
+
+[[name]]
+canonical = "Noekeon"
+written = ["NoekeonEngine"]
+language = "java"
+
+[[name]]
+canonical = "Threefish"
+written = ["ThreefishEngine"]
+language = "java"
+
+[[name]]
+canonical = "GOST28147"
+written = ["GOST28147Engine", "GOST28147Mac", "GOST28147WrapEngine", "CryptoProWrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "GOST3412-2015"
+written = ["GOST3412_2015Engine"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7624"
+written = ["DSTU7624Engine", "DSTU7624WrapEngine", "DSTU7624Mac"]
+language = "java"
+
+[[name]]
+canonical = "CAST6"
+written = ["CAST6Engine"]
+language = "java"
+
+[[name]]
+canonical = "TEA"
+written = ["TEAEngine"]
+language = "java"
+
+[[name]]
+canonical = "XTEA"
+written = ["XTEAEngine"]
+language = "java"
+
+[[name]]
+canonical = "RC5"
+written = ["RC532Engine", "RC564Engine"]
+language = "java"
+
+[[name]]
+canonical = "RC6"
+written = ["RC6Engine"]
+language = "java"
+
+[[name]]
+canonical = "HC-128"
+written = ["HC128Engine"]
+language = "java"
+
+[[name]]
+canonical = "HC-256"
+written = ["HC256Engine"]
+language = "java"
+
+[[name]]
+canonical = "Grain-128"
+written = ["Grain128Engine"]
+language = "java"
+
+[[name]]
+canonical = "Grain-v1"
+written = ["Grainv1Engine"]
+language = "java"
+
+[[name]]
+canonical = "Grain-128AEAD"
+written = ["Grain128AEADEngine"]
+language = "java"
+
+[[name]]
+canonical = "VMPC"
+written = ["VMPCEngine", "VMPCKSA3Engine", "VMPCMac"]
+language = "java"
+
+[[name]]
+canonical = "ISAAC"
+written = ["ISAACEngine"]
+language = "java"
+
+[[name]]
+canonical = "ZUC-128"
+written = ["Zuc128Engine", "Zuc128Mac"]
+language = "java"
+
+[[name]]
+canonical = "ZUC-256"
+written = ["Zuc256Engine", "Zuc256Mac"]
+language = "java"
+
+[[name]]
+canonical = "LEA"
+written = ["LEAEngine"]
+language = "java"
+
+[[name]]
+canonical = "Elephant"
+written = ["ElephantEngine"]
+language = "java"
+
+[[name]]
+canonical = "GIFT-COFB"
+written = ["GiftCofbEngine"]
+language = "java"
+
+[[name]]
+canonical = "RFC3394-wrap"
+written = ["RFC3394WrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "RFC5649-wrap"
+written = ["RFC5649WrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "RFC3211-wrap"
+written = ["RFC3211WrapEngine"]
+language = "java"
+
+[[name]]
+canonical = "RSA"
+written = ["RSAEngine", "RSABlindedEngine", "RSABlindingEngine", "RSACoreEngine", "RSADigestSigner", "RSAKeyPairGenerator", "RSABlindSignatureClient", "RSABlindSignatureServer"]
+language = "java"
+
+[[name]]
+canonical = "RSA-KEM"
+written = ["RSAKEMGenerator", "RSAKEMExtractor", "RSAKeyEncapsulation"]
+language = "java"
+
+[[name]]
+canonical = "ElGamal"
+written = ["ElGamalEngine", "ElGamalKeyPairGenerator", "ElGamalParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "Naccache-Stern"
+written = ["NaccacheSternEngine", "NaccacheSternKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "Cramer-Shoup"
+written = ["CramerShoupCoreEngine", "CramerShoupKeyPairGenerator", "CramerShoupParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "IES"
+written = ["IESEngine", "OldIESEngine", "EthereumIESEngine"]
+language = "java"
+
+[[name]]
+canonical = "SM2"
+written = ["SM2Engine", "SM2Signer", "SM2KeyPairGenerator", "SM2KeyExchange"]
+language = "java"
+
+[[name]]
+canonical = "SM9"
+written = ["SM9Engine", "SM9KEMGenerator", "SM9KEMExtractor", "SM9Signer", "SM9KeyExchange", "SM9EncMasterKeyPairGenerator", "SM9SigMasterKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "ECIES-KEM"
+written = ["ECIESKEMGenerator", "ECIESKEMExtractor", "ECIESKeyEncapsulation"]
+language = "java"
+
+[[name]]
+canonical = "SAKKE"
+written = ["SAKKEKEMExtractor", "SAKKEKEMSGenerator"]
+language = "java"
+
+[[name]]
+canonical = "PSS"
+written = ["PSSSigner"]
+language = "java"
+
+[[name]]
+canonical = "ISO9796-2"
+written = ["ISO9796d2Signer", "ISO9796d2PSSSigner"]
+language = "java"
+
+[[name]]
+canonical = "X9.31"
+written = ["X931Signer"]
+language = "java"
+
+[[name]]
+canonical = "DSA"
+written = ["DSASigner", "DSAKeyPairGenerator", "DSAParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "ECDSA"
+written = ["ECDSASigner"]
+language = "java"
+
+[[name]]
+canonical = "ECNR"
+written = ["ECNRSigner"]
+language = "java"
+
+[[name]]
+canonical = "ECGOST3410"
+written = ["ECGOST3410Signer"]
+language = "java"
+
+[[name]]
+canonical = "ECGOST3410-2012"
+written = ["ECGOST3410_2012Signer"]
+language = "java"
+
+[[name]]
+canonical = "GOST3410"
+written = ["GOST3410Signer", "GOST3410KeyPairGenerator", "GOST3410ParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "DSTU4145"
+written = ["DSTU4145Signer", "DSTU4145KeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "Ed25519"
+written = ["Ed25519Signer", "Ed25519KeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "Ed25519ctx"
+written = ["Ed25519ctxSigner"]
+language = "java"
+
+[[name]]
+canonical = "Ed25519ph"
+written = ["Ed25519phSigner"]
+language = "java"
+
+[[name]]
+canonical = "Ed448"
+written = ["Ed448Signer", "Ed448KeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "Ed448ph"
+written = ["Ed448phSigner"]
+language = "java"
+
+[[name]]
+canonical = "ECCSI"
+written = ["ECCSISigner", "ECCSIKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "BIP340"
+written = ["BIP340Signer"]
+language = "java"
+
+[[name]]
+canonical = "BLS"
+written = ["BLSSigner", "BLSKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "DH"
+written = ["DHAgreement", "DHBasicAgreement", "DHUnifiedAgreement", "DHKeyPairGenerator", "DHBasicKeyPairGenerator", "DHParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "ECDH"
+written = ["ECDHBasicAgreement", "ECDHCBasicAgreement", "ECDHCUnifiedAgreement", "ECDHCRawAgreement", "ECDHRawAgreement", "ECDHCStagedAgreement"]
+language = "java"
+
+[[name]]
+canonical = "ECMQV"
+written = ["ECMQVBasicAgreement", "ECMQVRawAgreement"]
+language = "java"
+
+[[name]]
+canonical = "MQV"
+written = ["MQVBasicAgreement"]
+language = "java"
+
+[[name]]
+canonical = "X25519"
+written = ["X25519Agreement", "X25519KeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "X448"
+written = ["X448Agreement", "X448KeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "XDH"
+written = ["XDHBasicAgreement", "XDHUnifiedAgreement"]
+language = "java"
+
+[[name]]
+canonical = "ECVKO"
+written = ["ECVKOAgreement"]
+language = "java"
+
+[[name]]
+canonical = "EC"
+written = ["ECKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "ML-KEM"
+written = ["MLKEMKeyPairGenerator", "MLKEMGenerator", "MLKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "ML-DSA"
+written = ["MLDSAKeyPairGenerator", "MLDSASigner", "HashMLDSASigner"]
+language = "java"
+
+[[name]]
+canonical = "SLH-DSA"
+written = ["SLHDSAKeyPairGenerator", "SLHDSASigner", "HashSLHDSASigner"]
+language = "java"
+
+[[name]]
+canonical = "LMS"
+written = ["LMSKeyPairGenerator", "LMSSigner", "LMSContextBasedSigner", "LMSContextBasedVerifier"]
+language = "java"
+
+[[name]]
+canonical = "HSS"
+written = ["HSSKeyPairGenerator", "HSSSigner"]
+language = "java"
+
+[[name]]
+canonical = "XMSS"
+written = ["XMSSKeyPairGenerator", "XMSSSigner"]
+language = "java"
+
+[[name]]
+canonical = "XMSSMT"
+written = ["XMSSMTKeyPairGenerator", "XMSSMTSigner"]
+language = "java"
+
+[[name]]
+canonical = "FrodoKEM"
+written = ["FrodoKEMKeyPairGenerator", "FrodoKEMGenerator", "FrodoKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "Classic-McEliece"
+written = ["CMCEKeyPairGenerator", "CMCEKEMGenerator", "CMCEKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "HQC"
+written = ["HQCKeyPairGenerator", "HQCKEMGenerator", "HQCKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "NTRU"
+written = ["NTRUKeyPairGenerator", "NTRUKEMGenerator", "NTRUKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "NTRU+"
+written = ["NTRUPlusKeyPairGenerator", "NTRUPlusKEMGenerator", "NTRUPlusKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "NTRU-LPRime"
+written = ["NTRULPRimeKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "sntrup"
+written = ["SNTRUPrimeKeyPairGenerator"]
+language = "java"
+
+[[name]]
+canonical = "SABER"
+written = ["SABERKeyPairGenerator", "SABERKEMGenerator", "SABERKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "SMAUG-T"
+written = ["SmaugTKeyPairGenerator", "SmaugTKEMGenerator", "SmaugTKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "SPHINCS-256"
+written = ["SPHINCS256KeyPairGenerator", "SPHINCS256Signer"]
+language = "java"
+
+[[name]]
+canonical = "SPHINCS+"
+written = ["SPHINCSPlusKeyPairGenerator", "SPHINCSPlusSigner"]
+language = "java"
+
+[[name]]
+canonical = "Kyber"
+written = ["KyberKeyPairGenerator", "KyberKEMGenerator", "KyberKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "Dilithium"
+written = ["DilithiumKeyPairGenerator", "DilithiumSigner"]
+language = "java"
+
+[[name]]
+canonical = "AIMer"
+written = ["AIMerSigner"]
+language = "java"
+
+[[name]]
+canonical = "FAEST"
+written = ["FaestSigner"]
+language = "java"
+
+[[name]]
+canonical = "HAETAE"
+written = ["HAETAESigner"]
+language = "java"
+
+[[name]]
+canonical = "MAYO"
+written = ["MayoSigner"]
+language = "java"
+
+[[name]]
+canonical = "MQOM"
+written = ["MQOMSigner"]
+language = "java"
+
+[[name]]
+canonical = "QR-UOV"
+written = ["QRUOVSigner"]
+language = "java"
+
+[[name]]
+canonical = "SDitH"
+written = ["SDitHSigner"]
+language = "java"
+
+[[name]]
+canonical = "SNOVA"
+written = ["SnovaSigner"]
+language = "java"
+
+[[name]]
+canonical = "SQIsign"
+written = ["SQIsignSigner"]
+language = "java"
+
+[[name]]
+canonical = "UOV"
+written = ["UOVSigner"]
+language = "java"
+
+[[name]]
+canonical = "X-Wing"
+written = ["XWingKeyPairGenerator", "XWingKEMGenerator", "XWingKEMExtractor"]
+language = "java"
+
+[[name]]
+canonical = "HKDF"
+written = ["HKDFBytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "KDF1"
+written = ["KDF1BytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "KDF2"
+written = ["KDF2BytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "KDF-Counter"
+written = ["KDFCounterBytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "KDF-DoublePipeline"
+written = ["KDFDoublePipelineIterationBytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "KDF-Feedback"
+written = ["KDFFeedbackBytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "MGF1"
+written = ["MGF1BytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "PBKDF1"
+written = ["PKCS5S1ParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "PBKDF2"
+written = ["PKCS5S2ParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "PKCS12-KDF"
+written = ["PKCS12ParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "OpenSSL-PBKDF"
+written = ["OpenSSLPBEParametersGenerator"]
+language = "java"
+
+[[name]]
+canonical = "scrypt"
+written = ["SCrypt"]
+language = "java"
+
+[[name]]
+canonical = "Argon2"
+written = ["Argon2BytesGenerator"]
+language = "java"
+
+[[name]]
+canonical = "bcrypt"
+written = ["BCrypt", "OpenBSDBCrypt"]
+language = "java"
+
+[[name]]
+canonical = "HMAC"
+written = ["HMac", "OldHMac"]
+language = "java"
+
+[[name]]
+canonical = "CMAC"
+written = ["CMac", "CMacWithIV"]
+language = "java"
+
+[[name]]
+canonical = "GMAC"
+written = ["GMac"]
+language = "java"
+
+[[name]]
+canonical = "KGMAC"
+written = ["KGMac"]
+language = "java"
+
+[[name]]
+canonical = "KMAC"
+written = ["KMAC"]
+language = "java"
+
+[[name]]
+canonical = "Poly1305"
+written = ["Poly1305"]
+language = "java"
+
+[[name]]
+canonical = "SipHash"
+written = ["SipHash"]
+language = "java"
+
+[[name]]
+canonical = "SipHash128"
+written = ["SipHash128"]
+language = "java"
+
+[[name]]
+canonical = "CBC-MAC"
+written = ["CBCBlockCipherMac", "BlockCipherMac"]
+language = "java"
+
+[[name]]
+canonical = "CFB-MAC"
+written = ["CFBBlockCipherMac", "MacCFBBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "CBC"
+written = ["CBCBlockCipher", "G3413CBCBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "CFB"
+written = ["CFBBlockCipher", "G3413CFBBlockCipher", "PGPCFBBlockCipher", "OpenPGPCFBBlockCipher", "GCFBBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "OFB"
+written = ["OFBBlockCipher", "G3413OFBBlockCipher", "GOFBBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "CTR"
+written = ["SICBlockCipher", "G3413CTRBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "CCM"
+written = ["CCMBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "GCM"
+written = ["GCMBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "GCM-SIV"
+written = ["GCMSIVBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "EAX"
+written = ["EAXBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "OCB"
+written = ["OCBBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "CTS"
+written = ["NISTCTSBlockCipher", "CTSBlockCipher", "OldCTSBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7624-CCM"
+written = ["KCCMBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7624-GCM"
+written = ["KGCMBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7624-CTR"
+written = ["KCTRBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "DSTU7624-XTS"
+written = ["KXTSBlockCipher"]
+language = "java"
+
+[[name]]
+canonical = "ChaCha20-Poly1305"
+written = ["ChaCha20Poly1305"]
+language = "java"
+
+[[name]]
+canonical = "XChaCha20-Poly1305"
+written = ["XChaCha20Poly1305"]
+language = "java"
+
+[[name]]
+canonical = "unspecified"
+written = ["GenericSigner", "DSADigestSigner", "PaddedBlockCipher", "PaddedBufferedBlockCipher", "BufferedBlockCipher", "ShortenedDigest", "NonMemoableDigest", "BaseKDFBytesGenerator", "EphemeralKeyPairGenerator", "BouncyCastleProvider", "BouncyCastleFipsProvider", "BouncyCastlePQCProvider"]
+language = "java"

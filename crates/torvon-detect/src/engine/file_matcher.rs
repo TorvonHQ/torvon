@@ -2,9 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use torvon_cbom::IncompleteReason;
+use torvon_cbom::{Family, IncompleteReason};
 use torvon_rules::{AntiPattern, SearchScope};
-use tree_sitter::Tree;
+use tree_sitter::{Node, Tree};
 
 use super::bounded_parse::parse_within;
 use super::comment_mask::mask;
@@ -12,11 +12,13 @@ use super::finding_record::{keep, Captured};
 use super::found::FileAnalysis;
 use super::hybrid_kem::HybridKems;
 use super::import_gate::{ImportSet, MAX_BINDING_BYTES};
+use super::key_binding::{self, Code, Site};
 use super::language_engine::{CompiledRule, LanguageEngine, Matcher};
 use super::limits::{FileClock, Limits};
 use super::line_index::LineIndex;
 use super::match_capture::node_text;
 use super::query_run::{Hit, QueryRun};
+use super::rsa_signature::{is_claimed, signature_of};
 use super::site_dedup::{
     drop_generic_at_specific_sites, drop_valueless_at_valued_sites, keep_fullest_per_rule_site,
     RuleSiteCandidate,
@@ -42,6 +44,7 @@ struct Scene<'a> {
     masked: &'a [u8],
     lines: &'a LineIndex,
     imports: &'a ImportSet,
+    root: Node<'a>,
 }
 
 /// The result of a file whose parse did not finish.
@@ -90,6 +93,7 @@ impl LanguageEngine {
             masked: &masked,
             lines: &lines,
             imports: &run.imports,
+            root: tree.root_node(),
         };
         let mut seen = run.hits.len();
         self.keep_query_hits(&run, &scene, &mut found);
@@ -131,6 +135,7 @@ impl LanguageEngine {
         let mut accepted = Vec::new();
         // Rule and node of every hit that captured a value, resolved or not.
         let mut valued = BTreeSet::new();
+        let claimed = self.claimed_hashes(run, scene);
         for hit in &run.hits {
             let Some(&index) = self.query_rules.get(hit.pattern - self.helper_patterns) else {
                 continue;
@@ -138,6 +143,7 @@ impl LanguageEngine {
             let compiled = &self.rules[index];
             if !applies(compiled, scene, &mut allowed[index])
                 || on_foreign_receiver(compiled, hit, scene)
+                || is_claimed(&compiled.rule.id, value_at(hit), &claimed)
             {
                 continue;
             }
@@ -157,13 +163,58 @@ impl LanguageEngine {
             });
         }
         let fullest = keep_fullest_per_rule_site(drop_valueless_at_valued_sites(accepted, &valued));
+        let kept = drop_generic_at_specific_sites(fullest);
+        self.record_hits(kept, run, scene, found);
+    }
+
+    /// Byte offsets of the hash names that are part of an RSA signature.
+    fn claimed_hashes(&self, run: &QueryRun<'_>, scene: &Scene<'_>) -> BTreeSet<usize> {
+        run.hits
+            .iter()
+            .filter_map(|hit| {
+                let index = self.query_rules.get(hit.pattern - self.helper_patterns)?;
+                let rule = &self.rules[*index].rule.id;
+                Some(signature_of(rule, hit.node?, scene.source)?.hash_at)
+            })
+            .collect()
+    }
+
+    /// Records the hits that are left, then what one of them says about another.
+    fn record_hits(
+        &self,
+        kept: Vec<(&CompiledRule, &Hit<'_>, Captured)>,
+        run: &QueryRun<'_>,
+        scene: &Scene<'_>,
+        found: &mut FileAnalysis,
+    ) {
         let mut hybrids = HybridKems::default();
-        for (compiled, hit, captured) in drop_generic_at_specific_sites(fullest) {
-            let finding = keep(compiled, scene.lines.line_of(hit.start), &captured, found);
-            if let (Some(finding), Some(value)) = (finding, hit.algorithm) {
+        let mut sites = Vec::new();
+        for (compiled, hit, captured) in kept {
+            let Some(finding) = keep(compiled, scene.lines.line_of(hit.start), &captured, found)
+            else {
+                continue;
+            };
+            if let Some(value) = hit.algorithm {
                 hybrids.classify(finding, value, scene.source, &run.constants);
             }
+            if let Some(node) = hit.node {
+                if let Some(signature) = signature_of(&compiled.rule.id, node, scene.source) {
+                    finding.algorithm = signature.name;
+                    finding.family = Some(Family::Rsa);
+                }
+                sites.push(Site {
+                    finding: found.findings.len() - 1,
+                    node,
+                    names_algorithm: hit.algorithm.is_some(),
+                });
+            }
         }
+        let code = Code {
+            root: scene.root,
+            source: scene.source,
+            constants: &run.constants,
+        };
+        key_binding::bind(self.language, &mut found.findings, &sites, &code);
     }
 
     fn keep_regex_hits(
@@ -207,6 +258,10 @@ impl LanguageEngine {
             }
         }
     }
+}
+
+fn value_at(hit: &Hit<'_>) -> Option<usize> {
+    hit.algorithm.map(|node| node.start_byte())
 }
 
 /// True when the hit's `@import_receiver` is a name that only imports of other modules bind.

@@ -74,6 +74,7 @@ pub(crate) fn finding(
     family: Option<Family>,
 ) -> Finding {
     Finding {
+        name_as_written: None,
         asset,
         rule_id: class.id.clone(),
         track: None,

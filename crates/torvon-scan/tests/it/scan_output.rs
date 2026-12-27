@@ -18,7 +18,7 @@ fn the_default_format_is_a_cbom_on_stdout_that_validates() {
     let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
     assert!(stderr.starts_with("scanned 4 files"), "{stderr}");
     assert!(
-        stderr.contains("6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info"),
+        stderr.contains("6 findings: 3 critical, 2 high, 0 medium, 0 low, 1 info"),
         "{stderr}"
     );
 }

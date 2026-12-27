@@ -20,8 +20,12 @@ pub(super) fn finding(finding: &FindingView) -> Value {
         "recommendation": visible(&finding.recommendation),
         "pqc": finding.pqc.as_str(),
     });
+    if let Some(written) = &finding.name_as_written {
+        value["name_as_written"] = json!(visible(written));
+    }
     // Absent rather than null: a finding without a family, track or status states none.
     let stated = [
+        ("mode", finding.mode.map(torvon_cbom::Mode::as_str)),
         ("family", finding.family.map(torvon_cbom::Family::as_str)),
         ("track", finding.track.map(torvon_cbom::Track::as_str)),
         ("status", finding.status.map(torvon_cbom::Status::as_str)),

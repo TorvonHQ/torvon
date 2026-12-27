@@ -15,6 +15,7 @@ mod file_scope;
 mod library;
 mod library_check;
 mod library_loader;
+mod name_catalogue;
 mod rule;
 mod rule_check;
 mod rule_consistency;
@@ -40,6 +41,7 @@ pub use declaration::{Declaration, Forced, Sibling};
 pub use family_rule::FamilyRule;
 pub use file_scope::FileScope;
 pub use library::{selects, Library};
+pub use name_catalogue::{load_names, NameCatalogue};
 pub use rule::{
     ContextWords, KeySizeSeverity, Language, LetterCase, Pattern, Rule, SearchScope, Severity,
     Status, Track,

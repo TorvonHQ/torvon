@@ -2,6 +2,7 @@
 
 use crate::declaration::Declaration;
 use crate::library::Library;
+use crate::name_catalogue::NameCatalogue;
 use crate::rule::{Language, Rule};
 use crate::tls_policy::TlsPolicy;
 
@@ -20,6 +21,12 @@ pub trait RuleSet {
 
     /// All known libraries, sorted by id.
     fn libraries(&self) -> &[Library];
+
+    /// The equivalent algorithm names; none unless the set carries a list.
+    fn names(&self) -> &NameCatalogue {
+        static NONE: NameCatalogue = NameCatalogue::EMPTY;
+        &NONE
+    }
 
     /// Terraform arguments that declaration rules read, sorted by id.
     fn declarations(&self) -> &[Declaration] {
@@ -52,6 +59,7 @@ pub trait RuleSet {
 pub struct LoadedRuleSet {
     rules: Vec<Rule>,
     libraries: Vec<Library>,
+    names: NameCatalogue,
     declarations: Vec<Declaration>,
     tls_policies: Vec<TlsPolicy>,
 }
@@ -64,6 +72,7 @@ impl LoadedRuleSet {
         Self {
             rules,
             libraries: Vec::new(),
+            names: NameCatalogue::default(),
             declarations: Vec::new(),
             tls_policies: Vec::new(),
         }
@@ -92,7 +101,20 @@ impl LoadedRuleSet {
     }
 }
 
+impl LoadedRuleSet {
+    /// The same set with this list of equivalent names.
+    #[must_use]
+    pub(crate) fn with_names(mut self, names: NameCatalogue) -> Self {
+        self.names = names;
+        self
+    }
+}
+
 impl RuleSet for LoadedRuleSet {
+    fn names(&self) -> &NameCatalogue {
+        &self.names
+    }
+
     fn rules(&self) -> &[Rule] {
         &self.rules
     }

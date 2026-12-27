@@ -1,12 +1,12 @@
 //! Contract to `CycloneDX` 1.6 JSON.
 
+use super::crypto_properties::crypto_properties;
 use super::library_component::library_components;
 use super::ordering::normalize;
 use super::property_list::property;
 use crate::build_stamp::BuildStamp;
 use crate::contract::{
-    AssetKind, CbomContent, ContractError, Coverage, CryptoAsset, Finding, Place, Pqc,
-    CONTRACT_VERSION,
+    CbomContent, ContractError, Coverage, CryptoAsset, Finding, Place, CONTRACT_VERSION,
 };
 use crate::property_names::{self as names, field, incomplete_field};
 use crate::CYCLONEDX_SPEC_VERSION;
@@ -135,55 +135,6 @@ fn component(asset: &CryptoAsset, findings: &[(usize, &Finding)]) -> Value {
     component
 }
 
-fn crypto_properties(asset: &CryptoAsset, findings: &[(usize, &Finding)]) -> Value {
-    let asset_type = match asset.kind {
-        AssetKind::Algorithm => "algorithm",
-        AssetKind::Key => "related-crypto-material",
-        AssetKind::Certificate => "certificate",
-        AssetKind::Protocol => "protocol",
-    };
-    let mut crypto = json!({"assetType": asset_type});
-    if asset.kind == AssetKind::Algorithm {
-        let mut algorithm = json!({"primitive": asset.primitive.as_str()});
-        if let Some(bits) = asset.key_size {
-            algorithm["parameterSetIdentifier"] = json!(bits.to_string());
-        }
-        // One vulnerable finding is enough: level 0 meets no NIST category.
-        if findings.iter().any(|(_, f)| f.pqc == Pqc::Vulnerable) {
-            algorithm["nistQuantumSecurityLevel"] = json!(0);
-        }
-        crypto["algorithmProperties"] = algorithm;
-    }
-    if asset.kind == AssetKind::Protocol && asset.endpoint.is_some() {
-        crypto["protocolProperties"] = json!({"type": "tls"});
-    }
-    if let (AssetKind::Certificate, Some(endpoint)) = (asset.kind, &asset.endpoint) {
-        crypto["certificateProperties"] = certificate_properties(&endpoint.properties);
-    }
-    crypto
-}
-
-/// The `CycloneDX` certificate fields, taken from the `torvon:cert:` properties so that a
-/// document reads back and writes the same.
-fn certificate_properties(properties: &[(String, String)]) -> Value {
-    let mut certificate = json!({"certificateFormat": "X.509"});
-    for (field, name) in [
-        ("subjectName", names::endpoint::CERT_SUBJECT),
-        ("issuerName", names::endpoint::CERT_ISSUER),
-        ("notValidBefore", names::endpoint::CERT_NOT_BEFORE),
-        ("notValidAfter", names::endpoint::CERT_NOT_AFTER),
-    ] {
-        // A date that could not be read is left out: the schema asks for a date-time.
-        let found = properties
-            .iter()
-            .find(|(n, v)| n == name && v != "unreadable");
-        if let Some((_, value)) = found {
-            certificate[field] = json!(value);
-        }
-    }
-    certificate
-}
-
 fn occurrences(asset: &CryptoAsset) -> Vec<Value> {
     asset
         .locations
@@ -234,6 +185,9 @@ fn finding_properties(index: usize, finding: &Finding) -> Vec<Value> {
     if let Some(family) = finding.family {
         properties.push(property(&name(field::FAMILY), family.as_str()));
     }
+    if let Some(written) = &finding.name_as_written {
+        properties.push(property(&name(field::NAME_AS_WRITTEN), written));
+    }
     properties
 }
 
@@ -254,13 +208,20 @@ fn place_properties(index: usize, place: &Place) -> Vec<Value> {
 
 /// A reference that is stable across runs: a hash of what makes the asset the same asset.
 fn bom_ref(asset: &CryptoAsset) -> String {
-    let identity = format!(
+    let mut identity = format!(
         "{}|{}|{}|{:?}",
         asset.kind.as_str(),
         asset.algorithm,
         asset.primitive.as_str(),
         asset.key_size
     );
+    // Added only when present, so that an asset without a mode keeps its reference.
+    if let Some(mode) = asset.mode {
+        let _ = write!(identity, "|{}", mode.as_str());
+    }
+    if let Some(material) = asset.material_type {
+        let _ = write!(identity, "|{}", material.as_str());
+    }
     let digest = Sha256::digest(identity.as_bytes());
     let hex = digest.iter().take(8).fold(String::new(), |mut hex, byte| {
         let _ = write!(hex, "{byte:02x}");

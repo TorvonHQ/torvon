@@ -71,6 +71,33 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "src/main/java/app/Keys.java"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-java"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "src/main/java/app/Secrets.java"
                 },
                 "region": {
@@ -112,6 +139,7 @@
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 1024,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -120,33 +148,6 @@
             ]
           },
           "ruleId": "key-pair-generator-java"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/main/java/app/Keys.java"
-                },
-                "region": {
-                  "startLine": 8
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
-          },
-          "properties": {
-            "asset": "algorithm",
-            "context": "main",
-            "key_size": 1024,
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "high"
-          },
-          "ruleId": "hardcoded-key-length-java"
         },
         {
           "level": "error",
@@ -193,7 +194,7 @@
               },
               "id": "hardcoded-key-length-java",
               "properties": {
-                "security-severity": "8.0",
+                "security-severity": "9.5",
                 "tags": [
                   "security"
                 ]

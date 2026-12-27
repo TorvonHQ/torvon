@@ -23,6 +23,7 @@ fn endpoint_content() -> CbomContent {
     )
     .expect("valid asset");
     let finding = Finding {
+        name_as_written: None,
         asset: 0,
         rule_id: "kx-classical-only".to_string(),
         track: None,

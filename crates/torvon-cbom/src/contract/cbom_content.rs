@@ -2,7 +2,7 @@
 
 use super::contract_error::ContractError;
 use super::coverage::Coverage;
-use super::crypto_asset::CryptoAsset;
+use super::crypto_asset::{AssetKind, CryptoAsset};
 use super::finding::Finding;
 use super::library::LibraryFinding;
 
@@ -27,6 +27,10 @@ impl CbomContent {
             if finding.asset >= self.assets.len() {
                 return Err(ContractError::UnknownAsset);
             }
+        }
+        let untyped = |a: &CryptoAsset| a.kind == AssetKind::Material && a.material_type.is_none();
+        if self.assets.iter().any(untyped) {
+            return Err(ContractError::MaterialWithoutType);
         }
         for library in &self.libraries {
             library.check()?;
@@ -57,6 +61,7 @@ mod tests {
         )
         .expect("valid asset");
         let finding = Finding {
+            name_as_written: None,
             asset: asset_index,
             rule_id: "GO-ECDSA".to_string(),
             track: Some(Track::B),

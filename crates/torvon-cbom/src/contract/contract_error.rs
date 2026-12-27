@@ -11,6 +11,8 @@ pub enum ContractError {
     NoLocation,
     /// Only an asset of kind algorithm has a primitive.
     PrimitiveWithoutAlgorithm,
+    /// A material asset states what the material is.
+    MaterialWithoutType,
     /// A finding needs a rule id.
     EmptyRuleId,
     /// A finding points at an asset that does not exist.
@@ -43,6 +45,7 @@ impl fmt::Display for ContractError {
             Self::NoLocation => "an asset needs at least one location",
             Self::PrimitiveWithoutAlgorithm => "only an algorithm asset has a primitive",
             Self::EmptyRuleId => "a finding needs a rule id",
+            Self::MaterialWithoutType => "a material asset needs its type of material",
             Self::UnknownAsset => "a finding points at an asset that does not exist",
             Self::BadPackageName => "a library needs a well formed package identifier",
             Self::BadVersionText => "a library version is not acceptable version text",

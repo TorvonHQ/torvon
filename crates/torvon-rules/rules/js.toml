@@ -13,11 +13,12 @@ language = "js"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-key-length"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "unknown"
 algorithm = "unspecified"
 recommendation = "A key length is fixed in code. Read it from configuration so it can change without a new release."
-positive = ["js/hardcoded-key-length-js/positive-01.js", "js/hardcoded-key-length-js/positive-02.jsx", "js/hardcoded-key-length-js/positive-03.js"]
+positive = ["js/hardcoded-key-length-js/positive-01.js", "js/hardcoded-key-length-js/positive-02.jsx", "js/hardcoded-key-length-js/positive-03.js", "js/hardcoded-key-length-js/positive-04.js"]
 negative = ["js/hardcoded-key-length-js/negative-01.js", "js/hardcoded-key-length-js/negative-02.js", "js/hardcoded-key-length-js/negative-03.js", "js/hardcoded-key-length-js/negative-04.jsx", "js/hardcoded-key-length-js/negative-05.js"]
 
 [rule.pattern]
@@ -277,8 +278,8 @@ language = "js"
 pqc = "not-flagged"
 anti_pattern = "hardcoded-algorithm-parameter"
 severity = "high"
-asset = "algorithm"
-primitive = "unknown"
+asset = "material"
+material = "other"
 algorithm = "algorithm-parameter"
 recommendation = "An algorithm parameter is fixed in code. Read it from configuration so it can change without a new release."
 positive = ["js/hardcoded-algorithm-parameter-js/positive-01.js", "js/hardcoded-algorithm-parameter-js/positive-02.js", "js/hardcoded-algorithm-parameter-js/positive-03.js", "js/hardcoded-algorithm-parameter-js/positive-04.jsx"]
@@ -1291,6 +1292,7 @@ language = "js"
 pqc = "vulnerable"
 family = "diffie-hellman"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "key-agree"
 algorithm = "DH"
@@ -1592,6 +1594,14 @@ expression = '''
 '''
 context_any = ["createCipheriv", "createDecipheriv", "createCipher", "createDecipher"]
 
+[[rule.by_algorithm]]
+match = 'rc4(-.*)?'
+primitive = "stream-cipher"
+
+[[rule.by_algorithm]]
+match = '[a-z0-9]+(-[0-9]+)?-(gcm|ccm|ocb)'
+primitive = "ae"
+
 [[rule]]
 id = "cipher-recognized-js"
 language = "js"
@@ -1601,7 +1611,7 @@ asset = "algorithm"
 primitive = "block-cipher"
 algorithm_match = '''(aes|aes128|aes192|aes256|chacha20|chacha20-poly1305|camellia|aria|sm4|seed)(-[a-z0-9]+)*'''
 recommendation = "A current cipher is in use. Listed for the inventory; this rule does not assess how it is used."
-positive = ["js/cipher-recognized-js/positive-01.js", "js/cipher-recognized-js/positive-02.js", "js/cipher-recognized-js/positive-03.js", "js/cipher-recognized-js/positive-04.jsx"]
+positive = ["js/cipher-recognized-js/positive-01.js", "js/cipher-recognized-js/positive-02.js", "js/cipher-recognized-js/positive-03.js", "js/cipher-recognized-js/positive-04.jsx", "js/cipher-recognized-js/positive-05.js"]
 negative = ["js/cipher-recognized-js/negative-01.js", "js/cipher-recognized-js/negative-02.js", "js/cipher-recognized-js/negative-03.js", "js/cipher-recognized-js/negative-04.jsx"]
 
 [rule.pattern]
@@ -1613,6 +1623,18 @@ expression = '''
   (#any-of? @method "createCipheriv" "createDecipheriv" "createCipher" "createDecipher")) @finding
 '''
 context_any = ["createCipheriv", "createDecipheriv", "createCipher", "createDecipher"]
+
+[[rule.by_algorithm]]
+match = 'chacha20'
+primitive = "stream-cipher"
+
+[[rule.by_algorithm]]
+match = 'chacha20-poly1305'
+primitive = "ae"
+
+[[rule.by_algorithm]]
+match = '[a-z0-9]+(-[0-9]+)?-(gcm|ccm|ocb)'
+primitive = "ae"
 
 [[rule]]
 id = "digest-recognized-js"
@@ -1711,6 +1733,7 @@ language = "js"
 pqc = "vulnerable"
 family = { rsa = 'RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP', elliptic-curve = 'ECDSA|ECDH|Ed25519|Ed448|X25519|X448' }
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "unknown"
 algorithm_match = '''(RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|Ed448|X25519|X448)'''
@@ -1843,6 +1866,26 @@ expression = '''
 '''
 context_any = ["subtle"]
 
+[[rule.by_algorithm]]
+match = 'AES-GCM'
+primitive = "ae"
+
+[[rule.by_algorithm]]
+match = 'AES-(CBC|CTR)'
+primitive = "block-cipher"
+
+[[rule.by_algorithm]]
+match = 'SHA-(256|384|512)'
+primitive = "hash"
+
+[[rule.by_algorithm]]
+match = 'HMAC'
+primitive = "mac"
+
+[[rule.by_algorithm]]
+match = 'PBKDF2|HKDF'
+primitive = "kdf"
+
 [[rule]]
 id = "tls-recognized-js"
 language = "js"
@@ -1968,6 +2011,7 @@ language = "js"
 pqc = "vulnerable"
 family = "rsa"
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm." }
 asset = "algorithm"
 primitive = "unknown"
 algorithm = "RSA"

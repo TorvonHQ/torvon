@@ -91,6 +91,20 @@
       "severity": "critical"
     },
     {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/main/java/app/Keys.java",
+      "key_size": 1024,
+      "language": "java",
+      "line": 8,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "critical"
+    },
+    {
       "algorithm": "private-key",
       "asset": "key",
       "context": "main",
@@ -110,27 +124,13 @@
       "context": "main",
       "family": "rsa",
       "file": "src/main/java/app/Keys.java",
-      "key_size": null,
+      "key_size": 1024,
       "language": "java",
       "line": 7,
       "pqc": "vulnerable",
       "primitive": "unknown",
       "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
       "rule": "key-pair-generator-java",
-      "severity": "high"
-    },
-    {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "src/main/java/app/Keys.java",
-      "key_size": 1024,
-      "language": "java",
-      "line": 8,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-java",
       "severity": "high"
     },
     {
@@ -183,6 +183,20 @@
       "locations": [
         {
           "context": "main",
+          "file": "src/main/java/app/Keys.java",
+          "line": 8
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-java",
+      "severity": "critical"
+    },
+    {
+      "count": 1,
+      "language": "java",
+      "locations": [
+        {
+          "context": "main",
           "file": "src/main/java/app/Secrets.java",
           "line": 6
         }
@@ -206,14 +220,9 @@
       "severity": "high"
     },
     {
-      "count": 2,
+      "count": 1,
       "language": "java",
       "locations": [
-        {
-          "context": "main",
-          "file": "src/main/java/app/Keys.java",
-          "line": 8
-        },
         {
           "context": "test",
           "file": "src/test/java/app/KeysTest.java",
@@ -248,16 +257,16 @@
     },
     "by_language": {
       "java": {
-        "critical": 2,
-        "high": 3,
+        "critical": 3,
+        "high": 2,
         "informational": 1,
         "low": 0,
         "medium": 0
       }
     },
     "by_severity": {
-      "critical": 2,
-      "high": 3,
+      "critical": 3,
+      "high": 2,
       "informational": 1,
       "low": 0,
       "medium": 0

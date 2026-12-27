@@ -6,7 +6,8 @@ use super::read_coverage::read_coverage;
 use super::read_finding::read_findings;
 use super::read_library::read_libraries;
 use crate::contract::{
-    AssetKind, CbomContent, ContractError, CryptoAsset, EndpointAsset, Location, Primitive,
+    AssetKind, CbomContent, ContractError, CryptoAsset, EndpointAsset, Location, MaterialType,
+    Mode, Primitive,
 };
 use crate::property_names as names;
 use serde_json::Value;
@@ -114,13 +115,11 @@ fn insert_all<T>(all: &mut BTreeMap<usize, T>, found: Vec<(usize, T)>) -> Result
 
 fn read_asset(component: &Value, properties: &[(&str, &str)]) -> Result<CryptoAsset, ReadError> {
     let algorithm = text_at(component, "/name", "name")?;
-    let kind = match text_at(component, "/cryptoProperties/assetType", "assetType")? {
-        "algorithm" => AssetKind::Algorithm,
-        "related-crypto-material" => AssetKind::Key,
-        "certificate" => AssetKind::Certificate,
-        "protocol" => AssetKind::Protocol,
-        _ => return Err(ReadError::UnknownValue("assetType")),
-    };
+    let material = component
+        .pointer("/cryptoProperties/relatedCryptoMaterialProperties/type")
+        .and_then(Value::as_str)
+        .and_then(MaterialType::parse);
+    let kind = read_kind(component, material)?;
     let primitive = match component.pointer("/cryptoProperties/algorithmProperties/primitive") {
         Some(value) if kind == AssetKind::Algorithm => value
             .as_str()
@@ -135,8 +134,30 @@ fn read_asset(component: &Value, properties: &[(&str, &str)]) -> Result<CryptoAs
         .transpose()?;
     let locations = read_locations(component)?;
     let mut asset = CryptoAsset::new(kind, algorithm, primitive, key_size, locations)?;
+    if let Some(value) = component.pointer("/cryptoProperties/algorithmProperties/mode") {
+        let mode = value
+            .as_str()
+            .and_then(Mode::parse)
+            .ok_or(ReadError::UnknownValue("mode"))?;
+        asset = asset.with_mode(Some(mode));
+    }
+    asset = asset.with_material(material);
     asset.endpoint = read_endpoint(component, properties)?;
     Ok(asset)
+}
+
+/// Related material of a type Torvon writes is material; any other is a key.
+fn read_kind(component: &Value, material: Option<MaterialType>) -> Result<AssetKind, ReadError> {
+    Ok(
+        match text_at(component, "/cryptoProperties/assetType", "assetType")? {
+            "algorithm" => AssetKind::Algorithm,
+            "related-crypto-material" if material.is_some() => AssetKind::Material,
+            "related-crypto-material" => AssetKind::Key,
+            "certificate" => AssetKind::Certificate,
+            "protocol" => AssetKind::Protocol,
+            _ => return Err(ReadError::UnknownValue("assetType")),
+        },
+    )
 }
 
 /// The endpoint data of a component that says it came from the network.

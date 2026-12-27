@@ -5,7 +5,7 @@
 //! compare fields with each other in `rule_consistency`.
 
 use toml::{Table, Value};
-use torvon_cbom::Pqc;
+use torvon_cbom::{MaterialType, Pqc};
 
 use crate::rule::{Language, Rule, Severity, Status, Track};
 use crate::rule_check::{example_fault, id_fault};
@@ -17,7 +17,7 @@ use crate::rule_problem::{echo, ProblemKind, RuleProblem};
 use crate::rule_text::RawRule;
 use crate::text_enum::TextValue;
 
-const RULE_FIELDS: [&str; 24] = [
+const RULE_FIELDS: [&str; 25] = [
     "id",
     "language",
     "grammar",
@@ -42,6 +42,7 @@ const RULE_FIELDS: [&str; 24] = [
     "search",
     "redact",
     "severity_by_key_size",
+    "material",
 ];
 
 /// Builds the rule, or returns every problem found in it.
@@ -104,6 +105,7 @@ impl Reader<'_> {
         let references = self
             .list(table, "references", Presence::Optional)
             .unwrap_or_default();
+        let material = self.choice::<MaterialType>(table, "material", Presence::Optional);
         let extended = self.extended(table, language);
         let rule = Rule {
             id: id?,
@@ -126,6 +128,7 @@ impl Reader<'_> {
             anti_pattern: extended.anti_pattern,
             asset: extended.asset?,
             primitive: extended.primitive,
+            material,
             files: extended.files?,
             imports: pattern_table.imports?,
             search: extended.search,

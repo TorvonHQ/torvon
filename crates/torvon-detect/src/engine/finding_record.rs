@@ -1,5 +1,7 @@
 //! Turns a hit whose captures are resolved into a finding of the file.
 
+use torvon_cbom::AssetKind;
+
 use super::found::{FileAnalysis, RawFinding};
 use super::language_engine::CompiledRule;
 use super::text_guard;
@@ -46,15 +48,28 @@ pub fn keep<'a>(
         return None;
     };
     let resolved = compiled.variant_resolver.resolve(&algorithm);
+    let family = compiled.family_resolver.resolve(&algorithm);
+    // Family and track read the name as written; the entry may then name the asset itself.
+    let entry = compiled.variant_resolver.entry(&algorithm);
+    let asset = entry.and_then(|entry| entry.asset).unwrap_or(rule.asset);
+    let (algorithm, written) = match entry.and_then(|entry| entry.name.clone()) {
+        Some(name) => (name, Some(algorithm)),
+        None => (algorithm, None),
+    };
     found.findings.push(RawFinding {
+        asset,
+        material: entry.and_then(|entry| entry.material).or(rule.material),
+        name_as_written: written,
         rule: rule.clone(),
         line,
         key_size,
-        family: compiled.family_resolver.resolve(&algorithm),
+        size_is_own: true,
+        key_family: None,
+        family,
         algorithm,
         track: resolved.track,
         status: resolved.status,
-        primitive: resolved.primitive,
+        primitive: resolved.primitive.filter(|_| asset == AssetKind::Algorithm),
         note: None,
     });
     found.findings.last_mut()

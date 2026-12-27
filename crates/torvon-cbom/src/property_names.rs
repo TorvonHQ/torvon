@@ -113,6 +113,8 @@ pub mod field {
     pub const PQC: &str = "pqc";
     /// Algorithm family of a vulnerable finding; optional.
     pub const FAMILY: &str = "family";
+    /// The algorithm name as the source writes it; optional.
+    pub const NAME_AS_WRITTEN: &str = "name-as-written";
     /// Package manager of a library finding.
     pub const PACKAGE_TYPE: &str = "package-type";
     /// Direct, transitive or unknown, for a library finding.

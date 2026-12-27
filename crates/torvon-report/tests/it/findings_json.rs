@@ -309,6 +309,34 @@ fn every_incomplete_reason_is_named_by_the_schema() {
 }
 
 #[test]
+fn a_mode_is_written_only_when_the_asset_has_one() {
+    let items = [seed("JAVA-AES", Severity::Low, "java", "src/A.java", 7)];
+    let mut content = content(&items);
+    content.assets[0].mode = Some(torvon_cbom::Mode::Gcm);
+    let report = build(&content, &ScanSummary::default(), &empty_rules());
+    let document = parse(&render(&report));
+    assert_eq!(document["findings"][0]["mode"], "gcm");
+    assert!(schema_errors(&document).is_empty());
+    assert!(parse(&render(&sample()))["findings"][0]
+        .get("mode")
+        .is_none());
+}
+
+#[test]
+fn a_written_name_is_carried_only_when_the_finding_has_one() {
+    let items = [seed("JAVA-SHA", Severity::Low, "java", "src/A.java", 7)];
+    let mut content = content(&items);
+    content.findings[0].name_as_written = Some("sha1".to_string());
+    let report = build(&content, &ScanSummary::default(), &empty_rules());
+    let document = parse(&render(&report));
+    assert_eq!(document["findings"][0]["name_as_written"], "sha1");
+    assert!(schema_errors(&document).is_empty());
+    assert!(parse(&render(&sample()))["findings"][0]
+        .get("name_as_written")
+        .is_none());
+}
+
+#[test]
 fn findings_of_one_rule_with_different_notes_keep_their_own_text() {
     let data = report_fixture::one_rule_with_a_note();
     let report = report_fixture::build(

@@ -66,7 +66,7 @@ fn findings_carry_severity_language_line_and_key_size_but_no_track() {
         .iter()
         .find(|f| f.rule_id == "hardcoded-key-length-java" && f.place.path().ends_with("Keys.java"))
         .expect("the key length finding");
-    assert_eq!(keys.severity.as_str(), "high");
+    assert_eq!(keys.severity.as_str(), "critical");
     assert_eq!(keys.language, "java");
     assert_eq!(keys.place.line(), Some(8));
     assert!(keys.track.is_none() && keys.status.is_none());
@@ -86,8 +86,8 @@ fn the_summary_counts_files_findings_and_the_non_source_file() {
     let summary = scan(&tree("java-mixed")).summary;
     assert_eq!(summary.files_analyzed, 4);
     assert_eq!(summary.not_source, 1);
-    assert_eq!(summary.findings_of(Severity::Critical), 2);
-    assert_eq!(summary.findings_of(Severity::High), 3);
+    assert_eq!(summary.findings_of(Severity::Critical), 3);
+    assert_eq!(summary.findings_of(Severity::High), 2);
     assert_eq!(summary.findings_of(Severity::Medium), 0);
     assert_eq!(summary.findings_of(Severity::Info), 1);
     assert_eq!(summary.findings_total(), 6);
@@ -358,11 +358,10 @@ fn the_coverage_tree_finds_every_area_of_node_cryptography() {
 }
 
 /// What `dotnet-mixed` holds, sorted: rule, file, context.
-const CSHARP_MIXED_FINDINGS: [(&str, &str, Context); 15] = [
+const CSHARP_MIXED_FINDINGS: [(&str, &str, Context); 14] = [
     ("digest-recognized-csharp", "src/Hash.cs", Context::Main),
     ("digest-weak-csharp", "src/Hash.cs", Context::Main),
     ("digest-weak-csharp", "src/Hash.cs", Context::Main),
-    ("digest-weak-csharp", "src/Program.cs", Context::Main),
     ("hardcoded-key-length-csharp", "src/Keys.cs", Context::Main),
     ("hardcoded-key-length-csharp", "src/Keys.cs", Context::Main),
     (

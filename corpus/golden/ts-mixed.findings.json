@@ -77,6 +77,21 @@
   },
   "findings": [
     {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/rsa.ts",
+      "key_size": 1024,
+      "language": "ts",
+      "line": 4,
+      "name_as_written": "rsa",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
+    {
       "algorithm": "TLSv1",
       "asset": "protocol",
       "context": "main",
@@ -105,14 +120,15 @@
       "severity": "critical"
     },
     {
-      "algorithm": "rsa",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "test",
       "family": "rsa",
       "file": "src/__tests__/rsa.test.ts",
-      "key_size": null,
+      "key_size": 2048,
       "language": "ts",
       "line": 3,
+      "name_as_written": "rsa",
       "pqc": "vulnerable",
       "primitive": "unknown",
       "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
@@ -120,14 +136,15 @@
       "severity": "high"
     },
     {
-      "algorithm": "rsa",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
       "family": "rsa",
       "file": "src/rsa.ts",
-      "key_size": null,
+      "key_size": 1024,
       "language": "ts",
       "line": 4,
+      "name_as_written": "rsa",
       "pqc": "vulnerable",
       "primitive": "unknown",
       "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme.",
@@ -151,27 +168,14 @@
       "track": "B"
     },
     {
-      "algorithm": "unspecified",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "test",
       "file": "src/__tests__/rsa.test.ts",
       "key_size": 2048,
       "language": "ts",
       "line": 3,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-ts",
-      "severity": "high"
-    },
-    {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "src/rsa.ts",
-      "key_size": 1024,
-      "language": "ts",
-      "line": 4,
+      "name_as_written": "rsa",
       "pqc": "not-flagged",
       "primitive": "unknown",
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
@@ -193,13 +197,14 @@
       "severity": "high"
     },
     {
-      "algorithm": "md5",
+      "algorithm": "MD5",
       "asset": "algorithm",
       "context": "main",
       "file": "src/hash.ts",
       "key_size": null,
       "language": "ts",
       "line": 3,
+      "name_as_written": "md5",
       "pqc": "not-flagged",
       "primitive": "hash",
       "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
@@ -207,13 +212,14 @@
       "severity": "medium"
     },
     {
-      "algorithm": "sha1",
+      "algorithm": "SHA-1",
       "asset": "algorithm",
       "context": "main",
       "file": "src/view.tsx",
       "key_size": null,
       "language": "ts",
       "line": 4,
+      "name_as_written": "sha1",
       "pqc": "not-flagged",
       "primitive": "hash",
       "recommendation": "A weak hash is in use (MD2, MD4, MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
@@ -250,6 +256,20 @@
     }
   ],
   "groups": [
+    {
+      "count": 1,
+      "language": "ts",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/rsa.ts",
+          "line": 4
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-ts",
+      "severity": "critical"
+    },
     {
       "count": 2,
       "language": "ts",
@@ -303,18 +323,13 @@
       "severity": "high"
     },
     {
-      "count": 2,
+      "count": 1,
       "language": "ts",
       "locations": [
         {
           "context": "test",
           "file": "src/__tests__/rsa.test.ts",
           "line": 3
-        },
-        {
-          "context": "main",
-          "file": "src/rsa.ts",
-          "line": 4
         }
       ],
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
@@ -383,16 +398,16 @@
     },
     "by_language": {
       "ts": {
-        "critical": 2,
-        "high": 6,
+        "critical": 3,
+        "high": 5,
         "informational": 2,
         "low": 0,
         "medium": 2
       }
     },
     "by_severity": {
-      "critical": 2,
-      "high": 6,
+      "critical": 3,
+      "high": 5,
       "informational": 2,
       "low": 0,
       "medium": 2

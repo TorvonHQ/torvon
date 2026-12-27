@@ -180,3 +180,76 @@ fn ts_mixed_agrees_across_the_four_outputs() {
 fn a_tree_of_three_languages_agrees_across_the_four_outputs() {
     check("mixed-java-ts-csharp");
 }
+
+/// Rule, file, line, name, primitive and key size of one finding.
+type Named = (String, String, String, String, String, String);
+
+fn cbom_named(document: &Value) -> Vec<Named> {
+    let mut rows = Vec::new();
+    for component in document["components"].as_array().expect("array") {
+        let properties: BTreeMap<String, String> = component["properties"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|p| (text(&p["name"]), text(&p["value"])))
+            .collect();
+        let primitive = component
+            .pointer("/cryptoProperties/algorithmProperties/primitive")
+            .map_or_else(|| "unknown".to_string(), text);
+        let size = properties
+            .get("torvon:key-size")
+            .cloned()
+            .unwrap_or_default();
+        for (key, rule) in &properties {
+            let Some(finding) = key.strip_suffix(":rule-id") else {
+                continue;
+            };
+            let field = |name: &str| {
+                properties
+                    .get(&format!("{finding}:{name}"))
+                    .cloned()
+                    .unwrap_or_default()
+            };
+            rows.push((
+                rule.clone(),
+                field("file"),
+                field("line"),
+                text(&component["name"]),
+                primitive.clone(),
+                size.clone(),
+            ));
+        }
+    }
+    rows.sort();
+    rows
+}
+
+#[test]
+fn the_four_outputs_agree_on_name_primitive_and_size() {
+    let (out, _) = scan_to_dir(&tree("cbom-assets"), ALL_FORMATS, &["--sarif-inventory"]);
+    let findings = json(&out, "torvon.findings.json");
+    let size = |value: &Value| value.as_u64().map(|n| n.to_string()).unwrap_or_default();
+    let mut listed: Vec<Named> = findings["findings"]
+        .as_array()
+        .expect("array")
+        .iter()
+        .map(|f| {
+            (
+                text(&f["rule"]),
+                text(&f["file"]),
+                f["line"].to_string(),
+                text(&f["algorithm"]),
+                text(&f["primitive"]),
+                size(&f["key_size"]),
+            )
+        })
+        .collect();
+    listed.sort();
+    assert_eq!(cbom_named(&json(&out, "torvon.cbom.json")), listed);
+    let sarif = written(&out, "torvon.sarif");
+    let html = written(&out, "torvon-report.html");
+    for (_, _, _, name, _, _) in &listed {
+        assert!(sarif.contains(&format!("\"{name}: ")), "SARIF: {name}");
+        assert!(html.contains(name.as_str()), "HTML: {name}");
+    }
+}

@@ -68,3 +68,20 @@ fn the_environment_sets_the_level_and_beats_the_flag() {
 fn a_missing_path_still_exits_2() {
     assert_eq!(exit_code(&["./no-such-directory"]), Some(2));
 }
+
+#[test]
+fn a_small_key_fails_a_build_that_fails_on_critical() {
+    for (bits, expected) in [(1024, Some(1)), (2048, Some(0))] {
+        let root = tempfile::tempdir().expect("temporary tree");
+        let source = format!(
+            "const crypto = require(\"crypto\");\ncrypto.generateKeyPairSync(\"rsa\", {{ modulusLength: {bits} }});\n"
+        );
+        std::fs::write(root.path().join("a.js"), source).expect("write source");
+        let path = root.path().to_str().expect("UTF-8 path");
+        assert_eq!(
+            exit_code(&[path, "--fail-on", "critical"]),
+            expected,
+            "{bits}"
+        );
+    }
+}

@@ -59,7 +59,7 @@ fn the_summary_counts_cs_files_and_names_the_razor_view_as_not_source() {
         "{stderr}"
     );
     assert!(
-        stderr.contains("15 findings: 1 critical, 10 high, 3 medium"),
+        stderr.contains("14 findings: 3 critical, 8 high, 2 medium"),
         "{stderr}"
     );
 }

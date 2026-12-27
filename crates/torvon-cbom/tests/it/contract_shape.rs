@@ -23,6 +23,7 @@ fn protocol_content() -> CbomContent {
     )
     .expect("valid asset");
     let finding = Finding {
+        name_as_written: None,
         asset: 0,
         rule_id: "hardcoded-protocol-choice-java".to_string(),
         track: None,

@@ -234,6 +234,7 @@ language = "terraform"
 pqc = "vulnerable"
 family = { rsa = "RSA", "elliptic-curve" = "EC|ECDSA|ECDH|Ed25519|SM2" }
 severity = "high"
+severity_by_key_size = { below = 2048, severity = "critical", recommendation = "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, protect the state file that holds the key, and plan a move to a post-quantum or hybrid key." }
 asset = "algorithm"
 primitive = "unknown"
 recommendation = "This file makes Terraform generate an RSA or elliptic curve private key, which is kept in the state file. Protect the state, and plan the move to a post-quantum or hybrid key."

@@ -54,12 +54,67 @@
             }
           ],
           "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-csharp"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ts/keys.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA: A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm."
+          },
+          "properties": {
+            "asset": "algorithm",
+            "context": "main",
+            "key_size": 1024,
+            "pqc": "not-flagged",
+            "primitive": "unknown",
+            "severity": "critical"
+          },
+          "ruleId": "hardcoded-key-length-ts"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cs/Keys.cs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
             "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 1024,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -84,12 +139,13 @@
             }
           ],
           "message": {
-            "text": "rsa: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
+            "text": "RSA: An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme."
           },
           "properties": {
             "asset": "algorithm",
             "context": "main",
             "family": "rsa",
+            "key_size": 1024,
             "pqc": "vulnerable",
             "primitive": "unknown",
             "severity": "high",
@@ -125,60 +181,6 @@
             "severity": "high"
           },
           "ruleId": "hardcoded-key-length-java"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cs/Keys.cs"
-                },
-                "region": {
-                  "startLine": 5
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
-          },
-          "properties": {
-            "asset": "algorithm",
-            "context": "main",
-            "key_size": 1024,
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "high"
-          },
-          "ruleId": "hardcoded-key-length-csharp"
-        },
-        {
-          "level": "error",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "ts/keys.ts"
-                },
-                "region": {
-                  "startLine": 3
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "unspecified: A key length is fixed in code. Read it from configuration so it can change without a new release."
-          },
-          "properties": {
-            "asset": "algorithm",
-            "context": "main",
-            "key_size": 1024,
-            "pqc": "not-flagged",
-            "primitive": "unknown",
-            "severity": "high"
-          },
-          "ruleId": "hardcoded-key-length-ts"
         }
       ],
       "tool": {
@@ -198,7 +200,7 @@
               },
               "id": "hardcoded-key-length-csharp",
               "properties": {
-                "security-severity": "8.0",
+                "security-severity": "9.5",
                 "tags": [
                   "security"
                 ]
@@ -240,7 +242,7 @@
               },
               "id": "hardcoded-key-length-ts",
               "properties": {
-                "security-severity": "8.0",
+                "security-severity": "9.5",
                 "tags": [
                   "security"
                 ]

@@ -24,6 +24,8 @@ const MAX_RESOLVED_BYTES: usize = 256;
 pub struct Constants<'tree> {
     declared: BTreeMap<String, Vec<Node<'tree>>>,
     assigned: BTreeSet<String>,
+    /// Names also bound without a value, as a parameter is.
+    unvalued: BTreeSet<String>,
     /// How many times each name is declared, counted when the grammar reports every
     /// declaration (C#); empty for the grammars that report only declarations with a value.
     declarations: BTreeMap<String, u32>,
@@ -50,6 +52,12 @@ impl<'tree> Constants<'tree> {
     /// Records that `name` is assigned somewhere.
     pub fn assign(&mut self, name: String) {
         self.assigned.insert(name);
+    }
+
+    /// Records that `name` is also bound without a value somewhere. Such a name is not read as
+    /// a number: a size a caller passes is not the size of the constant with its name.
+    pub fn bind_without_value(&mut self, name: &str) {
+        self.unvalued.insert(name.to_string());
     }
 
     /// The initializer of `name`, when it is declared exactly once and never assigned.
@@ -132,7 +140,9 @@ fn number_at(
     match node.kind() {
         kind if is_number_kind(kind) => owned_text(node, source),
         "identifier" => {
-            let target = constants.lookup(&owned_text(node, source)?)?;
+            let name = owned_text(node, source)?;
+            let shadowed = constants.unvalued.contains(&name);
+            let target = constants.lookup(&name).filter(|_| !shadowed)?;
             number_at(target, source, constants, depth + 1)
         }
         "parenthesized_expression"

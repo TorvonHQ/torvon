@@ -3,16 +3,24 @@
 //! patterns. Whether an entry agrees with its rule is checked in `rule_consistency`.
 
 use toml::{Table, Value};
-use torvon_cbom::Primitive;
+use torvon_cbom::{AssetKind, MaterialType, Primitive};
 
 use crate::rule::{Status, Track};
 use crate::rule_fields::{Presence, Reader};
-use crate::rule_limits::MAX_VARIANTS;
+use crate::rule_limits::{MAX_ID_CHARS, MAX_VARIANTS};
 use crate::rule_problem::ProblemKind;
 
 const FIELD: &str = "by_algorithm";
 const ENTRY_PREFIX: &str = "by_algorithm.";
-const ENTRY_KEYS: [&str; 4] = ["match", "track", "status", "primitive"];
+const ENTRY_KEYS: [&str; 7] = [
+    "match",
+    "track",
+    "status",
+    "primitive",
+    "name",
+    "asset",
+    "material",
+];
 
 /// One entry. The first entry whose pattern matches a finding's algorithm applies to it; a
 /// value the entry leaves unset keeps the rule's own.
@@ -26,6 +34,12 @@ pub struct AlgorithmVariant {
     pub status: Option<Status>,
     /// The primitive for matching names.
     pub primitive: Option<Primitive>,
+    /// The name of the asset, when the matched text is not the algorithm name.
+    pub name: Option<String>,
+    /// The kind of asset, when it is not the rule's.
+    pub asset: Option<AssetKind>,
+    /// The kind of material; present exactly when the asset is material.
+    pub material: Option<MaterialType>,
 }
 
 impl Reader<'_> {
@@ -65,12 +79,14 @@ impl Reader<'_> {
             track: self.choice::<Track>(entry, "track", Presence::Optional),
             status: self.choice::<Status>(entry, "status", Presence::Optional),
             primitive: self.choice::<Primitive>(entry, "primitive", Presence::Optional),
+            name: self.text(entry, "name", MAX_ID_CHARS, Presence::Optional),
+            asset: self.choice::<AssetKind>(entry, "asset", Presence::Optional),
+            material: self.choice::<MaterialType>(entry, "material", Presence::Optional),
         };
         self.prefix = "";
-        let sets_nothing =
-            variant.track.is_none() && variant.status.is_none() && variant.primitive.is_none();
+        let sets_nothing = !ENTRY_KEYS[1..].iter().any(|key| entry.contains_key(*key));
         if sets_nothing && self.problems.len() == before {
-            let detail = "an entry sets at least one of track, status and primitive";
+            let detail = "an entry sets at least one value besides match";
             self.flag(FIELD, ProblemKind::MissingField, detail);
         }
         (self.problems.len() == before).then_some(variant)

@@ -79,6 +79,21 @@
   },
   "findings": [
     {
+      "algorithm": "RSA",
+      "asset": "algorithm",
+      "context": "main",
+      "file": "src/Keys.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 9,
+      "name_as_written": "RSACryptoServiceProvider",
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
       "algorithm": "protocol",
       "asset": "protocol",
       "context": "main",
@@ -95,10 +110,24 @@
     {
       "algorithm": "RSA",
       "asset": "algorithm",
+      "context": "test",
+      "file": "tests/KeysTests.cs",
+      "key_size": 1024,
+      "language": "csharp",
+      "line": 7,
+      "pqc": "not-flagged",
+      "primitive": "unknown",
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
+    {
+      "algorithm": "RSA",
+      "asset": "algorithm",
       "context": "main",
       "family": "rsa",
       "file": "src/Keys.cs",
-      "key_size": null,
+      "key_size": 2048,
       "language": "csharp",
       "line": 7,
       "pqc": "vulnerable",
@@ -108,14 +137,15 @@
       "severity": "high"
     },
     {
-      "algorithm": "RSACryptoServiceProvider",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
       "family": "rsa",
       "file": "src/Keys.cs",
-      "key_size": null,
+      "key_size": 1024,
       "language": "csharp",
       "line": 9,
+      "name_as_written": "RSACryptoServiceProvider",
       "pqc": "vulnerable",
       "primitive": "unknown",
       "recommendation": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use (RSA, DSA, ECDSA or ECDH). Plan a move to a post-quantum scheme. The key size, when written as a literal, is reported by the hardcoded-key-length rule.",
@@ -138,10 +168,10 @@
       "severity": "high"
     },
     {
-      "algorithm": "SHA1",
+      "algorithm": "SHA1withRSA",
       "asset": "algorithm",
       "context": "main",
-      "family": "unknown",
+      "family": "rsa",
       "file": "src/Program.cs",
       "key_size": null,
       "language": "csharp",
@@ -175,7 +205,7 @@
       "context": "test",
       "family": "rsa",
       "file": "tests/KeysTests.cs",
-      "key_size": null,
+      "key_size": 1024,
       "language": "csharp",
       "line": 7,
       "pqc": "vulnerable",
@@ -185,27 +215,13 @@
       "severity": "high"
     },
     {
-      "algorithm": "unspecified",
+      "algorithm": "RSA",
       "asset": "algorithm",
       "context": "main",
       "file": "src/Keys.cs",
       "key_size": 2048,
       "language": "csharp",
       "line": 7,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-csharp",
-      "severity": "high"
-    },
-    {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "src/Keys.cs",
-      "key_size": 1024,
-      "language": "csharp",
-      "line": 9,
       "pqc": "not-flagged",
       "primitive": "unknown",
       "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
@@ -227,27 +243,14 @@
       "severity": "high"
     },
     {
-      "algorithm": "unspecified",
-      "asset": "algorithm",
-      "context": "test",
-      "file": "tests/KeysTests.cs",
-      "key_size": 1024,
-      "language": "csharp",
-      "line": 7,
-      "pqc": "not-flagged",
-      "primitive": "unknown",
-      "recommendation": "A key length is fixed in code. Read it from configuration so it can change without a new release.",
-      "rule": "hardcoded-key-length-csharp",
-      "severity": "high"
-    },
-    {
-      "algorithm": "SHA1",
+      "algorithm": "SHA-1",
       "asset": "algorithm",
       "context": "main",
       "file": "src/Hash.cs",
       "key_size": null,
       "language": "csharp",
       "line": 9,
+      "name_as_written": "SHA1",
       "pqc": "not-flagged",
       "primitive": "hash",
       "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
@@ -269,27 +272,14 @@
       "severity": "medium"
     },
     {
-      "algorithm": "SHA1",
-      "asset": "algorithm",
-      "context": "main",
-      "file": "src/Program.cs",
-      "key_size": null,
-      "language": "csharp",
-      "line": 5,
-      "pqc": "not-flagged",
-      "primitive": "hash",
-      "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
-      "rule": "digest-weak-csharp",
-      "severity": "medium"
-    },
-    {
-      "algorithm": "SHA256",
+      "algorithm": "SHA-256",
       "asset": "algorithm",
       "context": "main",
       "file": "src/Hash.cs",
       "key_size": null,
       "language": "csharp",
       "line": 15,
+      "name_as_written": "SHA256",
       "pqc": "not-flagged",
       "primitive": "hash",
       "recommendation": "A current hash is in use. Listed for the inventory; this rule does not assess how it is used.",
@@ -298,6 +288,25 @@
     }
   ],
   "groups": [
+    {
+      "count": 2,
+      "language": "csharp",
+      "locations": [
+        {
+          "context": "main",
+          "file": "src/Keys.cs",
+          "line": 9
+        },
+        {
+          "context": "test",
+          "file": "tests/KeysTests.cs",
+          "line": 7
+        }
+      ],
+      "recommendation": "A key of this size is weak today, apart from the quantum risk. Use at least 2048 bits, and plan a move to a post-quantum algorithm.",
+      "rule": "hardcoded-key-length-csharp",
+      "severity": "critical"
+    },
     {
       "count": 1,
       "language": "csharp",
@@ -370,22 +379,12 @@
       "severity": "high"
     },
     {
-      "count": 3,
+      "count": 1,
       "language": "csharp",
       "locations": [
         {
           "context": "main",
           "file": "src/Keys.cs",
-          "line": 7
-        },
-        {
-          "context": "main",
-          "file": "src/Keys.cs",
-          "line": 9
-        },
-        {
-          "context": "test",
-          "file": "tests/KeysTests.cs",
           "line": 7
         }
       ],
@@ -408,7 +407,7 @@
       "severity": "high"
     },
     {
-      "count": 3,
+      "count": 2,
       "language": "csharp",
       "locations": [
         {
@@ -420,11 +419,6 @@
           "context": "main",
           "file": "src/Hash.cs",
           "line": 13
-        },
-        {
-          "context": "main",
-          "file": "src/Program.cs",
-          "line": 5
         }
       ],
       "recommendation": "A weak hash is in use (MD5 or SHA-1). Use a SHA-2 or SHA-3 hash. Rated medium because a plain digest may be a checksum or a cache key; a weak hash inside a signature is reported by a signature rule at high.",
@@ -450,31 +444,31 @@
   "schema": 1,
   "summary": {
     "by_context": {
-      "main": 13,
+      "main": 12,
       "test": 2
     },
     "by_language": {
       "csharp": {
-        "critical": 1,
-        "high": 10,
+        "critical": 3,
+        "high": 8,
         "informational": 1,
         "low": 0,
-        "medium": 3
+        "medium": 2
       }
     },
     "by_severity": {
-      "critical": 1,
-      "high": 10,
+      "critical": 3,
+      "high": 8,
       "informational": 1,
       "low": 0,
-      "medium": 3
+      "medium": 2
     },
-    "findings": 15,
+    "findings": 14,
     "pqc": {
       "hybrid": 0,
       "libraries_not_classified": 0,
       "limit": "These counts cover only what the rules and the analyzed languages detect. Neither an unmarked finding nor a count of zero shows that nothing is vulnerable. A post-quantum or hybrid count says nothing about standardization or correct use.",
-      "not_flagged": 9,
+      "not_flagged": 8,
       "post_quantum": 0,
       "vulnerable": {
         "key_exchange": 0,
@@ -486,8 +480,8 @@
         "dsa": 0,
         "elgamal": 0,
         "elliptic_curve": 0,
-        "rsa": 5,
-        "unknown": 1
+        "rsa": 6,
+        "unknown": 0
       }
     }
   },

@@ -37,7 +37,7 @@ fn the_summary_counts_js_mjs_cjs_and_jsx_files_and_names_the_language() {
         "{stderr}"
     );
     assert!(
-        stderr.contains("12 findings: 2 critical, 6 high, 2 medium"),
+        stderr.contains("12 findings: 3 critical, 5 high, 2 medium"),
         "{stderr}"
     );
 }

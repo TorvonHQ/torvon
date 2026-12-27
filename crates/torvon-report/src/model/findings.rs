@@ -1,7 +1,7 @@
 //! A finding as a report lists it, and the order of the list.
 
 use torvon_cbom::{
-    AssetKind, CbomContent, Context, CryptoAsset, Family, Finding, Pqc, Primitive, Severity,
+    AssetKind, CbomContent, Context, CryptoAsset, Family, Finding, Mode, Pqc, Primitive, Severity,
     Status, Track,
 };
 use torvon_rules::Language;
@@ -20,6 +20,10 @@ pub struct FindingView {
     pub primitive: Primitive,
     /// Name of the algorithm as the rule catalogue spells it.
     pub algorithm: String,
+    /// Block cipher mode, when the name states one.
+    pub mode: Option<Mode>,
+    /// The name as the source writes it, when it differs from `algorithm`.
+    pub name_as_written: Option<String>,
     /// Key size in bits, when known.
     pub key_size: Option<u32>,
     /// How serious it is.
@@ -69,9 +73,9 @@ type Facts<'a> = (
     AssetKind,
     &'a str,
     Primitive,
-    Option<u32>,
+    (Option<u32>, Option<Mode>),
     Context,
-    &'a str,
+    (&'a str, &'a Option<String>),
     (Pqc, Option<Family>, Option<Track>, Option<Status>),
 );
 
@@ -90,9 +94,9 @@ fn sort_key<'a>((finding, asset): &Pair<'a>) -> SortKey<'a> {
             asset.kind,
             &asset.algorithm,
             asset.primitive,
-            asset.key_size,
+            (asset.key_size, asset.mode),
             finding.context,
-            &finding.recommendation,
+            (&finding.recommendation, &finding.name_as_written),
             (finding.pqc, finding.family, finding.track, finding.status),
         ),
     )
@@ -104,6 +108,8 @@ fn view((finding, asset): Pair<'_>) -> FindingView {
         asset: asset.kind,
         primitive: asset.primitive,
         algorithm: asset.algorithm.clone(),
+        mode: asset.mode,
+        name_as_written: finding.name_as_written.clone(),
         key_size: asset.key_size,
         severity: finding.severity,
         context: finding.context,

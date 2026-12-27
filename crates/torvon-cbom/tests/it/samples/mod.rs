@@ -28,6 +28,7 @@ fn asset(
 
 fn finding(asset: usize, rule: &str, track: Track, file: &str, line: Option<u32>) -> Finding {
     Finding {
+        name_as_written: None,
         asset,
         rule_id: rule.to_string(),
         track: Some(track),
@@ -99,6 +100,7 @@ pub fn shuffled(content: &CbomContent) -> CbomContent {
         .iter()
         .rev()
         .map(|finding| Finding {
+            name_as_written: None,
             asset: count - 1 - finding.asset,
             ..finding.clone()
         })

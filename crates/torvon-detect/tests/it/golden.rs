@@ -108,6 +108,11 @@ fn the_dotnet_libraries_tree_matches_its_golden_file() {
 }
 
 #[test]
+fn the_cbom_assets_tree_matches_its_golden_file() {
+    check("cbom-assets");
+}
+
+#[test]
 fn the_hybrid_kem_tree_matches_its_golden_file() {
     check("hybrid-kem");
 }

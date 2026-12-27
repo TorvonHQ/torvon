@@ -2,7 +2,7 @@
 
 use crate::contract::{
     AssetKind, CbomContent, CryptoAsset, EndpointAsset, Finding, LibraryFinding, Location,
-    Primitive,
+    MaterialType, Mode, Primitive,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,6 +12,8 @@ type AssetKey = (
     String,
     Primitive,
     Option<u32>,
+    Option<Mode>,
+    Option<MaterialType>,
     Option<EndpointAsset>,
 );
 
@@ -21,8 +23,25 @@ fn key_of(asset: &CryptoAsset) -> AssetKey {
         asset.algorithm.clone(),
         asset.primitive,
         asset.key_size,
+        asset.mode,
+        asset.material_type,
         asset.endpoint.clone(),
     )
+}
+
+/// The asset a key stands for, with every place it was seen.
+fn asset_of((key, places): (AssetKey, BTreeSet<Location>)) -> CryptoAsset {
+    let (kind, algorithm, primitive, key_size, mode, material_type, endpoint) = key;
+    CryptoAsset {
+        kind,
+        algorithm,
+        primitive,
+        key_size,
+        mode,
+        material_type,
+        locations: places.into_iter().collect(),
+        endpoint,
+    }
 }
 
 /// Merges equal assets, sorts assets, locations and findings, and re-points findings.
@@ -49,19 +68,7 @@ pub fn normalize(content: &CbomContent) -> CbomContent {
         .enumerate()
         .map(|(index, key)| (key.clone(), index))
         .collect();
-    let assets = merged
-        .into_iter()
-        .map(
-            |((kind, algorithm, primitive, key_size, endpoint), places)| CryptoAsset {
-                kind,
-                algorithm,
-                primitive,
-                key_size,
-                locations: places.into_iter().collect(),
-                endpoint,
-            },
-        )
-        .collect();
+    let assets = merged.into_iter().map(asset_of).collect();
     let mut findings = content.findings.clone();
     for finding in &mut findings {
         if let Some(asset) = content.assets.get(finding.asset) {
@@ -131,6 +138,7 @@ mod tests {
 
     fn finding(asset: usize, file: &str, rule: &str) -> Finding {
         Finding {
+            name_as_written: None,
             asset,
             rule_id: rule.to_string(),
             track: Some(Track::B),
