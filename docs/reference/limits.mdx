@@ -60,6 +60,7 @@ Symbolic links and TypeScript declaration files are not analyzed. A file over a 
 - Post-quantum use is detected in Java, TypeScript, JavaScript and Terraform, for the APIs and values the built-in rules name.
 - A Terraform mark describes what the file declares, not what is deployed.
 - A TypeScript or JavaScript `sign` or `verify` call that names only a hash is not marked.
+- The TLS `ecdhCurve` and `sigalgs` options of Node.js are read only as a string written in place, and the list is judged as a whole. Classical groups listed beside a hybrid group are not reported.
 - `publicEncrypt` and similar calls are marked on any receiver.
 - Third-party JavaScript library calls (node-forge, elliptic, @noble/curves, @noble/post-quantum, tweetnacl, libsodium, node-rsa, jsrsasign, openpgp, ssh2, selfsigned) are found only in a file that imports the library, and a method of the same name on a local object of another API in that file may be reported as that library's. The node-forge digest rules (`forge.md`) match any receiver named `forge`, import or not.
 

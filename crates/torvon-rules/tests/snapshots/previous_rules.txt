@@ -225,6 +225,12 @@ sodium-signature-js 1f5e90a7d3040fdb
 sodium-signature-ts 5fa6f6d13ef082b5
 ssh2-key-js 0100f834e7e577fd
 ssh2-key-ts 3f1a381d4058a3eb
+tls-classical-group-js 83b372aca7ad80ac
+tls-classical-group-ts 8cf76375efe35fde
+tls-ecdsa-sigalgs-js 30a4ce1498ee2ede
+tls-ecdsa-sigalgs-ts 6652e803bb5d5d20
+tls-hybrid-group-js 8a90c4e3dcbea7d3
+tls-hybrid-group-ts c7ef17f70be5095d
 tls-policy-classical-only-terraform 11d4bd4a1e0ae25b
 tls-policy-hybrid-mlkem-terraform 33b713f1fe61665d
 tls-policy-legacy-protocol-terraform 4c1f5734d0dc8f04
@@ -235,6 +241,8 @@ tls-recognized-csharp 49e1a80bc8b2a76d
 tls-recognized-java 91524e5217b9ee0d
 tls-recognized-js 08d469a14c5be34d
 tls-recognized-ts e9d7ee6506fd03f9
+tls-rsa-sigalgs-js 31cdf4b6ae947f5a
+tls-rsa-sigalgs-ts ab3c19b966e952d4
 unresolved-value-terraform db09b0d868dc85d9
 webcrypto-digest-weak-js 0be80f30f42bf3a5
 webcrypto-digest-weak-ts 0ca98a66d443514b
