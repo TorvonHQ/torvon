@@ -2086,3 +2086,107 @@ expression = '''
   (#eq? @namespace "md")) @finding
 '''
 context_any = ["forge"]
+
+[[rule]]
+id = "tls-classical-group-js"
+title = "Quantum-vulnerable TLS key exchange groups"
+language = "js"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "key-agree"
+algorithm = "ECDH"
+track = "A"
+status = "collectable"
+recommendation = "The TLS key exchange groups listed here are all classical elliptic-curve groups, which a sufficiently large quantum computer could break. Add a hybrid ML-KEM group such as X25519MLKEM768 ahead of them."
+positive = ["js/tls-classical-group-js/positive-01.js", "js/tls-classical-group-js/positive-02.js", "js/tls-classical-group-js/positive-03.jsx"]
+negative = ["js/tls-classical-group-js/negative-01.js", "js/tls-classical-group-js/negative-02.js", "js/tls-classical-group-js/negative-03.js", "js/tls-classical-group-js/negative-04.jsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @name
+  value: (string (string_fragment) @list)
+  (#any-of? @name "ecdhCurve" "\"ecdhCurve\"" "'ecdhCurve'")
+  (#match? @list "(?i)(^|[:/?*])(P-(256|384|521)|prime256v1|secp(256|384|521)r1|secp256k1|brainpoolP(256|384|512)r1|X25519|X448)($|[:/])")
+  (#not-match? @list "(?i)MLKEM")) @finding
+'''
+context_any = ["ecdhCurve"]
+
+[[rule]]
+id = "tls-hybrid-group-js"
+language = "js"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "kem"
+algorithm = "hybrid ML-KEM"
+track = "A"
+recommendation = "A hybrid ML-KEM key exchange group is listed. Classical groups in the same list are still accepted from peers that do not offer it."
+positive = ["js/tls-hybrid-group-js/positive-01.js", "js/tls-hybrid-group-js/positive-02.js", "js/tls-hybrid-group-js/positive-03.jsx"]
+negative = ["js/tls-hybrid-group-js/negative-01.js", "js/tls-hybrid-group-js/negative-02.js", "js/tls-hybrid-group-js/negative-03.js", "js/tls-hybrid-group-js/negative-04.jsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @name
+  value: (string (string_fragment) @list)
+  (#any-of? @name "ecdhCurve" "\"ecdhCurve\"" "'ecdhCurve'")
+  (#match? @list "(?i)(^|[:/?*])(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024)($|[:/])")) @finding
+'''
+context_any = ["ecdhCurve"]
+
+[[rule]]
+id = "tls-rsa-sigalgs-js"
+title = "Quantum-vulnerable TLS signature algorithm (RSA)"
+language = "js"
+pqc = "vulnerable"
+family = "rsa"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "RSA"
+track = "B"
+recommendation = "The TLS signature algorithm list accepts RSA signatures, which a sufficiently large quantum computer could forge. Plan a move to a post-quantum signature."
+positive = ["js/tls-rsa-sigalgs-js/positive-01.js", "js/tls-rsa-sigalgs-js/positive-02.js", "js/tls-rsa-sigalgs-js/positive-03.jsx"]
+negative = ["js/tls-rsa-sigalgs-js/negative-01.js", "js/tls-rsa-sigalgs-js/negative-02.js", "js/tls-rsa-sigalgs-js/negative-03.js", "js/tls-rsa-sigalgs-js/negative-04.jsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @name
+  value: (string (string_fragment) @list)
+  (#any-of? @name "sigalgs" "\"sigalgs\"" "'sigalgs'")
+  (#match? @list "(?i)(^|:)rsa[-_+]")) @finding
+'''
+context_any = ["sigalgs"]
+
+[[rule]]
+id = "tls-ecdsa-sigalgs-js"
+title = "Quantum-vulnerable TLS signature algorithm (ECDSA)"
+language = "js"
+pqc = "vulnerable"
+family = "elliptic-curve"
+severity = "high"
+asset = "algorithm"
+primitive = "signature"
+algorithm = "ECDSA"
+track = "B"
+recommendation = "The TLS signature algorithm list accepts ECDSA signatures, which a sufficiently large quantum computer could forge. Plan a move to a post-quantum signature."
+positive = ["js/tls-ecdsa-sigalgs-js/positive-01.js", "js/tls-ecdsa-sigalgs-js/positive-02.js", "js/tls-ecdsa-sigalgs-js/positive-03.jsx"]
+negative = ["js/tls-ecdsa-sigalgs-js/negative-01.js", "js/tls-ecdsa-sigalgs-js/negative-02.js", "js/tls-ecdsa-sigalgs-js/negative-03.js", "js/tls-ecdsa-sigalgs-js/negative-04.jsx"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(pair
+  key: [(property_identifier) (string)] @name
+  value: (string (string_fragment) @list)
+  (#any-of? @name "sigalgs" "\"sigalgs\"" "'sigalgs'")
+  (#match? @list "(?i)(^|:)ecdsa[_+]")) @finding
+'''
+context_any = ["sigalgs"]

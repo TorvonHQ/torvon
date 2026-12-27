@@ -22,13 +22,13 @@
         "files_analyzed": 0,
         "files_with_parse_errors": 0,
         "language": "ts",
-        "rules": 70
+        "rules": 74
       },
       {
         "files_analyzed": 0,
         "files_with_parse_errors": 0,
         "language": "js",
-        "rules": 70
+        "rules": 74
       },
       {
         "files_analyzed": 0,
@@ -485,5 +485,5 @@
       }
     }
   },
-  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-303"
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-311"
 }
