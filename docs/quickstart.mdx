@@ -9,6 +9,14 @@ This page assumes you have [installed](/installation) `torvon`.
 ## 1. Scan a checkout
 
 ```sh
+torvon scan repo ./my-service
+```
+
+On a terminal this prints a text report: a summary by algorithm, then where each finding is and what to do about it. Nothing is written to disk.
+
+To write the full report and the CBOM to files:
+
+```sh
 torvon scan repo ./my-service --format cbom,html --out ./report
 ```
 
@@ -16,7 +24,7 @@ With several formats, `--out` is required. The folder is created if it does not 
 
 ## 2. Read the summary
 
-The summary goes to stderr:
+When the result goes to files, a summary line goes to stderr:
 
 ```text
 scanned 4 files, skipped 1 (not-source 1); 6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info; pqc-vulnerable 1; 0.1s
@@ -46,11 +54,12 @@ A valid file prints `valid: CycloneDX 1.6` and the command exits with 0. See [ex
 | `json` | `torvon.findings.json` |
 | `html` | `torvon-report.html` |
 | `sarif` | `torvon.sarif` |
+| `text` | `torvon-report.txt` |
 
 With one format and no `--out`, the result goes to stdout, so you can pipe it:
 
 ```sh
-torvon scan repo . --format cbom | jq .
+torvon scan repo . | jq .
 ```
 
 ## Check a TLS endpoint

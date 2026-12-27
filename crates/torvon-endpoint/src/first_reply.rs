@@ -4,7 +4,8 @@
 use std::net::IpAddr;
 use std::time::Duration;
 
-use crate::probe_result::Acceptance;
+use crate::probe::ConnectFailure;
+use crate::probe_result::{Acceptance, Behaviour};
 use crate::target::Target;
 
 /// What is offered to see whether the server takes it.
@@ -48,8 +49,35 @@ pub struct LegacyRequest<'a> {
     pub timeout: Duration,
 }
 
+/// How an offer that was not taken ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ended {
+    /// What the server or the path did.
+    Server(Behaviour),
+    /// The connection was not made.
+    NotConnected(ConnectFailure),
+}
+
+/// What an offer came to, and how it ended when that is known.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LegacyReply {
+    /// Whether the server takes the offer.
+    pub answer: Acceptance,
+    /// How it ended; `None` for an accepted offer and for an answer that says nothing more.
+    pub ended: Option<Ended>,
+}
+
+impl From<Acceptance> for LegacyReply {
+    fn from(answer: Acceptance) -> Self {
+        Self {
+            answer,
+            ended: None,
+        }
+    }
+}
+
 /// Sends one `ClientHello` and reads the first answer.
 pub trait FirstReplyProbe: Sync {
     /// Whether the server takes the offer. A dropped or unanswered offer decides nothing.
-    fn first_reply(&self, request: &LegacyRequest<'_>) -> Acceptance;
+    fn first_reply(&self, request: &LegacyRequest<'_>) -> LegacyReply;
 }

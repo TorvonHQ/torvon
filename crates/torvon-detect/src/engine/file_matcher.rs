@@ -71,7 +71,10 @@ impl LanguageEngine {
             .as_ref()
             .is_some_and(|filter| !filter.is_match(source))
         {
-            return FileAnalysis::default();
+            return FileAnalysis {
+                no_candidates: true,
+                ..FileAnalysis::default()
+            };
         }
         let clock = FileClock::start(limits);
         let mut found = FileAnalysis::default();

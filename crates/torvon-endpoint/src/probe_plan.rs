@@ -1,13 +1,14 @@
 //! Which probes a target gets, in which order, and what their outcomes add up to.
 
 use std::net::IpAddr;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::first_reply::{FirstReplyProbe, LegacyOffer, LegacyRequest};
 use crate::groups_load::{Group, GroupClass, GroupTable, ProbeKind};
 use crate::not_measured::{not_measured, not_probed};
 use crate::probe::{HandshakeProbe, Outcome, ProbeRequest};
-use crate::probe_result::{ProbeResult, TargetStatus};
+use crate::probe_answer::ProbeAnswer;
+use crate::probe_result::{Acceptance, ProbeResult, TargetStatus};
 use crate::probe_tally::Tally;
 use crate::progress::{ProbeProgress, ProbeStep};
 use crate::target::Target;
@@ -66,27 +67,17 @@ impl Scanner<'_> {
         let offers = self.offers();
         let count = offers.len() + LegacyOffer::ALL.len();
         let host_port = target.host_port();
-        let mut tally = Tally::default();
-        let started = |number: usize, name: &str| {
-            self.progress.probe_started(&ProbeStep {
-                target_index: position.index,
-                target_count: position.count,
-                host_port: &host_port,
-                probe_index: number + 1,
-                probe_count: count,
-                probe_name: name,
-            });
+        let step = |number: usize, name| ProbeStep {
+            target_index: position.index,
+            target_count: position.count,
+            host_port: &host_port,
+            probe_index: number + 1,
+            probe_count: count,
+            probe_name: name,
         };
+        let mut tally = Tally::default();
         for (number, offer) in offers.iter().enumerate() {
-            started(number, offer.name);
-            let outcome = self.probe.probe(&ProbeRequest {
-                target: &target,
-                address,
-                groups: offer.groups.clone(),
-                allow_tls12: offer.allow_tls12,
-                head_request: self.http_probe && offer.tests.is_none(),
-                timeout: self.timeout,
-            });
+            let outcome = self.ask(&target, address, offer, &step(number, offer.name));
             if let (0, Outcome::Failed(failure)) = (number, &outcome) {
                 tally.give_up(*failure);
                 break;
@@ -94,11 +85,11 @@ impl Scanner<'_> {
             tally.record(offer.tests, &outcome);
         }
         if !tally.gave_up() {
-            self.ask_legacy(&target, address, &mut tally, |number, name| {
-                started(offers.len() + number, name);
-            });
+            for (number, offer) in LegacyOffer::ALL.into_iter().enumerate() {
+                let step = step(offers.len() + number, offer.name());
+                tally.record_legacy(offer, self.ask_legacy(&target, address, offer, &step));
+            }
         }
-        self.progress.target_finished(position.index);
         let mut result = tally.into_result(self.table, target);
         result.address = Some(address);
         result.other_addresses = others.to_vec();
@@ -106,24 +97,50 @@ impl Scanner<'_> {
         result
     }
 
-    /// The old versions and RSA key transport, one connection each.
+    /// One handshake, reported before and after.
+    fn ask(
+        &self,
+        target: &Target,
+        address: IpAddr,
+        offer: &Offer<'_>,
+        step: &ProbeStep<'_>,
+    ) -> Outcome {
+        self.progress.probe_started(step);
+        let started = Instant::now();
+        let outcome = self.probe.probe(&ProbeRequest {
+            target,
+            address,
+            groups: offer.groups.clone(),
+            allow_tls12: offer.allow_tls12,
+            head_request: self.http_probe && offer.tests.is_none(),
+            timeout: self.timeout,
+        });
+        let answer = ProbeAnswer::of_outcome(offer.tests, &outcome);
+        self.progress
+            .probe_finished(step, &answer, started.elapsed());
+        outcome
+    }
+
+    /// One of the old versions or RSA key transport, reported before and after.
     fn ask_legacy(
         &self,
         target: &Target,
         address: IpAddr,
-        tally: &mut Tally,
-        started: impl Fn(usize, &str),
-    ) {
-        for (number, offer) in LegacyOffer::ALL.into_iter().enumerate() {
-            started(number, offer.name());
-            let request = LegacyRequest {
-                target,
-                address,
-                offer,
-                timeout: self.timeout,
-            };
-            tally.record_legacy(offer, self.first_reply.first_reply(&request));
-        }
+        offer: LegacyOffer,
+        step: &ProbeStep<'_>,
+    ) -> Acceptance {
+        self.progress.probe_started(step);
+        let started = Instant::now();
+        let reply = self.first_reply.first_reply(&LegacyRequest {
+            target,
+            address,
+            offer,
+            timeout: self.timeout,
+        });
+        let answer = ProbeAnswer::of_reply(&reply);
+        self.progress
+            .probe_finished(step, &answer, started.elapsed());
+        reply.answer
     }
 
     /// One offer per group this tool completes a handshake for, then the browser offer.

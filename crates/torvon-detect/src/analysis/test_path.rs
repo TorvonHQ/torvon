@@ -22,6 +22,12 @@ fn is_script_test_name(name: &str) -> bool {
             .is_some_and(|(_, kind)| kind == "test" || kind == "spec")
 }
 
+/// True for a TypeScript or JavaScript file name.
+fn is_script_name(name: &str) -> bool {
+    name.rsplit_once('.')
+        .is_some_and(|(_, extension)| SCRIPT_EXTENSIONS.contains(&extension))
+}
+
 /// True for a .NET test project folder: `App.Tests` or `App.Test`.
 fn is_test_project_directory(part: &str) -> bool {
     part.ends_with(".Tests") || part.ends_with(".Test")
@@ -30,7 +36,7 @@ fn is_test_project_directory(part: &str) -> bool {
 /// `Context::Test` for a file under `src/test/`, under a directory named `test`, `tests` or
 /// `testdata`, or named `*Test.java`, `*Tests.java`, `*_test.go`, `*Test.cs` or `*Tests.cs`,
 /// or (C#) under a `Tests` directory or one ending in `.Test` or `.Tests`, or (TypeScript and JavaScript)
-/// under `__tests__` or named `*.test.<ext>` or `*.spec.<ext>`; `Context::Main` for the
+/// under `__tests__` or `spec` or named `*.test.<ext>` or `*.spec.<ext>`; `Context::Main` for the
 /// rest. The comparison is case-sensitive and file content is never read.
 #[must_use]
 pub fn context_of(path: &str) -> Context {
@@ -39,11 +45,13 @@ pub fn context_of(path: &str) -> Context {
     let in_test_directory = parts
         .iter()
         .any(|part| TEST_DIRECTORIES.contains(part) || is_test_project_directory(part));
+    // Scripts only: `spec` is a common package name in Java.
+    let in_spec_directory = is_script_name(name) && parts.contains(&"spec");
     let named_as_test = TEST_FILE_ENDINGS
         .iter()
         .any(|ending| name.ends_with(ending))
         || is_script_test_name(name);
-    if in_test_directory || named_as_test {
+    if in_test_directory || in_spec_directory || named_as_test {
         Context::Test
     } else {
         Context::Main
@@ -146,6 +154,24 @@ mod tests {
             "src/a.tests.ts",
             "src/atest.ts",
             "src/a-spec.ts",
+        ] {
+            assert_eq!(context_of(path), Context::Main, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_spec_directory_holds_test_code_for_scripts_only() {
+        for path in ["spec/helper.js", "a/spec/b/c.ts", "spec/x.tsx"] {
+            assert_eq!(context_of(path), Context::Test, "{path}");
+        }
+        // `spec` is a common package name in other languages, and only the exact name counts.
+        for path in [
+            "spec/A.java",
+            "spec/A.cs",
+            "spec/main.tf",
+            "specs/a.js",
+            "Spec/a.js",
+            "spec.js",
         ] {
             assert_eq!(context_of(path), Context::Main, "{path}");
         }

@@ -104,17 +104,3 @@ fn quiet_drops_the_warning_and_the_summary_but_not_the_cbom() {
     assert!(output.stderr.is_empty());
     assert_eq!(validate_cbom(&output.stdout), Verdict::Valid);
 }
-
-#[test]
-fn the_text_format_is_not_delivered_yet_and_exits_2_with_no_output() {
-    let work = TempDir::new().expect("temp dir");
-    let output = scan(&[
-        work.path().to_str().expect("UTF-8 path"),
-        "--format",
-        "text",
-    ]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
-    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
-    assert!(stderr.contains("arrives in a later release"), "{stderr}");
-}

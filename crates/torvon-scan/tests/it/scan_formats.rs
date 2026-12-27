@@ -119,31 +119,13 @@ fn a_repeated_format_is_written_once() {
 }
 
 #[test]
-fn text_is_still_refused_with_no_output() {
+fn text_is_written_to_its_file_beside_the_others() {
     let path = tree("java-mixed");
-    let output = scan(&[text(&path), "--format", "text"]);
-    assert_eq!(output.status.code(), Some(2));
+    let (out, output) = scan_to_dir(&path, "json,text", &[]);
+    assert_eq!(output.status.code(), Some(0));
     assert!(output.stdout.is_empty());
-    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
-    assert!(
-        stderr.contains("--format text: arrives in a later release"),
-        "{stderr}"
-    );
-    assert!(
-        stderr.contains("sarif"),
-        "the hint names the delivered formats: {stderr}"
-    );
-}
-
-#[test]
-fn text_among_other_formats_is_refused_before_anything_is_created() {
-    let path = tree("java-mixed");
-    let work = TempDir::new().expect("temp dir");
-    let target = work.path().join("report");
-    let output = scan(&[text(&path), "--format", "json,text", "--out", text(&target)]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
-    assert!(!target.exists(), "nothing is created in --out");
+    let written = listing(&out.path().join("report"));
+    assert_eq!(written, ["torvon-report.txt", "torvon.findings.json"]);
 }
 
 #[test]

@@ -9,8 +9,8 @@ use std::time::Duration;
 
 use torvon_endpoint::{
     builtin_groups, parse_target, Acceptance, Behaviour, ChainValidation, FirstReplyProbe,
-    HandshakeProbe, LegacyRequest, NoProbeProgress, Outcome, Position, ProbeRequest, ProbeResult,
-    Scanner, TargetOrigin, TlsVersion,
+    HandshakeProbe, LegacyReply, LegacyRequest, NoProbeProgress, Outcome, Position, ProbeRequest,
+    ProbeResult, Scanner, TargetOrigin, TlsVersion,
 };
 
 #[derive(serde::Deserialize, Default)]
@@ -113,8 +113,8 @@ impl HandshakeProbe for Scripted {
 }
 
 impl FirstReplyProbe for Scripted {
-    fn first_reply(&self, request: &LegacyRequest<'_>) -> Acceptance {
-        match self
+    fn first_reply(&self, request: &LegacyRequest<'_>) -> LegacyReply {
+        let answer = match self
             .fixture
             .legacy
             .get(request.offer.name())
@@ -123,7 +123,8 @@ impl FirstReplyProbe for Scripted {
             Some("accepted") => Acceptance::Accepted,
             Some("silent") => Acceptance::NotMeasured("the offer was not answered"),
             _ => Acceptance::NotAccepted,
-        }
+        };
+        answer.into()
     }
 }
 

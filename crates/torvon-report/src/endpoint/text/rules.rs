@@ -1,10 +1,10 @@
 //! The findings by rule.
 
-use super::heading::heading;
-use super::paint::{wrapped, Marker, Paint};
 use crate::display_text::visible;
 use crate::endpoint::model::EndpointView;
 use crate::endpoint::overview::{self, RuleSummary};
+use crate::text_layout::heading;
+use crate::text_layout::{wrapped, Marker, Paint};
 
 fn rule(summary: &RuleSummary<'_>, paint: Paint) -> Vec<String> {
     let finding = summary.finding;

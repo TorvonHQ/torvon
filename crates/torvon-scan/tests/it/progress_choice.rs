@@ -10,36 +10,37 @@ const TERMINAL: Conditions = Conditions {
 };
 
 #[test]
-fn a_spinner_only_on_a_terminal_outside_ci_without_flags() {
-    assert_eq!(choose(TERMINAL), Choice::Spinner);
+fn the_spinner_and_the_lines_are_chosen_apart() {
+    let spinner = |spinner, lines| Choice { spinner, lines };
     for (conditions, expected) in [
+        (TERMINAL, spinner(true, false)),
         (
             Conditions {
                 terminal: false,
                 ..TERMINAL
             },
-            Choice::Silent,
+            spinner(false, false),
         ),
         (
             Conditions {
                 ci: true,
                 ..TERMINAL
             },
-            Choice::Silent,
+            spinner(false, false),
         ),
         (
             Conditions {
                 quiet: true,
                 ..TERMINAL
             },
-            Choice::Silent,
+            spinner(false, false),
         ),
         (
             Conditions {
                 verbose: true,
                 ..TERMINAL
             },
-            Choice::Lines,
+            spinner(true, true),
         ),
         (
             Conditions {
@@ -47,7 +48,7 @@ fn a_spinner_only_on_a_terminal_outside_ci_without_flags() {
                 ci: true,
                 ..TERMINAL
             },
-            Choice::Lines,
+            spinner(false, true),
         ),
         (
             Conditions {
@@ -55,7 +56,7 @@ fn a_spinner_only_on_a_terminal_outside_ci_without_flags() {
                 quiet: true,
                 ..TERMINAL
             },
-            Choice::Silent,
+            spinner(false, false),
         ),
     ] {
         assert_eq!(choose(conditions), expected, "{conditions:?}");

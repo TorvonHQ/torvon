@@ -3,6 +3,7 @@
 use crate::not_measured::not_probed;
 use crate::probe_plan::{Position, Scanner};
 use crate::probe_result::{ProbeResult, TargetStatus};
+use crate::progress::FinishedTarget;
 use crate::resolver::{ResolveError, Resolver};
 use crate::target::Target;
 use crate::terminator::identify_terminator;
@@ -20,8 +21,22 @@ pub struct TargetRunner<'a> {
 }
 
 impl TargetRunner<'_> {
-    /// The result of `target`. An invalid target is never resolved or connected to.
+    /// The result of `target`, reported as finished whether it was probed or not.
     pub fn run(&self, target: Target, position: Position) -> ProbeResult {
+        let host_port = target.host_port();
+        let result = self.measure(target, position);
+        self.scanner.progress.target_finished(&FinishedTarget {
+            index: position.index,
+            count: position.count,
+            host_port: &host_port,
+            address: result.address,
+            reason: result.reason,
+        });
+        result
+    }
+
+    /// An invalid target is never resolved or connected to.
+    fn measure(&self, target: Target, position: Position) -> ProbeResult {
         let table = self.scanner.table;
         if let Some(reason) = target.invalid_reason() {
             return not_probed(table, target, TargetStatus::Invalid, reason);

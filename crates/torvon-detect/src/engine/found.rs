@@ -63,6 +63,8 @@ pub struct FileAnalysis {
     /// True when the file was parsed. False when the pre-filter showed that no rule could
     /// apply, or when the parse did not finish.
     pub parsed: bool,
+    /// True when the pre-filter showed that the file holds nothing a rule looks for.
+    pub no_candidates: bool,
     /// True when the parse had errors; the file was searched all the same.
     pub parse_errors: bool,
     /// Why the work stopped early, when it did. The findings found so far are kept.

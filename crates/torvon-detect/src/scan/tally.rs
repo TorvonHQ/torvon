@@ -4,7 +4,7 @@ use torvon_cbom::{Coverage, IncompleteEntry, IncompleteReason, Pqc};
 use torvon_rules::Severity;
 use torvon_vfs::{FileSource, SkipReason};
 
-use super::{ScanSummary, NOT_MEASURED};
+use super::{ScanDetail, ScanSummary, NOT_MEASURED};
 use crate::analysis::{AnalyzedFile, FileOutcome, ReadManifest};
 use crate::detector::ScanOptions;
 use crate::engine::severity_of;
@@ -19,6 +19,8 @@ pub struct Tally {
     pub manifests: Vec<ReadManifest>,
     /// The counts.
     pub summary: ScanSummary,
+    /// What is kept about the files beside the counts.
+    pub detail: ScanDetail,
 }
 
 impl Tally {
@@ -43,7 +45,9 @@ pub fn tally(outcomes: Vec<FileOutcome>, source: &dyn FileSource, options: &Scan
     let mut files = Vec::new();
     let mut manifests = Vec::new();
     let mut incomplete = Vec::new();
-    for outcome in outcomes {
+    let mut detail = ScanDetail::default();
+    for (listed, outcome) in source.files().iter().zip(outcomes) {
+        detail.add(listed, &outcome);
         match outcome {
             FileOutcome::NotSource => summary.not_source = summary.not_source.saturating_add(1),
             FileOutcome::DeclarationFile => {
@@ -67,6 +71,7 @@ pub fn tally(outcomes: Vec<FileOutcome>, source: &dyn FileSource, options: &Scan
         files,
         manifests,
         summary,
+        detail,
     }
 }
 

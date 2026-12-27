@@ -22,4 +22,4 @@ pub use pqc::{PqcSummary, PQC_LIMIT};
 pub(crate) use report::above_informational;
 pub use report::Report;
 pub use summary::{SeverityCounts, Summary};
-pub use torvon_detect::NOT_MEASURED;
+pub use torvon_detect::{LIMIT_INDIRECTION, LIMIT_KEY_FILES, LIMIT_LANGUAGES, NOT_MEASURED};

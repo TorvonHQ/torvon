@@ -1,5 +1,7 @@
 //! What became of one file offered by the source.
 
+use std::time::Duration;
+
 use torvon_cbom::Context;
 
 use crate::engine::FileAnalysis;
@@ -17,6 +19,8 @@ pub struct AnalyzedFile {
     pub context: Context,
     /// What the engine found in it.
     pub analysis: FileAnalysis,
+    /// Time taken to read and analyze it.
+    pub elapsed: Duration,
 }
 
 /// A dependency manifest that was read.

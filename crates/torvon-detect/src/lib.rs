@@ -22,10 +22,10 @@ pub use engine::{
     DEFAULT_FILE_MATCHES, DEFAULT_FILE_TIME,
 };
 pub use language::SourceLanguage;
-pub use scan::NOT_MEASURED;
 pub use scan::{
-    fails_strict, FileCounts, LanguageCounts, NoProgress, ScanProgress, ScanSummary,
-    MAX_COUNT_LINES,
+    fails_strict, FileCounts, LanguageCounts, NoProgress, PreparedRules, ScanDetail, ScanProgress,
+    ScanSummary,
 };
+pub use scan::{LIMIT_INDIRECTION, LIMIT_KEY_FILES, LIMIT_LANGUAGES, NOT_MEASURED};
 pub use skip_naming::skip_naming;
 pub use tree_sitter_detector::TreeSitterDetector;

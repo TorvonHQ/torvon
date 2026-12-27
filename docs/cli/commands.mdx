@@ -34,12 +34,14 @@ Scans a directory and writes the reports you ask for.
 
 ```sh
 torvon scan repo ./my-service
-torvon scan repo . --format cbom | jq .
+torvon scan repo . | jq .
 torvon scan repo . --out ./report --fail-on high --strict
 ```
 
 - With one `--format` and no `--out`, the result goes to stdout. With several formats, `--out` is required.
+- Without `--format`, a terminal gets a text report; a pipe, `--out` or CI gets the CBOM. See [Default format](/cli/flags-and-exit-codes#default-format).
 - Progress and warnings always go to stderr.
+- `-v` explains the run on stderr. For `scan repo`: the files read and not read, partial reads and times. For `scan endpoint`: each probe, how it was answered and how long it took. See [Explaining a result](/cli/flags-and-exit-codes#explaining-a-result).
 - The scan reads only source files in the [supported languages](/reference/detectors-and-rules), Terraform files included, .NET configuration files and dependency files. The summary line on stderr counts what was skipped.
 - Environment variables named `TORVON_*` override the matching options. `TORVON_VERBOSE=1` acts as `--verbose`, and `--quiet` wins over it.
 

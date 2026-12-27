@@ -4,14 +4,16 @@
 use std::io;
 use std::time::Duration;
 
-use super::progress_choice::probe_sink;
+use super::endpoint_progress::EndpointProgress;
+use super::output_format::Closing;
 use super::scan_endpoint_render::RenderOptions;
 use super::scan_endpoint_targets::{targets_of, too_many, MAX_TARGETS};
-use super::{report_destination, scan_endpoint_render};
+use super::{full_report_hint, output_format, report_destination, scan_endpoint_render};
 use crate::args::scan_endpoint::{EndpointFormat, ScanEndpointArgs};
 use crate::cli_error::CliError;
 use crate::duration_text::parse_duration;
 use crate::exit_status::ExitStatus;
+use crate::stream_writer::write_line;
 use torvon_endpoint::{
     builtin_groups, builtin_providers, builtin_taxonomy, GroupTable, Position, ProbeProgress,
     ProbeResult, Providers, Scanner, Target, TargetRunner,
@@ -27,7 +29,8 @@ const MAX_WORKERS: usize = 256;
 /// Runs `scan endpoint`. `color` says whether standard output may carry ANSI color.
 pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStatus, CliError> {
     check_targets(args)?;
-    check_formats(args)?;
+    let formats = formats_of(args);
+    check_formats(args, &formats)?;
     let timeout = check_limits(args)?;
     let table = builtin_groups().map_err(catalogue_error)?;
     let taxonomy = builtin_taxonomy().map_err(catalogue_error)?;
@@ -35,12 +38,12 @@ pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStat
     let anchors = anchors_of(args)?;
     let providers = builtin_providers().map_err(catalogue_error)?;
     // Dropped, and so erased, before anything else is written.
-    let progress = probe_sink(args.verbose, quiet);
+    let progress = EndpointProgress::of_run(args.verbose, quiet);
     let probing = Probing {
         table: &table,
         anchors: &anchors,
         providers: &providers,
-        progress: progress.as_ref(),
+        progress: &progress,
         timeout,
         http_probe: !args.no_http_probe,
     };
@@ -50,27 +53,50 @@ pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStat
     drop(progress);
     // Decided before rendering: the reports state it.
     let status = exit_status(args, &results, &table, &taxonomy);
-    let options = render_options(args, &results, status, color);
+    let options = render_options(args, &formats, &results, status, color);
     let rendered = scan_endpoint_render::render_all(&options, &results, &table, &taxonomy)?;
     report_destination::deliver(&rendered, args.out.as_deref(), &mut io::stdout())?;
     if !quiet {
-        scan_endpoint_render::summary(&results);
+        after_report(args, &formats, &results);
     }
     Ok(status)
 }
 
+fn formats_of(args: &ScanEndpointArgs) -> Vec<EndpointFormat> {
+    let destination = output_format::Destination::of_run(args.out.is_some());
+    output_format::resolve(
+        &args.format,
+        destination,
+        EndpointFormat::Text,
+        EndpointFormat::Cbom,
+    )
+}
+
+/// The closing count, or, after a text report on stdout, how to get the rest.
+fn after_report(args: &ScanEndpointArgs, formats: &[EndpointFormat], results: &[ProbeResult]) {
+    let text = formats.contains(&EndpointFormat::Text);
+    match output_format::closing(args.format.is_empty(), args.out.is_some(), text) {
+        Closing::Hint => {
+            let _ = write_line(&mut io::stderr(), &full_report_hint::endpoint_line(args));
+        }
+        Closing::Counts => scan_endpoint_render::summary(results),
+        Closing::Nothing => {}
+    }
+}
+
 fn render_options<'a>(
     args: &'a ScanEndpointArgs,
+    formats: &'a [EndpointFormat],
     results: &[ProbeResult],
     status: ExitStatus,
     color: bool,
 ) -> RenderOptions<'a> {
     RenderOptions {
-        formats: &args.format,
+        formats,
         // A file holds no escape codes.
         color: color && args.out.is_none(),
         summary_only: args.summary,
-        exit_code: u8::try_from(status.code()).unwrap_or(2),
+        exit_code: status.byte(),
         fail_on: args.fail_on.word(),
         strict_failed: args.strict && any_unmeasured(results),
     }
@@ -172,8 +198,8 @@ fn check_targets(args: &ScanEndpointArgs) -> Result<(), CliError> {
     Ok(())
 }
 
-fn check_formats(args: &ScanEndpointArgs) -> Result<(), CliError> {
-    for format in &args.format {
+fn check_formats(args: &ScanEndpointArgs, formats: &[EndpointFormat]) -> Result<(), CliError> {
+    for format in formats {
         let refused = match format {
             EndpointFormat::Sarif => ("--format sarif", "SARIF describes source files"),
             EndpointFormat::Cbom
@@ -183,10 +209,10 @@ fn check_formats(args: &ScanEndpointArgs) -> Result<(), CliError> {
         };
         return Err(CliError::usage(refused.0, refused.1));
     }
-    if args.summary && !args.format.contains(&EndpointFormat::Text) {
+    if args.summary && !formats.contains(&EndpointFormat::Text) {
         return Err(CliError::usage("--summary applies to --format text", ""));
     }
-    let several = args.format.iter().any(|f| Some(f) != args.format.first());
+    let several = formats.iter().any(|f| Some(f) != formats.first());
     if several && args.out.is_none() {
         return Err(
             CliError::usage("--out is required when more than one --format is given", "")

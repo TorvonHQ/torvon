@@ -15,6 +15,8 @@ pub struct GroupLocation {
     pub line: Option<u32>,
     /// Production code or test code.
     pub context: Context,
+    /// Position of its finding in the report list.
+    pub finding: usize,
 }
 
 /// The findings of one rule that have the same recommendation.
@@ -43,7 +45,7 @@ pub struct Group {
 pub(super) fn group(findings: &[FindingView]) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
     let mut index: HashMap<(&str, &str), usize> = HashMap::new();
-    for finding in findings {
+    for (position, finding) in findings.iter().enumerate() {
         let key = (finding.rule.as_str(), finding.recommendation.as_str());
         let slot = *index.entry(key).or_insert_with(|| {
             groups.push(Group {
@@ -70,6 +72,7 @@ pub(super) fn group(findings: &[FindingView]) -> Vec<Group> {
             file: finding.file.clone(),
             line: finding.line,
             context: finding.context,
+            finding: position,
         });
     }
     groups

@@ -25,22 +25,27 @@ Exit codes:
   2  usage error, unreadable PATH, output error or internal failure
 
 Source code is searched only in some languages; `torvon langs list` shows them. The
-CBOM and the reports list known areas that are not measured; the list is not
-exhaustive.
+CBOM, and a report of a scan that read source files, list known areas that are not
+measured; the list is not exhaustive.
 
-With one --format and no --out, the result goes to stdout. With several formats,
---out is required. Progress and warnings always go to stderr.
+With one --format and no --out, the result goes to stdout. Without --format it is a
+text report on a terminal, and the CBOM when stdout is redirected, --out is given or
+CI is set. With several formats, --out is required. Progress and warnings always go
+to stderr.
 Environment variables TORVON_* override the matching options. TORVON_VERBOSE=1 acts
 as --verbose; --quiet wins over it.
 
 Examples:
   torvon scan repo ./my-service
-  torvon scan repo . --format cbom | jq .
+  torvon scan repo . | jq .
   torvon scan repo . --out ./report --fail-on high --strict";
 
 /// Shown after the options of `torvon scan endpoint --help`.
 pub const SCAN_ENDPOINT_AFTER: &str = "\
 Connects only to the targets given. Scan only hosts you may connect to.
+
+Without --format the result is a text report on a terminal, and the CBOM when stdout
+is redirected, --out is given or CI is set.
 
 Exit codes:
   0  scan completed; no finding at or above --fail-on (default: never fails on findings)

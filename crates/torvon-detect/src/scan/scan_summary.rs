@@ -95,6 +95,16 @@ impl ScanSummary {
         counts
     }
 
+    /// The entries the walk did not offer, by reason, without the reasons that found none.
+    #[must_use]
+    pub fn walker_skip_counts(&self) -> Vec<(&'static str, u64)> {
+        SkipReason::ALL
+            .iter()
+            .map(|reason| (reason_of(*reason).as_str(), self.skipped.count(*reason)))
+            .filter(|(_, count)| *count > 0)
+            .collect()
+    }
+
     /// Source and configuration files that were read and searched. Zero means the scan saw
     /// nothing to search, which the command line warns about.
     #[must_use]

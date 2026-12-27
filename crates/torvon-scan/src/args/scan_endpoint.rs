@@ -1,8 +1,13 @@
 //! Arguments of `torvon scan endpoint`.
 
-use super::choices::FailOn;
+use super::choices::{FailOn, DEFAULT_FAIL_ON};
 use clap::{Args, ValueEnum};
 use std::path::PathBuf;
+
+/// `--timeout` when not given.
+pub const DEFAULT_TIMEOUT: &str = "5s";
+/// `--concurrency` when not given.
+pub const DEFAULT_CONCURRENCY: u32 = 4;
 
 /// Output format of `scan endpoint`. The hidden values are read so that they can be refused
 /// with a reason instead of as unknown text.
@@ -35,14 +40,13 @@ pub struct ScanEndpointArgs {
     #[arg(long, value_name = "NAME")]
     pub sni: Option<String>,
 
-    /// Output format(s); repeat or comma-separate.
+    /// Output format(s); repeat or comma-separate [default: text on a terminal, else cbom].
     #[arg(
         short,
         long,
         value_name = "FORMAT",
         value_delimiter = ',',
-        env = "TORVON_FORMAT",
-        default_value = "cbom"
+        env = "TORVON_FORMAT"
     )]
     pub format: Vec<EndpointFormat>,
 
@@ -55,7 +59,7 @@ pub struct ScanEndpointArgs {
         long,
         value_name = "LEVEL",
         env = "TORVON_FAIL_ON",
-        default_value = "none"
+        default_value = DEFAULT_FAIL_ON
     )]
     pub fail_on: FailOn,
 
@@ -64,11 +68,11 @@ pub struct ScanEndpointArgs {
     pub strict: bool,
 
     /// Time allowed for each step of a connection.
-    #[arg(long, value_name = "DURATION", default_value = "5s")]
+    #[arg(long, value_name = "DURATION", default_value = DEFAULT_TIMEOUT)]
     pub timeout: String,
 
     /// Targets probed at the same time.
-    #[arg(long, value_name = "N", default_value_t = 4)]
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_CONCURRENCY)]
     pub concurrency: u32,
 
     /// PEM trust anchors that replace the system store.
@@ -83,7 +87,7 @@ pub struct ScanEndpointArgs {
     #[arg(long)]
     pub summary: bool,
 
-    /// Print the stages of the scan on stderr.
+    /// Explain the run on stderr: each probe, its answer and its time.
     #[arg(short = 'v', long)]
     pub verbose: bool,
 }

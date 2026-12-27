@@ -1,15 +1,13 @@
 //! The text report: a summary, one block per target, the findings by rule, what was not
 //! measured and the result.
 
-mod heading;
 mod not_measured;
-mod paint;
 mod result;
 mod rules;
 mod summary;
 mod target;
 
-use paint::Paint;
+use crate::text_layout::Paint;
 
 use super::model::EndpointReport;
 use super::{overview, EndpointReporter};

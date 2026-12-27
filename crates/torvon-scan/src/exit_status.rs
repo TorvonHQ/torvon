@@ -20,6 +20,15 @@ impl ExitStatus {
             Self::CouldNotComplete => 2,
         }
     }
+
+    /// The same code, as the reports state it.
+    pub const fn byte(self) -> u8 {
+        match self {
+            Self::Completed => 0,
+            Self::GateTripped => 1,
+            Self::CouldNotComplete => 2,
+        }
+    }
 }
 
 #[cfg(test)]

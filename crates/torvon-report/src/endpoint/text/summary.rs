@@ -1,9 +1,9 @@
 //! The summary table: one line per target.
 
-use super::paint::{Marker, Paint};
 use crate::display_text::visible;
 use crate::endpoint::model::EndpointView;
 use crate::endpoint::overview;
+use crate::text_layout::{Marker, Paint};
 
 /// The columns of one target before its severity.
 fn row(view: &EndpointView) -> [String; 3] {

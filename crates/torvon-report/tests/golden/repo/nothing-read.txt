@@ -1,0 +1,10 @@
+Torvon Scan 0.0.0 · repo · 0 source files
+
+── Nothing to scan ──
+  No source file in a language that Scan reads was found.
+  Languages read: ts, js.
+  Files skipped: 50.
+  This is not a pass: nothing was checked.
+
+── Result ──
+  0 files analyzed   exit 0 (--fail-on none)

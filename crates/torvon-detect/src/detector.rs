@@ -8,7 +8,7 @@ use torvon_vfs::FileSource;
 
 use crate::engine::Limits;
 use crate::language::SourceLanguage;
-use crate::scan::{NoProgress, ScanProgress, ScanSummary};
+use crate::scan::{NoProgress, PreparedRules, ScanDetail, ScanProgress, ScanSummary};
 
 /// How a scan runs.
 #[derive(Debug, Clone, Default)]
@@ -36,6 +36,10 @@ pub struct ScanOutcome {
     pub content: CbomContent,
     /// Counts, and the policy that turns them into an exit code.
     pub summary: ScanSummary,
+    /// What is kept about the files beside the counts.
+    pub detail: ScanDetail,
+    /// The rules it was prepared with.
+    pub rules: PreparedRules,
 }
 
 /// Why a scan could not be completed. Names the cause only.

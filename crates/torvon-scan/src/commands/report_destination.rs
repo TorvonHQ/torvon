@@ -4,21 +4,8 @@ use std::io::{ErrorKind, Write};
 use std::path::Path;
 
 use super::report_render::RenderedFile;
-use crate::args::choices::Format;
 use crate::cli_error::CliError;
 use torvon_vfs::{OutputDirectory, OutputError};
-
-/// Refuses a format that is not delivered yet. Only `text` is not: this runs before
-/// any scan work, so a refusal leaves `--out` untouched.
-pub fn require_delivered(formats: &[Format]) -> Result<(), CliError> {
-    if formats.contains(&Format::Text) {
-        return Err(
-            CliError::usage("--format text", "arrives in a later release")
-                .with_hint("use --format cbom, json, html or sarif"),
-        );
-    }
-    Ok(())
-}
 
 /// Writes the files to the `--out` directory, or the one document to `stdout` when there is no
 /// `--out`. A reader that closed the pipe early is a quiet end, not an error. Returns the fixed
@@ -106,8 +93,7 @@ fn incomplete(error: OutputError, written: &[&str], all: &[&str]) -> CliError {
 
 #[cfg(test)]
 mod tests {
-    use super::{deliver, require_delivered};
-    use crate::args::choices::Format;
+    use super::deliver;
     use crate::commands::report_render::RenderedFile;
     use tempfile::TempDir;
     use torvon_vfs::OutputFile;
@@ -117,15 +103,6 @@ mod tests {
             file,
             text: text.to_string(),
         }
-    }
-
-    #[test]
-    fn only_text_is_refused() {
-        for format in [Format::Cbom, Format::Json, Format::Html, Format::Sarif] {
-            assert!(require_delivered(&[format]).is_ok());
-        }
-        let error = require_delivered(&[Format::Cbom, Format::Text]).expect_err("not delivered");
-        assert!(error.to_string().contains("arrives in a later release"));
     }
 
     #[test]

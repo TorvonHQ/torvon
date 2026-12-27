@@ -12,14 +12,15 @@ use tempfile::TempDir;
 use crate::torvon_command::torvon;
 
 /// Every report format, as `--format` spells it.
-pub const ALL_FORMATS: &str = "cbom,json,html,sarif";
+pub const ALL_FORMATS: &str = "cbom,json,html,sarif,text";
 
 /// The files `ALL_FORMATS` writes, in the fixed order of the output list.
-pub const ALL_FILES: [&str; 4] = [
+pub const ALL_FILES: [&str; 5] = [
     "torvon.cbom.json",
     "torvon.findings.json",
     "torvon-report.html",
     "torvon.sarif",
+    "torvon-report.txt",
 ];
 
 pub fn tree(name: &str) -> PathBuf {

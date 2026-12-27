@@ -309,3 +309,21 @@ fn the_incomplete_list_is_capped_at_the_cbom_limit() {
         torvon_cbom::MAX_INCOMPLETE_ENTRIES
     );
 }
+
+#[test]
+fn the_text_report_gets_the_counts_it_states() {
+    let mut in_test = seed("A", Severity::High, "java", "t.java", 2);
+    in_test.context = Context::Test;
+    let items = [seed("A", Severity::High, "java", "a.java", 1), in_test];
+    let summary = ScanSummary {
+        config_files: 2,
+        manifest_files: 3,
+        ..ScanSummary::default()
+    };
+    let report = build(&content(&items), &summary, &empty_rules());
+    assert_eq!(report.coverage.config_files, 2);
+    assert_eq!(report.coverage.manifest_files, 3);
+    for location in &report.groups[0].locations {
+        assert_eq!(report.findings[location.finding].file, location.file);
+    }
+}

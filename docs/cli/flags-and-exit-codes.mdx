@@ -14,7 +14,7 @@ torvon scan repo [OPTIONS] <PATH>
 
 | Option | Default | Environment | Effect |
 |---|---|---|---|
-| `-f`, `--format <FORMAT>` | `cbom` | `TORVON_FORMAT` | Output formats. Repeat the option or comma-separate. Values: `cbom`, `json`, `html`, `sarif`, `text` |
+| `-f`, `--format <FORMAT>` | see [Default format](#default-format) | `TORVON_FORMAT` | Output formats. Repeat the option or comma-separate. Values: `cbom`, `json`, `html`, `sarif`, `text` |
 | `-o`, `--out <DIR>` | none | `TORVON_OUT` | Directory for output files, created if missing |
 | `--fail-on <LEVEL>` | `none` | `TORVON_FAIL_ON` | Exit 1 when a finding has at least this severity. Values: `critical`, `high`, `medium`, `low`, `info`, `none` |
 | `-l`, `--lang <LANGS>` | all | `TORVON_LANG` | Restrict the scan to these languages. Values: `java`, `csharp`, `ts`, `js`, `terraform` |
@@ -26,14 +26,33 @@ torvon scan repo [OPTIONS] <PATH>
 | `--max-matches <N>` | `10000` | none | Matches kept from one file. The file is reported as incomplete when it is reached |
 | `--sarif-inventory` | off | none | Also list informational findings and declared libraries in the SARIF file. See [CI](/guides/ci#sarif-and-code-scanning) |
 | `--strict` | off | none | Exit 1 when any source file or folder was not fully analyzed |
-| `-v`, `--verbose` | off | `TORVON_VERBOSE=1` | Print the stages of the scan on stderr |
+| `-v`, `--verbose` | off | `TORVON_VERBOSE=1` | [Explain the result](#explaining-a-result) on stderr |
 | `-h`, `--help` | | | Print help |
 
 The global options `--no-color` and `-q`, `--quiet` work with every command.
 
-<Warning>
-`text` is accepted by `--format` but is not delivered yet. Using it ends the run with exit code 2 and the message `--format text: arrives in a later release`. Use `cbom`, `json`, `html` or `sarif`.
-</Warning>
+## Default format
+
+Without `--format` or `TORVON_FORMAT`, the format of `scan repo` and of [`scan endpoint`](/reference/scan-endpoint) depends on where the result goes:
+
+| stdout | `--out` or `TORVON_OUT` | `CI` or `GITHUB_ACTIONS` | Format |
+|---|---|---|---|
+| terminal | none | not set | `text` |
+| terminal | none | set | `cbom` |
+| pipe or file | none | any | `cbom` |
+| any | given | any | `cbom` |
+
+`text` is a report for a person: a summary by algorithm, the findings in code, the findings only in test code, the inventory, what was not measured and the result. When no source file is read, it says what was not read, then the result. It may change between versions, so do not parse it. A script or a pipeline gets the CBOM without any option.
+
+After the default text report, stderr shows the command that writes the full HTML report and the CBOM.
+
+A file is counted as test code by its path. In JavaScript and TypeScript, that includes files under a folder named `spec`, at any depth.
+
+## Explaining a result
+
+`-v` adds lines on stderr, written before the report: the files found and the time of each stage, how many source files had nothing to check or no finding, the files read only in part or stopped by a limit, the files of a kind that is not read, by extension, and the slowest files. The lines are for a person and may change between versions.
+
+While `scan repo` runs on a terminal, one line shows the stage in progress: finding the files, preparing the rules of the languages found, then reading the files. `-q` turns off the spinner, these lines and the summary. `-v` with `-q` is a usage error.
 
 ## Excluding paths
 

@@ -119,6 +119,7 @@ mod tests {
             path: "src/a.ts".to_string(),
             language: SourceLanguage::Ts,
             context: Context::Main,
+            elapsed: std::time::Duration::ZERO,
             analysis: FileAnalysis {
                 findings: vec![raw],
                 ..FileAnalysis::default()

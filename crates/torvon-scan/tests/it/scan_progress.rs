@@ -9,12 +9,9 @@ use std::process::{Command, Output, Stdio};
 
 use tempfile::TempDir;
 use torvon_command::torvon;
-use torvon_detect::MAX_COUNT_LINES;
 
-/// The most stderr lines a `--verbose` run may print.
-const LINE_CAP: usize = 50;
-/// Lines outside the count lines: rules, found, up to four output files, up to three summary.
-const FIXED_LINES: usize = 1 + 1 + 1 + 4 + 3;
+/// The most stderr lines a `--verbose` run may print for a tree with nothing to name.
+const LINE_CAP: usize = 20;
 
 fn tree(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -45,7 +42,7 @@ fn lines_of(bytes: &[u8]) -> Vec<String> {
 }
 
 fn is_stage_line(line: &str) -> bool {
-    ["loaded ", "walking ", "found ", "analyzed ", "wrote "]
+    ["walk ", "rules ", "read ", "total ", "wrote "]
         .iter()
         .any(|prefix| line.starts_with(prefix))
 }
@@ -89,23 +86,22 @@ fn the_stages_come_in_order_and_the_summary_is_unchanged() {
     let out_arg = out_arg.to_str().expect("path");
     let plain = scan(&tree("java-mixed"), &["--out", out_arg], &[]);
     let verbose = scan(&tree("java-mixed"), &["--verbose", "--out", out_arg], &[]);
-    let stages = stage_lines(&verbose);
-    assert!(stages[0].starts_with("loaded ") && stages[0].ends_with(" rules"));
-    assert_eq!(stages[1], "walking the tree");
-    assert!(stages[2].starts_with("found ") && stages[2].ends_with(" files"));
-    let last = stages.last().expect("stage lines");
-    assert_eq!(last, "wrote torvon.cbom.json");
-    assert!(stages[3..stages.len() - 1]
+    let labels: Vec<String> = stage_lines(&verbose)
         .iter()
-        .all(|line| line.starts_with("analyzed ") && line.contains(" of ")));
+        .filter_map(|line| line.split_whitespace().next().map(str::to_string))
+        .collect();
+    assert_eq!(labels, ["walk", "rules", "read", "total", "wrote"]);
+    assert_eq!(
+        stage_lines(&verbose).last().expect("lines"),
+        "wrote     torvon.cbom.json"
+    );
     let all = lines_of(&verbose.stderr);
     assert!(all.last().expect("lines").starts_with("scanned "));
     assert_eq!(summary_without_time(&plain), summary_without_time(&verbose));
 }
 
 #[test]
-fn a_large_tree_stays_within_the_line_cap() {
-    const { assert!(FIXED_LINES + MAX_COUNT_LINES <= LINE_CAP) };
+fn a_large_tree_prints_counts_and_not_one_line_per_file() {
     let dir = TempDir::new().expect("temp dir");
     for number in 0..10_000 {
         let folder = dir.path().join(format!("d{}", number % 100));
@@ -117,7 +113,7 @@ fn a_large_tree_stays_within_the_line_cap() {
     assert!(lines.len() <= LINE_CAP, "{} lines", lines.len());
     assert!(lines
         .iter()
-        .any(|line| line == "analyzed 10000 of 10000 files"));
+        .any(|line| line.starts_with("read      10000 source files in ")));
 }
 
 #[test]
@@ -184,7 +180,7 @@ fn verbose_with_quiet_is_a_usage_error_before_any_work() {
 }
 
 #[test]
-fn no_marker_from_the_tree_or_the_output_path_reaches_stderr() {
+fn no_source_text_and_no_output_path_reaches_stderr() {
     let dir = TempDir::new().expect("temp dir");
     let folder = dir.path().join("MARKERDIR8f3a");
     fs::create_dir_all(&folder).expect("make dir");
@@ -198,10 +194,16 @@ fn no_marker_from_the_tree_or_the_output_path_reaches_stderr() {
         &[],
     );
     let stderr = String::from_utf8(verbose.stderr).expect("UTF-8");
-    for marker in ["8f3a", "MARKER", "4d41524b", "PRIVATE KEY"] {
+    for marker in [
+        "MARKERBODY",
+        "MARKERSECRET",
+        "OUTMARKER",
+        "4d41524b",
+        "PRIVATE KEY",
+    ] {
         assert!(!stderr.contains(marker), "{marker} in {stderr}");
     }
-    assert!(stderr.contains("wrote torvon.cbom.json"));
+    assert!(stderr.contains("wrote     torvon.cbom.json"));
 }
 
 #[test]
@@ -235,12 +237,14 @@ fn the_environment_variable_turns_the_stages_on_and_off() {
 }
 
 #[test]
-fn an_empty_tree_says_zero_files_and_prints_no_count() {
+fn an_empty_tree_says_zero_files() {
     let dir = TempDir::new().expect("temp dir");
     let verbose = scan(dir.path(), &["--verbose"], &[]);
     let stages = stage_lines(&verbose);
-    assert!(stages.contains(&"found 0 files".to_string()), "{stages:?}");
-    assert!(stages.iter().all(|line| !line.starts_with("analyzed ")));
+    assert!(
+        stages[0].starts_with("walk      0 files found in "),
+        "{stages:?}"
+    );
 }
 
 #[test]
@@ -262,8 +266,8 @@ fn a_closed_stderr_does_not_change_the_exit_code() {
 }
 
 #[test]
-fn a_refused_format_prints_no_stage_line_and_a_limited_file_only_the_summary() {
-    let refused = scan(&tree("java-mixed"), &["-v", "--format", "text"], &[]);
+fn a_usage_error_prints_no_stage_line_and_a_limited_file_is_named_as_stopped() {
+    let refused = scan(&tree("java-mixed"), &["-v", "--format", "cbom,json"], &[]);
     assert_eq!(refused.status.code(), Some(2));
     assert!(stage_lines(&refused).is_empty());
     let dir = TempDir::new().expect("temp dir");
@@ -273,10 +277,13 @@ fn a_refused_format_prints_no_stage_line_and_a_limited_file_only_the_summary() {
     )
     .expect("write");
     let limited = scan(dir.path(), &["-v", "--max-file-size", "100B"], &[]);
-    assert!(stage_lines(&limited)
-        .iter()
-        .all(|line| !line.contains("Big.java")));
-    assert!(String::from_utf8_lossy(&limited.stderr).contains("Big.java"));
+    let lines = lines_of(&limited.stderr);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line == "            Big.java (too-large)"),
+        "{lines:?}"
+    );
 }
 
 #[test]

@@ -47,7 +47,7 @@ fn timed_scan(root: &Path, verbose: bool) -> (Duration, Duration, Duration) {
     let (mut first, mut longest, mut last) = (Duration::ZERO, Duration::ZERO, started);
     for line in BufReader::new(stderr).lines() {
         let line = line.expect("line");
-        if ["loaded ", "walking ", "found ", "analyzed ", "wrote "]
+        if ["walk ", "rules ", "read ", "total ", "wrote "]
             .iter()
             .any(|prefix| line.starts_with(prefix))
         {
