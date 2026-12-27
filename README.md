@@ -31,7 +31,13 @@ Windows, in PowerShell:
 irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
 ```
 
-**2. Scan a repository**, then open `report/torvon-report.html`:
+**2. Scan a repository.** On a terminal this prints a report:
+
+```sh
+torvon scan repo .
+```
+
+To write the full HTML report and the CBOM, then open `report/torvon-report.html`:
 
 ```sh
 torvon scan repo . --format html,cbom --out report
@@ -51,8 +57,8 @@ In code, each finding has a file, a line and what is at stake:
 
 | Where | Found | What a quantum computer puts at stake |
 |---|---|---|
-| `src/token.ts:8` | `RS256` | **Signature.** Someone could forge your tokens |
-| `src/PartnerChannel.java:6` | `RSA/ECB/OAEPWithSHA-256AndMGF1Padding` | **Secrecy.** Data recorded today could be decrypted later |
+| `src/token.ts:8` | `RS256` | **Signature.** A quantum computer that breaks RSA could forge these tokens |
+| `src/PartnerChannel.java:6` | `RSA/ECB/OAEPWithSHA-256AndMGF1Padding` | **Secrecy.** A quantum computer that breaks RSA could decrypt data recorded before it |
 
 On a host, you see what the server accepts. This is part of the report for our own site:
 
@@ -104,10 +110,10 @@ Findings do not fail the job until you set `fail-on`. See the [GitHub Action gui
 | Source code | Java, C#, TypeScript and JavaScript |
 | Dependencies | Maven, Gradle, NuGet and npm |
 | .NET configuration | `appsettings*.json`, `web.config` and `app.config` |
-| Terraform | AWS keys, certificates, load balancers and CloudFront, and `tls_private_key`. On `main`, not in v0.1.3 |
+| Terraform | AWS keys, certificates, load balancers and CloudFront, and `tls_private_key`. Added after v0.1.3; the [changelog](CHANGELOG.md) names the release |
 | TLS hosts | Key exchange groups, TLS versions, RSA key transport and certificates |
 
-**No findings does not mean safe.** The scan does not read Go, Python, server configuration such as nginx, or compiled binaries, and it can miss cryptography behind wrappers. Every report lists what was not measured. [All limits](https://docs.torvon.io/reference/limits).
+**No findings does not mean safe.** The scan does not read Go, Python, server configuration such as nginx, or compiled binaries, and it can miss cryptography behind wrappers. Every report that reads source files lists what was not measured. [All limits](https://docs.torvon.io/reference/limits).
 
 ## Your code and your secrets
 

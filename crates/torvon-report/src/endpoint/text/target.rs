@@ -3,10 +3,10 @@
 use torvon_cbom::Severity;
 use torvon_endpoint::{Acceptance, CertificateInfo, GroupAnswer};
 
-use super::paint::{wrapped, Marker, Paint};
 use crate::display_text::visible;
 use crate::endpoint::model::{EndpointFinding, EndpointView};
 use crate::endpoint::overview;
+use crate::text_layout::{wrapped, Marker, Paint};
 
 /// A labelled value of a block.
 fn row(label: &str, value: &str) -> String {

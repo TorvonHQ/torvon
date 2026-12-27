@@ -13,6 +13,7 @@ mod libraries;
 mod model;
 mod page_structure;
 mod pqc;
+mod repo_text;
 mod report_fixture;
 mod sarif;
 mod sarif_golden;

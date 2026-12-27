@@ -1,9 +1,9 @@
 //! What was not measured, each item once.
 
-use super::heading::heading;
 use crate::display_text::visible;
 use crate::endpoint::model::EndpointView;
 use crate::endpoint::overview;
+use crate::text_layout::heading;
 
 pub(super) fn lines(ordered: &[&EndpointView]) -> Vec<String> {
     let mut lines = heading("Not measured");

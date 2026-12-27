@@ -3,6 +3,7 @@
 | Fact | Source of truth | Page |
 |---|---|---|
 | Commands, options, defaults, possible values, env vars | `crates/torvon-scan/tests/snapshots/help__*.snap` | `cli/commands`, `cli/flags-and-exit-codes` |
+| Default format of `scan repo`, what `-v` prints | `specs/010-scan-repo-text/contracts/text-report.md`, `crates/torvon-scan/src/commands/output_format.rs`, `crates/torvon-report/src/explain/` | `cli/flags-and-exit-codes`, `quickstart`, `reference/scan-endpoint` |
 | Exit codes | same snapshots and README table | `cli/flags-and-exit-codes` |
 | Install steps, file names, checksum step, env vars | `README.md`, `install.sh`, `install.ps1`, `.github/workflows/build.yml` | `installation` |
 | GitLab CI example, manual download step | `README.md` Use in CI, `install.sh` | `guides/ci` |

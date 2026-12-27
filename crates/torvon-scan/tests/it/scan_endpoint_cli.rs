@@ -207,11 +207,18 @@ fn verbose_adds_lines_on_stderr_and_changes_nothing_else() {
     assert_eq!(plain.stdout, verbose.stdout);
     assert_eq!(plain.status.code(), verbose.status.code());
     let lines = String::from_utf8(verbose.stderr).expect("UTF-8");
+    let block: Vec<&str> = lines.lines().collect();
     assert!(
-        lines.contains("reading 1 targets") && lines.contains("probe 1/13: "),
+        block[0].starts_with(&format!("[1/1] {target} at 127.0.0.1: 13 probes in ")),
         "{lines}"
     );
-    assert!(!String::from_utf8_lossy(&plain.stderr).contains("probe 1/"));
+    assert!(block[1].starts_with("  X25519MLKEM768 "), "{lines}");
+    assert!(
+        block[1..14].iter().all(|line| line.ends_with(" ms")),
+        "{lines}"
+    );
+    assert!(!lines.contains("reading "), "{lines}");
+    assert!(!String::from_utf8_lossy(&plain.stderr).contains(" probes in "));
 }
 
 #[test]

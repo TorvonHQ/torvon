@@ -3,6 +3,7 @@
 //! the file size limit, whatever the size of the tree.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Instant;
 use torvon_rules::Language;
 
 use rayon::prelude::*;
@@ -15,26 +16,35 @@ use crate::language::{PathKind, SourceLanguage};
 use crate::manifest::{LibraryCatalogue, ManifestFormat, ManifestReading};
 
 use super::progress::ScanProgress;
-use super::progress_step::{closing_call_due, is_due, progress_step};
 
-/// The compiled engines of a detector, one per language that has rules.
+/// The compiled engines of a detector, one per language prepared.
 #[derive(Debug, Default)]
 pub struct Engines {
-    engines: Vec<LanguageEngine>,
+    prepared: Vec<LanguageEngine>,
     libraries: LibraryCatalogue,
+    /// Every grammar that has rules, prepared or not: what a run says it searches.
+    searchable: Vec<SourceLanguage>,
 }
 
 impl Engines {
-    /// Wraps the engines and the known libraries.
+    /// Wraps the engines, the known libraries and the grammars that have rules.
     #[must_use]
-    pub fn new(engines: Vec<LanguageEngine>, libraries: LibraryCatalogue) -> Self {
-        Self { engines, libraries }
+    pub fn new(
+        engines: Vec<LanguageEngine>,
+        libraries: LibraryCatalogue,
+        searchable: Vec<SourceLanguage>,
+    ) -> Self {
+        Self {
+            prepared: engines,
+            libraries,
+            searchable,
+        }
     }
 
-    /// The engine for `language`, when the rules had any rule for it.
+    /// The engine for `language`, when it was prepared and has rules.
     #[must_use]
     pub fn engine(&self, language: SourceLanguage) -> Option<&LanguageEngine> {
-        self.engines
+        self.prepared
             .iter()
             .find(|engine| engine.language == language)
     }
@@ -46,9 +56,8 @@ impl Engines {
         Language::ALL
             .iter()
             .filter(|language| {
-                self.engines.iter().any(|engine| {
-                    engine.language.rules_language() == **language
-                        && options.includes(engine.language)
+                self.searchable.iter().any(|grammar| {
+                    grammar.rules_language() == **language && options.includes(*grammar)
                 })
             })
             .map(|language| language.as_str().to_string())
@@ -56,8 +65,8 @@ impl Engines {
     }
 }
 
-/// One outcome per file, in the order the source lists them. The count of files done is
-/// reported to `progress` at the steps of `progress_step`, and once more on the total.
+/// One outcome per file, in the order the source lists them. Each file done is reported to
+/// `progress`; workers race, so a sink keeps the highest count.
 pub fn analyze_all(
     engines: &Engines,
     source: &dyn FileSource,
@@ -70,7 +79,6 @@ pub fn analyze_all(
         .map_err(|_| ScanError::Threads)?;
     let files = source.files();
     let total = files.len();
-    let step = progress_step(total);
     let done = AtomicUsize::new(0);
     let outcomes = pool.install(|| {
         files
@@ -78,16 +86,11 @@ pub fn analyze_all(
             .map(|file| {
                 let outcome = analyze_one(engines, source, file, options);
                 let finished = done.fetch_add(1, Ordering::Relaxed) + 1;
-                if is_due(finished, step) {
-                    progress.files_analyzed(finished, total);
-                }
+                progress.files_analyzed(finished, total);
                 outcome
             })
             .collect()
     });
-    if closing_call_due(total, step) {
-        progress.files_analyzed(total, total);
-    }
     Ok(outcomes)
 }
 
@@ -112,6 +115,7 @@ fn analyze_one(
     let Some(engine) = engines.engine(language) else {
         return FileOutcome::NotSource;
     };
+    let started = Instant::now();
     let Ok(bytes) = source.read(file) else {
         return FileOutcome::Unreadable;
     };
@@ -122,6 +126,7 @@ fn analyze_one(
         language,
         context: context_of(&file.path),
         analysis,
+        elapsed: started.elapsed(),
     })
 }
 

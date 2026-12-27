@@ -9,6 +9,7 @@ use std::sync::Mutex;
 use support::{detector, open, stamp, tree};
 use torvon_cbom::to_cbom_json;
 use torvon_detect::{Detector, NoProgress, ScanOptions, ScanProgress};
+use torvon_rules::Language;
 use torvon_vfs::{FileSource, WalkLimits};
 
 /// Remembers every `files_analyzed` call, in the order it arrived.
@@ -18,17 +19,15 @@ struct Recorder {
 }
 
 impl ScanProgress for Recorder {
-    fn rules_loaded(&self, _count: usize) {}
-
-    fn walk_started(&self) {}
-
     fn files_found(&self, _count: usize) {}
+
+    fn preparing_language(&self, _language: Language, _position: usize, _languages: usize) {}
+
+    fn rules_prepared(&self, _rules: usize, _languages: &[Language]) {}
 
     fn files_analyzed(&self, done: usize, total: usize) {
         self.counts.lock().expect("lock").push((done, total));
     }
-
-    fn output_written(&self, _name: &'static str) {}
 }
 
 const MIXED: &str = "mixed-java-ts-csharp";

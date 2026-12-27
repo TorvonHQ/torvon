@@ -11,6 +11,7 @@ mod groups_load;
 mod not_measured;
 mod oid_table;
 mod probe;
+mod probe_answer;
 mod probe_plan;
 mod probe_result;
 mod probe_tally;
@@ -34,18 +35,19 @@ mod trust;
 pub use certificate_findings::certificate_class;
 pub use certificate_info::{certificate_info, CertificateInfo};
 pub use data_error::DataError;
-pub use first_reply::{FirstReplyProbe, LegacyOffer, LegacyRequest};
+pub use first_reply::{Ended, FirstReplyProbe, LegacyOffer, LegacyReply, LegacyRequest};
 pub use groups_load::{builtin_groups, parse_groups, Group, GroupClass, GroupTable, ProbeKind};
 pub use not_measured::not_probed;
 pub use probe::{
     CertificateBytes, ConnectFailure, HandshakeProbe, Outcome, ProbeRequest, TlsVersion,
 };
+pub use probe_answer::ProbeAnswer;
 pub use probe_plan::{Position, Scanner};
 pub use probe_result::{
     Acceptance, Behaviour, ChainValidation, GroupAnswer, ProbeResult, TargetStatus,
     ValidationFailure,
 };
-pub use progress::{NoProbeProgress, ProbeProgress, ProbeStep};
+pub use progress::{FinishedTarget, NoProbeProgress, ProbeProgress, ProbeStep};
 pub use resolver::{sorted_addresses, ResolveError, Resolver};
 pub use sanitise::{sanitise, MAX_TEXT_CHARS};
 pub use target::{parse_target, SniChoice, Target, TargetError, TargetOrigin};

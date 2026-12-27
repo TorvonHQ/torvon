@@ -2,6 +2,9 @@
 
 use clap::ValueEnum;
 
+/// `--fail-on` when not given.
+pub const DEFAULT_FAIL_ON: &str = "none";
+
 /// Output format of `scan repo`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 #[allow(missing_docs)] // variant names are the documented option values; help text stays inline

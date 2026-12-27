@@ -36,7 +36,7 @@ After the browser offer, one `HEAD /` is sent to read the response headers, unle
 |---|---|---|
 | `--targets <FILE>` | | Read targets from a file |
 | `--sni <NAME>` | | Server name to send, for a single target |
-| `-f`, `--format` | `cbom` | `cbom`, `json`, `html` or `text`; repeat or comma-separate. `TORVON_FORMAT` |
+| `-f`, `--format` | `text` on a terminal, else `cbom` | `cbom`, `json`, `html` or `text`; repeat or comma-separate. `TORVON_FORMAT` |
 | `-o`, `--out <DIR>` | stdout | Directory for output files; required for several formats. `TORVON_OUT` |
 | `--fail-on <LEVEL>` | `none` | Exit 1 on a finding at or above `critical`, `high`, `medium`, `low` or `info`. `TORVON_FAIL_ON` |
 | `--strict` | off | Exit 1 when a target was not measured |
@@ -45,7 +45,7 @@ After the browser offer, one `HEAD /` is sent to read the response headers, unle
 | `--ca-file <FILE>` | system store | PEM trust anchors that replace the system store |
 | `--no-http-probe` | off | Do not send the `HEAD /` request |
 | `--summary` | off | Leave the block of each target out of the `text` report. Without `text` in `--format` it is a usage error |
-| `-v`, `--verbose` | off | Print the stages of the scan on stderr |
+| `-v`, `--verbose` | off | For each target, print every probe, how it was answered and how long it took, on stderr |
 
 ## Findings
 
@@ -65,6 +65,8 @@ A target gets a `kx-` finding for every condition above that holds, so one probl
 Each finding carries one sentence on what to do. Only the leaf key gets a certificate finding; another key algorithm, such as DSA, gets none, and the rest of the chain is listed, not judged.
 
 ## Text report
+
+This is the default on a terminal. A pipe, `--out` or CI gets the CBOM. After the default text report, stderr shows the command that writes the full HTML report and the CBOM; otherwise it shows the count of targets measured.
 
 ```sh
 torvon scan endpoint example.com --format text
@@ -150,4 +152,4 @@ A target with no findings, or one that was not measured, is not shown to be safe
 
 ## Progress
 
-On a terminal, one line on stderr shows the target and probe under way, and is erased at the end. With `-v`, each stage is a line, also in CI or when stderr is redirected. Without `-v`, no progress is shown when `CI` or `GITHUB_ACTIONS` is set or stderr is redirected. `-q` turns off progress and the closing count. Standard output is the same either way.
+On a terminal, one line on stderr shows the target and probe under way, and is erased at the end. With `-v`, the probes of each target are printed together when it is done, also in CI or when stderr is redirected: the group or version offered, how the server answered (`accepted`, `not accepted`, `no answer`, `no connection`) and the time. Without `-v`, no progress is shown when `CI` or `GITHUB_ACTIONS` is set or stderr is redirected. `-q` turns off progress and the closing count. Standard output is the same either way.

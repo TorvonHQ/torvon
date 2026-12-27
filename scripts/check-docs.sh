@@ -70,11 +70,22 @@ else
   bad "$home is missing"
 fi
 
-# Release file names on the install page exist in the README or the release workflow.
+# Release file names on the install page are the ones a release publishes: the archives are named
+# by the packaging script and SHA256SUMS by the release workflow.
 install=$docs/installation.mdx
 if [ -f "$install" ]; then
   for name in $(grep -oE 'torvon-[a-z0-9_-]+(-musl|-msvc)\.(tar\.gz|zip)|SHA256SUMS' "$install" | sort -u); do
-    grep -qF -- "$name" README.md .github/workflows/build.yml || bad "$name is not in README.md or build.yml"
+    if [ "$name" = SHA256SUMS ]; then
+      grep -qF -- "$name" .github/workflows/build.yml || bad "$name is not written by build.yml"
+    else
+      target=${name#torvon-}
+      extension=zip
+      case $name in *.tar.gz) extension=tar.gz ;; esac
+      target=${target%".$extension"}
+      grep -qF -- "$target) " scripts/release-assets.sh &&
+        grep -F -- "$target) " scripts/release-assets.sh | grep -qF -- "archive=torvon-\$target.$extension " ||
+        bad "$name is not packaged by release-assets.sh"
+    fi
   done
 else
   bad "$install is missing"

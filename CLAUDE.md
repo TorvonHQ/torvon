@@ -20,7 +20,7 @@ Crates under `crates/`, lowest layer first:
 - Core logic depends on traits (`FileSource`, `Detector`, `RuleSet`, `Reporter`), not on concrete types.
 - `torvon-arch-tests` fails the build on a layering violation. A new crate must be added to its `ALLOWED` table on purpose.
 - One responsibility per crate, module, file and function. If describing it needs "and", split it. No `utils`, `helpers`, `common`, `manager` or `v2` names.
-- A rule needs at least one positive and one negative example in `corpus/`. What the rules do not measure is listed in `corpus/README.md`.
+- A rule needs at least one positive and one negative example in `corpus/`. What the rules do not measure is listed in `corpus/README.md`, and every report states it; a report read on a screen may name the main limits, count the rest and say where to read them.
 
 ## Public docs
 

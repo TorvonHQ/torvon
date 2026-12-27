@@ -1,0 +1,56 @@
+Torvon Scan 0.0.0 · repo · 12 source files (ts 12)
+
+── Summary ──
+  ALGORITHM               QUANTUM-VULNERABLE  CODE  TESTS  WORST
+  RS256                   signature              9      1  HIGH
+  signature with SHA-256  signature              1      0  HIGH
+  private-key             -                      1      0  HIGH
+  protocol (unspecified)  -                      1      0  MEDIUM
+  ES256                   signature              0      2  HIGH · tests only
+
+── Findings in code ──
+
+  HIGH  Quantum-vulnerable token signature algorithm  (jwt-asymmetric-algorithm-ts)
+    RS256  src/auth/issue.ts:1
+    RS256  src/auth/issue.ts:2
+    RS256  src/auth/issue.ts:3
+    RS256  src/auth/issue.ts:4
+    RS256  src/auth/issue.ts:5
+    + 4 more here, 1 more in tests
+    fix: Recommendation of jwt-asymmetric-algorithm-ts.
+
+  HIGH  rule-without-title
+    signature with SHA-256  src/sign.ts:2
+    fix: Recommendation of rule-without-title.
+
+  HIGH  committed-key
+    private-key  src/key.ts:1
+    fix: Recommendation of committed-key.
+
+  MEDIUM  protocol-unspecified
+    protocol (unspecified)  src/tls.ts:1
+    fix: Recommendation of protocol-unspecified.
+
+── Findings only in tests ──
+  HIGH  only-in-tests
+    2 places in 1 file, first test/keys.test.ts:7
+
+── Inventory ──
+  pq or hybrid:
+    ML-KEM-768  src/kem.ts:1
+  also in use:
+    SHA-256  src/hash.ts:1
+  declared:     jose 5.9.6, node-forge
+
+── Not measured ──
+  - 1 file had syntax that could not be read in full; findings there may be missing.
+  - Source code in languages other than Java, C#, TypeScript and JavaScript, including Go
+    and Python.
+  - Cryptography reached through wrappers, aliases, reflection, strings built at run time
+    or values the scan cannot resolve.
+  - Committed key, keystore and certificate files.
+  - 20 more limits, listed by --format html
+
+── Result ──
+  13 quantum-vulnerable: 10 in code, 3 in tests
+  14 high, 1 medium, 4 informational   exit 0 (--fail-on none)

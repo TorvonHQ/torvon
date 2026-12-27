@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use server::{localhost, probe, start, target, Options};
 use torvon_endpoint::{
-    Acceptance, Behaviour, FirstReplyProbe, LegacyOffer, LegacyRequest, Outcome,
+    Acceptance, Behaviour, Ended, FirstReplyProbe, LegacyOffer, LegacyReply, LegacyRequest, Outcome,
 };
 use torvon_net::test_server::TLS12_ONLY;
 use torvon_net::HandBuiltProbe;
@@ -63,6 +63,10 @@ fn server_hello(version: u16, suite: u16) -> Vec<u8> {
 }
 
 fn ask(port: u16, offer: LegacyOffer) -> Acceptance {
+    reply(port, offer).answer
+}
+
+fn reply(port: u16, offer: LegacyOffer) -> LegacyReply {
     let target = target(port);
     HandBuiltProbe.first_reply(&LegacyRequest {
         target: &target,
@@ -159,4 +163,21 @@ fn a_server_that_answers_an_older_version_refuses_the_group() {
         probe(port, &["X25519"], true),
         Outcome::Refused(Behaviour::OlderVersion)
     );
+}
+
+#[test]
+fn how_an_offer_ended_is_told_apart() {
+    let (alert, _) = scripted(record(21, &[2, 40]), Then::Close);
+    let (close, _) = scripted(Vec::new(), Then::Close);
+    let (silent, _) = scripted(Vec::new(), Then::Silence);
+    for (port, behaviour) in [
+        (alert, Behaviour::Alert),
+        (close, Behaviour::Closed),
+        (silent, Behaviour::Timeout),
+    ] {
+        let ended = reply(port, LegacyOffer::Tls10).ended;
+        assert_eq!(ended, Some(Ended::Server(behaviour)), "{behaviour:?}");
+    }
+    let (other, _) = scripted(server_hello(0x0301, 0xC013), Then::Close);
+    assert_eq!(reply(other, LegacyOffer::Tls12).ended, None);
 }

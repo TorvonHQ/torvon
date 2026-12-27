@@ -1,24 +1,9 @@
-//! Which progress sink a scan reports to: a spinner, stage lines on standard error, or nothing.
+//! What a scan shows on standard error while it runs: a spinner, the lines of `--verbose`,
+//! both or neither.
 
 use std::io::{self, IsTerminal};
 
-use crate::line_progress::LineProgress;
-use crate::stderr_progress::StderrProgress;
-use crate::tty_progress::TtyProgress;
-use torvon_detect::{NoProgress, ScanProgress};
-use torvon_endpoint::{NoProbeProgress, ProbeProgress};
-
-/// The sink for a scan: printing when `verbose`, silent otherwise.
-#[must_use]
-pub fn progress_sink(verbose: bool) -> Box<dyn ScanProgress> {
-    if verbose {
-        Box::new(StderrProgress::new(io::stderr()))
-    } else {
-        Box::new(NoProgress)
-    }
-}
-
-/// What decides the progress of an endpoint scan.
+/// What decides it.
 #[derive(Debug, Clone, Copy)]
 // Four independent facts about one run, not states of one machine.
 #[allow(clippy::struct_excessive_bools)]
@@ -33,48 +18,47 @@ pub struct Conditions {
     pub verbose: bool,
 }
 
-/// The progress an endpoint scan shows.
+/// What a scan shows. The two are independent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Choice {
+pub struct Choice {
     /// The redrawn line.
-    Spinner,
-    /// One plain line per event.
-    Lines,
-    /// Nothing.
-    Silent,
+    pub spinner: bool,
+    /// The lines of `--verbose`.
+    pub lines: bool,
 }
 
-/// `--quiet` wins, then `--verbose`; a spinner needs a terminal outside CI.
+/// `--quiet` turns both off; a spinner needs a terminal outside CI.
 #[must_use]
-pub fn choose(conditions: Conditions) -> Choice {
-    if conditions.quiet {
-        Choice::Silent
-    } else if conditions.verbose {
-        Choice::Lines
-    } else if conditions.terminal && !conditions.ci {
-        Choice::Spinner
-    } else {
-        Choice::Silent
+pub const fn choose(conditions: Conditions) -> Choice {
+    Choice {
+        spinner: !conditions.quiet && conditions.terminal && !conditions.ci,
+        lines: !conditions.quiet && conditions.verbose,
     }
 }
 
-/// The sink of an endpoint scan, from the flags and the environment.
+fn set(name: &str) -> bool {
+    std::env::var_os(name).is_some_and(|value| !value.is_empty())
+}
+
+/// Whether `CI` or `GITHUB_ACTIONS` is set and not empty.
 #[must_use]
-pub fn probe_sink(verbose: bool, quiet: bool) -> Box<dyn ProbeProgress> {
-    let set = |name: &str| std::env::var_os(name).is_some_and(|value| !value.is_empty());
-    let conditions = Conditions {
+pub fn in_ci() -> bool {
+    set("CI") || set("GITHUB_ACTIONS")
+}
+
+/// The choice for this run, from the flags and the environment.
+#[must_use]
+pub fn of_run(verbose: bool, quiet: bool) -> Choice {
+    choose(Conditions {
         terminal: io::stderr().is_terminal(),
-        ci: set("CI") || set("GITHUB_ACTIONS"),
+        ci: in_ci(),
         quiet,
         verbose,
-    };
-    match choose(conditions) {
-        // The classic Windows console has no braille; Windows Terminal sets `WT_SESSION`.
-        Choice::Spinner => Box::new(TtyProgress::new(
-            io::stderr(),
-            cfg!(windows) && !set("WT_SESSION"),
-        )),
-        Choice::Lines => Box::new(LineProgress::new(io::stderr())),
-        Choice::Silent => Box::new(NoProbeProgress),
-    }
+    })
+}
+
+/// The classic Windows console has no braille; Windows Terminal sets `WT_SESSION`.
+#[must_use]
+pub fn ascii_console() -> bool {
+    cfg!(windows) && !set("WT_SESSION")
 }

@@ -26,6 +26,10 @@ pub struct Coverage {
     pub files_analyzed: u32,
     /// Searched files whose parse had errors.
     pub files_with_parse_errors: u32,
+    /// Configuration files read.
+    pub config_files: u32,
+    /// Dependency files read.
+    pub manifest_files: u32,
     /// The nine skip counters by name, `not-source` first.
     pub skipped: Vec<(&'static str, u64)>,
     /// Named entries not fully analyzed, at most the CBOM limit.
@@ -83,6 +87,8 @@ impl Coverage {
             languages: searched_languages(searched, summary, rules),
             files_analyzed: summary.files_analyzed,
             files_with_parse_errors: summary.files_with_parse_errors,
+            config_files: summary.config_files,
+            manifest_files: summary.manifest_files,
             skipped: summary.skip_counts(),
             incomplete: summary
                 .incomplete

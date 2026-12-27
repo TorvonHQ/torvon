@@ -1,0 +1,13 @@
+Torvon Scan 0.0.0 · repo · 2 source files (ts 2)
+
+── Not measured ──
+  - Source code in languages other than Java, C#, TypeScript and JavaScript, including Go
+    and Python.
+  - Cryptography reached through wrappers, aliases, reflection, strings built at run time
+    or values the scan cannot resolve.
+  - Committed key, keystore and certificate files.
+  - 20 more limits, listed by --format html
+
+── Result ──
+  No finding above informational. This does not show that nothing is vulnerable.
+  no findings   exit 0 (--fail-on none)

@@ -6,25 +6,25 @@ pub mod cli_error;
 pub mod color;
 pub mod commands;
 pub mod duration_text;
+pub mod endpoint_spinner;
 pub mod env_override;
 pub mod exit_status;
 #[cfg(feature = "fault-injection")]
 pub mod fault_injection;
 pub mod help_text;
 pub mod input_cause;
-pub mod line_progress;
 pub mod panic_hook;
 pub mod presentation;
+pub mod repo_spinner;
 pub mod rule_line;
 pub mod rule_table;
 pub mod run_stamp;
 pub mod scan_repo_combination;
 pub mod severity_style;
-pub mod stage_line;
-pub mod stderr_progress;
+pub mod spinner;
 pub mod stream_writer;
-pub mod tty_progress;
 pub mod validate_output;
+pub mod verbose;
 pub mod version_line;
 
 use args::{Cli, Command, ScanSource};
@@ -94,7 +94,7 @@ fn color_choice(inputs: ColorInputs) -> ColorChoice {
 /// Parses the arguments. Help, version and usage errors are printed by clap,
 /// which ends the process with its own code (0 for help and version, 2 for errors).
 fn parse(args: Vec<OsString>, color: ColorChoice, rule_count: usize) -> Cli {
-    let command = Cli::command()
+    let command = without_empty_format(Cli::command())
         .bin_name("torvon")
         .color(color)
         .version(version_line::version_text(rule_count));
@@ -105,6 +105,23 @@ fn parse(args: Vec<OsString>, color: ColorChoice, rule_count: usize) -> Cli {
         Ok(cli) => cli,
         Err(error) => error.exit(),
     }
+}
+
+/// An empty `TORVON_FORMAT` is no format, as for every other variable; clap alone would
+/// refuse it as a missing value.
+fn without_empty_format(command: clap::Command) -> clap::Command {
+    if !std::env::var_os("TORVON_FORMAT").is_some_and(|value| value.is_empty()) {
+        return command;
+    }
+    command.mut_subcommand("scan", |scan| {
+        ["repo", "endpoint"].into_iter().fold(scan, |scan, name| {
+            scan.mut_subcommand(name, |source| {
+                source.mut_arg("format", |format| {
+                    format.env(clap::builder::Resettable::Reset)
+                })
+            })
+        })
+    })
 }
 
 /// Prints an error to standard error; a failure to print it is ignored.

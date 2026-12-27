@@ -21,21 +21,21 @@ pub struct RenderedFile {
     pub text: String,
 }
 
-/// The file a format is written to; `text` is not delivered, so it has none.
-fn file_of(format: Format) -> Option<OutputFile> {
+/// The file a format is written to.
+const fn file_of(format: Format) -> OutputFile {
     match format {
-        Format::Cbom => Some(OutputFile::CbomJson),
-        Format::Json => Some(OutputFile::FindingsJson),
-        Format::Html => Some(OutputFile::ReportHtml),
-        Format::Sarif => Some(OutputFile::Sarif),
-        Format::Text => None,
+        Format::Cbom => OutputFile::CbomJson,
+        Format::Json => OutputFile::FindingsJson,
+        Format::Html => OutputFile::ReportHtml,
+        Format::Sarif => OutputFile::Sarif,
+        Format::Text => OutputFile::ReportText,
     }
 }
 
-/// The reporter of a file; the CBOM has its own writer in `torvon-cbom`.
+/// The reporter of a file that needs nothing from the run. The CBOM has its own writer in
+/// `torvon-cbom`, and the text report states how the run ended.
 fn reporter_of(file: OutputFile, sarif_inventory: bool) -> Option<&'static dyn Reporter> {
     match file {
-        // The text report belongs to `scan endpoint`, so `scan repo` never asks for it.
         OutputFile::CbomJson | OutputFile::ReportText => None,
         OutputFile::FindingsJson => Some(&FindingsJsonReporter),
         OutputFile::ReportHtml => Some(&HtmlReporter),
@@ -61,7 +61,11 @@ fn render_one(
     report: Option<&Report>,
     requested: Requested<'_>,
 ) -> Result<RenderedFile, CliError> {
-    let text = match (reporter_of(file, requested.sarif_inventory), report) {
+    let reporter: Option<&dyn Reporter> = match file {
+        OutputFile::ReportText => Some(requested.text),
+        _ => reporter_of(file, requested.sarif_inventory),
+    };
+    let text = match (reporter, report) {
         (Some(reporter), Some(report)) => reporter.render(report).map_err(scan_error)?,
         (Some(_), None) => return Err(scan_error("the report was not built")),
         (None, _) => to_cbom_json(&outcome.content, stamp).map_err(scan_error)?,
@@ -70,12 +74,14 @@ fn render_one(
 }
 
 /// What the command line asked to be written.
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct Requested<'a> {
     /// The formats, as given, repeats included.
     pub formats: &'a [Format],
     /// Whether the SARIF file lists the inventory too.
     pub sarif_inventory: bool,
+    /// The text report, with what it says about the run.
+    pub text: &'a dyn Reporter,
 }
 
 /// Every distinct requested format as its file content, in the fixed order of the output list.
@@ -93,7 +99,7 @@ pub fn render_all(
             requested
                 .formats
                 .iter()
-                .any(|format| file_of(*format) == Some(*file))
+                .any(|format| file_of(*format) == *file)
         })
         .collect();
     let report = if wanted.iter().any(|file| *file != OutputFile::CbomJson) {
@@ -120,11 +126,8 @@ mod tests {
     use torvon_vfs::OutputFile;
 
     #[test]
-    fn every_format_but_text_has_a_file_and_every_such_file_but_the_cbom_has_a_reporter() {
-        assert_eq!(file_of(Format::Text), None);
-        for format in [Format::Cbom, Format::Json, Format::Html, Format::Sarif] {
-            assert!(file_of(format).is_some());
-        }
+    fn every_file_but_the_cbom_and_the_text_report_has_a_reporter_of_its_own() {
+        assert_eq!(file_of(Format::Text), OutputFile::ReportText);
         for file in OutputFile::ALL {
             assert_eq!(
                 reporter_of(file, false).is_none(),

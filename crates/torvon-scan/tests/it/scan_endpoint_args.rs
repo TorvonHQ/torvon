@@ -77,3 +77,19 @@ fn a_bad_target_is_refused_without_repeating_its_text() {
     assert!(stderr.contains("invalid target"), "{stderr}");
     assert!(!stderr.contains("hunter2"), "{stderr}");
 }
+
+/// Standard output is a pipe here, so no `--format` means the CBOM, which `--summary` refuses.
+#[test]
+fn without_a_terminal_the_default_is_the_cbom_and_an_empty_variable_changes_nothing() {
+    let output = torvon()
+        .env("TORVON_FORMAT", "")
+        .args(["scan", "endpoint", "a.example", "--summary"])
+        .output()
+        .expect("run torvon");
+    let stderr = String::from_utf8(output.stderr).expect("UTF-8");
+    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("--summary applies to --format text"),
+        "{stderr}"
+    );
+}

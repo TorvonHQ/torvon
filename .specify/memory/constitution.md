@@ -6,7 +6,7 @@
 `scan repo` never writes to the scanned repository, and no command sends telemetry. `scan repo`, `validate`, `rules` and `langs` never use the network. `scan endpoint` connects only to the targets the user names, and all network code lives in one crate, `torvon-net`. A dependency that touches the network is refused in every other crate. No finding, report or error contains key, certificate or secret material: it names the file and the line, or the endpoint, and the kind of object only.
 
 ### II. Precision over recall
-A rule reports only what its match proves. A pattern that cannot tell a real use from a lookalike does not ship. What the rules do not measure is written down (`corpus/README.md`) and is shown in every report, so a clean result is never read as a proof of safety.
+A rule reports only what its match proves. A pattern that cannot tell a real use from a lookalike does not ship. What the rules do not measure is written down (`corpus/README.md`) and every report states it, so a clean result is never read as a proof of safety. A report meant to be read on a screen may name the main limits, provided it counts the rest and says where to read them.
 
 ### III. Rules are data, with evidence
 Detection rules are TOML files, embedded in the binary and never read from the scanned target. Every rule has at least one positive and one negative example in `corpus/`, and the tests fail without them.
@@ -40,4 +40,4 @@ The CBOM follows CycloneDX 1.6, and the `torvon:` properties, exit codes, comman
 
 This constitution and `CLAUDE.md` must agree. A change to a principle is made in a pull request that says why, and updates both files.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-25
+**Version**: 1.4.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-27

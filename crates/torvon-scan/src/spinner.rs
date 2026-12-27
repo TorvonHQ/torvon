@@ -1,13 +1,11 @@
-//! The spinner of an endpoint scan (FR-028): one line on a terminal, redrawn in place with `\r`
-//! and padded with spaces, no ANSI sequences. It is erased when dropped.
+//! One line on a terminal, redrawn in place with `\r` and padded with spaces, no ANSI
+//! sequences. It is erased when dropped.
 
 use std::io::Write;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
-
-use torvon_endpoint::{ProbeProgress, ProbeStep};
 
 const BRAILLE: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const ASCII: [&str; 4] = ["|", "/", "-", "\\"];
@@ -19,8 +17,6 @@ struct Line<W> {
     frame: usize,
     /// The width of the line on screen, to cover it with spaces.
     drawn: usize,
-    /// The highest target index shown; the line never goes back.
-    index: usize,
     ascii: bool,
     started: Instant,
 }
@@ -52,7 +48,7 @@ impl<W: Write> Line<W> {
 }
 
 /// The spinner. Its thread redraws until the value is dropped.
-pub struct TtyProgress<W: Write + Send + 'static> {
+pub struct Spinner<W: Write + Send + 'static> {
     line: Arc<Mutex<Line<W>>>,
     stop: Option<Sender<()>>,
     thread: Option<JoinHandle<()>>,
@@ -62,15 +58,14 @@ fn lock<W>(line: &Mutex<Line<W>>) -> MutexGuard<'_, Line<W>> {
     line.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl<W: Write + Send + 'static> TtyProgress<W> {
+impl<W: Write + Send + 'static> Spinner<W> {
     /// Draws the first frame at once. `ascii` picks `| / - \` for a console without braille.
-    pub fn new(out: W, ascii: bool) -> Self {
+    pub fn new(out: W, ascii: bool, text: &str) -> Self {
         let mut first = Line {
             out,
-            text: "reading targets".to_string(),
+            text: text.to_string(),
             frame: 0,
             drawn: 0,
-            index: 0,
             ascii,
             started: Instant::now(),
         };
@@ -89,35 +84,38 @@ impl<W: Write + Send + 'static> TtyProgress<W> {
             thread: Some(thread),
         }
     }
-}
 
-impl<W: Write + Send + 'static> ProbeProgress for TtyProgress<W> {
-    fn targets_read(&self, count: usize) {
-        lock(&self.line).text = format!("reading {count} targets");
-    }
-
-    fn probe_started(&self, step: &ProbeStep<'_>) {
+    /// Replaces the text, shown at the next frame. `text` gets the separator of this console.
+    pub fn set_text(&self, text: impl FnOnce(&str) -> String) {
         let mut line = lock(&self.line);
-        if step.target_index < line.index {
-            return;
-        }
-        line.index = step.target_index;
         let dot = if line.ascii { "-" } else { "·" };
-        line.text = format!(
-            "[{}/{}] {} {dot} probe {}/{}: {}",
-            step.target_index,
-            step.target_count,
-            step.host_port,
-            step.probe_index,
-            step.probe_count,
-            step.probe_name
-        );
+        line.text = text(dot);
     }
 
-    fn target_finished(&self, _target_index: usize) {}
+    /// Like [`Self::set_text`], drawn at once: for a text replaced before the next frame.
+    pub fn show_now(&self, text: impl FnOnce(&str) -> String) {
+        self.set_text(text);
+        lock(&self.line).draw();
+    }
+
+    /// Like [`Self::set_text`] for a new stage: the time starts again at zero.
+    pub fn next_stage(&self, text: impl FnOnce(&str) -> String) {
+        lock(&self.line).started = Instant::now();
+        self.set_text(text);
+    }
+
+    /// Writes `lines` where the spinner is and draws it again below them.
+    pub fn print_above(&self, lines: &[String]) {
+        let mut line = lock(&self.line);
+        line.erase();
+        for text in lines {
+            let _ = writeln!(line.out, "{text}");
+        }
+        line.draw();
+    }
 }
 
-impl<W: Write + Send + 'static> Drop for TtyProgress<W> {
+impl<W: Write + Send + 'static> Drop for Spinner<W> {
     fn drop(&mut self) {
         // Closing the channel ends the thread's wait.
         self.stop.take();

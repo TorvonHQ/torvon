@@ -12,8 +12,8 @@ Arguments:
 Options:
       --targets <FILE>      File with one target per line
       --sni <NAME>          Server name to send, for a single target
-  -f, --format <FORMAT>     Output format(s); repeat or comma-separate [env: TORVON_FORMAT=]
-                            [default: cbom] [possible values: cbom, json, text]
+  -f, --format <FORMAT>     Output format(s); repeat or comma-separate [default: text on a terminal,
+                            else cbom] [env: TORVON_FORMAT=] [possible values: cbom, json, text]
   -o, --out <DIR>           Directory for output files (created if missing) [env: TORVON_OUT=]
       --fail-on <LEVEL>     Exit 1 when a finding has at least this severity [env: TORVON_FAIL_ON=]
                             [default: none] [possible values: critical, high, medium, low, info,
@@ -24,7 +24,7 @@ Options:
       --ca-file <FILE>      PEM trust anchors that replace the system store
       --no-http-probe       Do not send the one HEAD request used to recognize the provider
       --summary             Leave the block of each target out of the text report
-  -v, --verbose             Print the stages of the scan on stderr
+  -v, --verbose             Explain the run on stderr: each probe, its answer and its time
   -h, --help                Print help
 
 Global options:
@@ -32,6 +32,9 @@ Global options:
   -q, --quiet     Print only the requested output and errors
 
 Connects only to the targets given. Scan only hosts you may connect to.
+
+Without --format the result is a text report on a terminal, and the CBOM when stdout
+is redirected, --out is given or CI is set.
 
 Exit codes:
   0  scan completed; no finding at or above --fail-on (default: never fails on findings)

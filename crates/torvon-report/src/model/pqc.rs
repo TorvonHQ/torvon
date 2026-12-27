@@ -1,7 +1,7 @@
 //! What the scan says about the post-quantum migration: counts over every finding, listed or
 //! not, and the analyzed languages where post-quantum use is not detected.
 
-use torvon_cbom::{CbomContent, Family, Finding, Pqc, Track};
+use torvon_cbom::{CbomContent, Context, Family, Finding, Pqc, Track};
 use torvon_rules::RuleSet;
 
 use super::coverage::LanguageCoverage;
@@ -20,6 +20,8 @@ pub struct PqcSummary {
     pub signature: u32,
     /// Vulnerable findings whose rule states no track.
     pub undetermined: u32,
+    /// Vulnerable findings in test code, of any track.
+    pub vulnerable_in_tests: u32,
     families: [u32; Family::ALL.len()],
     /// Findings of post-quantum use.
     pub post_quantum: u32,
@@ -78,6 +80,9 @@ impl PqcSummary {
     }
 
     fn add_vulnerable(&mut self, finding: &Finding) {
+        if finding.context == Context::Test {
+            bump(&mut self.vulnerable_in_tests);
+        }
         match finding.track {
             Some(Track::A) => bump(&mut self.key_exchange),
             Some(Track::B) => bump(&mut self.signature),

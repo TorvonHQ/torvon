@@ -1,4 +1,5 @@
-//! No output of `scan endpoint` holds certificate or key bytes, or raw server text (FR-014).
+//! No output of `scan endpoint`, the `-v` lines included, holds certificate or key bytes, or raw
+//! server text (FR-014; FR-028 of spec 010).
 #![allow(clippy::expect_used)] // integration tests fail loudly when setup fails
 
 use crate::torvon_command;
@@ -57,7 +58,7 @@ fn no_format_holds_certificate_bytes_or_raw_server_text() {
         let target = format!("localhost:{}", server.port);
         for format in ["cbom", "json", "text"] {
             let output = torvon()
-                .args(["scan", "endpoint", &target, "--format", format])
+                .args(["scan", "endpoint", &target, "--format", format, "-v"])
                 .output()
                 .expect("run torvon");
             let out = String::from_utf8(output.stdout.clone()).expect("UTF-8");
