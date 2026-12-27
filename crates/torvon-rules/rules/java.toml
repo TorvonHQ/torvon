@@ -593,14 +593,14 @@ id = "signature-weak-hash-java"
 title = "Signature with a weak hash"
 language = "java"
 pqc = "vulnerable"
-family = { rsa = '.*with(RSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?' }
+family = { rsa = '.*with(RSA|RSAandMGF1)(Encryption)?(andMGF1|inP1363Format|/.*)?', elliptic-curve = 'ECDSAwithSHA1|.*with(ECDSA|PLAIN-?ECDSA|CVC-ECDSA)(andMGF1|inP1363Format|/.*)?', dsa = 'DSAwithSHA1|.*withDSA(andMGF1|inP1363Format|/.*)?' }
 severity = "high"
 asset = "algorithm"
 primitive = "signature"
-algorithm_match = '''(SHA1|SHA-1|MD5|MD2|MD4|RIPEMD160|RIPEMD128|MD5andSHA1)with(RSA|ECDSA|DSA|PlainECDSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?'''
+algorithm_match = '''(ECDSAwithSHA1|DSAwithSHA1|(SHA1|SHA-1|MD5|MD2|MD4|RIPEMD160|RIPEMD128|MD5andSHA1)with(RSA(Encryption)?|ECDSA|DSA|PLAIN-?ECDSA|CVC-ECDSA|RSAandMGF1)(andMGF1|inP1363Format|/.*)?)'''
 track = "B"
 recommendation = "A signature uses SHA-1, MD5 or an older hash, which is weak for signatures. Use a SHA-2 hash, and plan a move to a post-quantum signature."
-positive = ["java/signature-weak-hash-java/positive-01.java", "java/signature-weak-hash-java/positive-02.java"]
+positive = ["java/signature-weak-hash-java/positive-01.java", "java/signature-weak-hash-java/positive-02.java", "java/signature-weak-hash-java/positive-03.java", "java/signature-weak-hash-java/positive-04.java"]
 negative = ["java/signature-weak-hash-java/negative-01.java", "java/signature-weak-hash-java/negative-02.java", "java/signature-weak-hash-java/negative-03.java"]
 
 [rule.pattern]
@@ -620,14 +620,14 @@ id = "signature-quantum-vulnerable-java"
 title = "Quantum-vulnerable signature scheme"
 language = "java"
 pqc = "vulnerable"
-family = { rsa = '.*withRSA(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|RSA', elliptic-curve = '.*with(ECDSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|Ed25519|Ed448|EdDSA|ECDSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?|DSA' }
+family = { rsa = '.*withRSA(Encryption)?(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|RSA', elliptic-curve = '.*with(ECDSA|PLAIN-?ECDSA|CVC-ECDSA)(andMGF1|inP1363Format|/.*)?|Ed25519|Ed448|EdDSA|ECDSA|GOST3411-2012-(256|512)withGOST3410-2012-(256|512)|(SM3|SHA256)withSM2|ECGOST3410(-2012)?(-(256|512))?|GOST3411(-2012-(256|512))?withECGOST3410(-2012-(256|512))?', dsa = '.*withDSA(andMGF1|inP1363Format|/.*)?|DSA' }
 severity = "high"
 asset = "algorithm"
 primitive = "signature"
-algorithm_match = '''((SHA(224|256|384|512)|SHA512/(224|256)|SHA3-(224|256|384|512)|NONE|SM3|Whirlpool)with(RSA|ECDSA|DSA|PlainECDSA)(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|Ed25519|Ed448|EdDSA|ECDSA|DSA|RSA|SM3withSM2|ECGOST3410(-2012)?(-(256|512))?)'''
+algorithm_match = '''((SHA(224|256|384|512)|SHA512(/(224|256)|\((224|256)\))|SHA3-(224|256|384|512)|NONE|SM3|Whirlpool)with(RSA(Encryption)?|ECDSA|DSA|PLAIN-?ECDSA|CVC-ECDSA)(andMGF1|inP1363Format|/.*)?|RSASSA-PSS|Ed25519|Ed448|EdDSA|ECDSA|DSA|RSA|GOST3411-2012-(256|512)withGOST3410-2012-(256|512)|(SM3|SHA256)withSM2|ECGOST3410(-2012)?(-(256|512))?|GOST3411(-2012-(256|512))?withECGOST3410(-2012-(256|512))?)'''
 track = "B"
 recommendation = "A signature scheme that a sufficiently large quantum computer could forge is in use. Plan a move to a post-quantum signature."
-positive = ["java/signature-quantum-vulnerable-java/positive-01.java", "java/signature-quantum-vulnerable-java/positive-02.java"]
+positive = ["java/signature-quantum-vulnerable-java/positive-01.java", "java/signature-quantum-vulnerable-java/positive-02.java", "java/signature-quantum-vulnerable-java/positive-03.java", "java/signature-quantum-vulnerable-java/positive-04.java", "java/signature-quantum-vulnerable-java/positive-05.java", "java/signature-quantum-vulnerable-java/positive-06.java"]
 negative = ["java/signature-quantum-vulnerable-java/negative-01.java", "java/signature-quantum-vulnerable-java/negative-02.java", "java/signature-quantum-vulnerable-java/negative-03.java"]
 
 [rule.pattern]
@@ -649,10 +649,34 @@ pqc = "post-quantum"
 severity = "info"
 asset = "algorithm"
 primitive = "signature"
-algorithm_match = '''(ML-DSA(-(44|65|87))?|SLH-DSA.*|HSS/LMS|LMS|HSS|SPHINCS\+?|Dilithium.*|XMSS(MT)?)'''
+algorithm_match = '''(ML-?DSA(-?(44|65|87))?(-WITH-SHA512)?|SHA512withML-?DSA(-?(44|65|87))?|Falcon(-(512|1024))?|(SHA512|SHA3-512)withSPHINCS256|SLH-DSA.*|HSS/LMS|LMS|HSS|SPHINCS\+?(-[A-Za-z0-9-]+)?|HASH-(ML|SLH)-DSA|Dilithium.*|XMSS(MT)?)'''
 recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
-positive = ["java/signature-post-quantum-java/positive-01.java", "java/signature-post-quantum-java/positive-02.java"]
+positive = ["java/signature-post-quantum-java/positive-01.java", "java/signature-post-quantum-java/positive-02.java", "java/signature-post-quantum-java/positive-03.java", "java/signature-post-quantum-java/positive-04.java"]
 negative = ["java/signature-post-quantum-java/negative-01.java", "java/signature-post-quantum-java/negative-02.java", "java/signature-post-quantum-java/negative-03.java"]
+
+[rule.pattern]
+kind = "query"
+expression = '''
+(method_invocation
+  object: [(identifier) @receiver (field_access field: (identifier) @receiver)]
+  name: (identifier) @method
+  arguments: (argument_list . [(string_literal) (identifier) (binary_expression) (parenthesized_expression)] @algorithm)
+  (#any-of? @receiver "Signature")
+  (#eq? @method "getInstance")) @finding
+'''
+context_any = ["Signature"]
+
+[[rule]]
+id = "signature-hybrid-java"
+language = "java"
+pqc = "hybrid"
+severity = "info"
+asset = "algorithm"
+primitive = "signature"
+algorithm_match = '''ML-?DSA-?(44|65|87)-(RSA|ECDSA|Ed25519|Ed448)[A-Za-z0-9-]*'''
+recommendation = "Recognized cryptographic use, listed for the inventory. This rule does not assess how it is used."
+positive = ["java/signature-hybrid-java/positive-01.java", "java/signature-hybrid-java/positive-02.java"]
+negative = ["java/signature-hybrid-java/negative-01.java", "java/signature-hybrid-java/negative-02.java"]
 
 [rule.pattern]
 kind = "query"
