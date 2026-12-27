@@ -31,6 +31,10 @@ cipher-rsa-csharp e83deda0167f8753
 cipher-rsa-java 78fe78746e1668ef
 cipher-rsa-js c13710dab30594da
 cipher-rsa-ts 4ce62003d74bbb9e
+content-signer-hybrid-java ccd438457e944f4b
+content-signer-post-quantum-java 967fb1cebd28acfc
+content-signer-quantum-vulnerable-java 2f3dda358ee7232b
+content-signer-weak-hash-java bf35bef2217ce562
 data-protection-algorithm-recognized-csharp c22dd3d3f88bde73
 dh-key-size-java d4d96ec4d515926e
 dh-key-size-js 4df0e1a5734ad55e

@@ -54,6 +54,16 @@ The npm library check does not see these:
 - A lock file's direct dependencies are those the root or any workspace folder declares, without telling the workspaces apart.
 
 
+## What the Java rules do not measure
+
+The Java rules do not see these, by design (precision over recall):
+
+- A Java key size is joined to its generator only when the generator is a local variable of the same block: not a parameter, a field, a variable assigned again or one declared with `var`. A second reference to the same generator is not followed, so a size given through it is not seen.
+- The cipher inside a Bouncy Castle mode wrapper, such as `new GCMBlockCipher(…)`, is not inferred: the wrapper is named after its mode.
+- A Java signature name is read from `Signature.getInstance(…)` and `new JcaContentSignerBuilder(…)`. Other Bouncy Castle builders that take the name, such as `JcaSimpleSignerInfoGeneratorBuilder`, are not read, and `BcContentSignerBuilder` takes algorithm identifiers instead of a name.
+- A name written in `new JcaContentSignerBuilder(…)` is never reported as hard-coded, and a name outside the signature rules' list is not reported at all. The builder is read only in a file that names `org.bouncycastle.operator`.
+- A signature name written as `this.NAME` or `Class.NAME`, or as a choice between two literals, is not resolved.
+
 ## C# trees and what the rules do not measure
 
 Trees: `dotnet-mixed` (one finding of each early kind, a test file, a Razor view and a notes file that are not source), `dotnet-clean`, `dotnet-one-high`, `dotnet-coverage` (one use of each supported API: keys and curves, signatures, digests, MACs, ciphers, TLS, tokens, certificates, Data Protection and secrets, plus a `Program.cs` with top-level statements and a `Startup.cs` with the older `ConfigureServices` pattern). Large hostile inputs are generated at run time by `hostile_tree.rs` and are not committed.
@@ -67,9 +77,7 @@ The C# rules do not see these, by design (precision over recall):
 - `HashAlgorithm.Create()` with no argument, interpolated and raw strings, and a flags combination built in a variable.
 - `nameof(SslProtocols.Tls11)`: a reference to the name, reported by `legacy-tls-csharp` as if it were a use.
 - Certificate validation callbacks that accept everything, password hashing, a key held as encoded bytes without a PEM header, and vault and environment settings.
-- A Java key size is joined to its generator only when the generator is a local variable of the same block: not a parameter, a field, a variable assigned again or one declared with `var`. A second reference to the same generator is not followed, so a size given through it is not seen.
 - A name that the file also binds without a value (a parameter, a destructured name, a loop variable) is not read as a numeric constant, even where the constant is the one in sight. A key length finding that needs that size is not reported; another finding is reported without it.
-- The cipher inside a Bouncy Castle mode wrapper, such as `new GCMBlockCipher(…)`, is not inferred: the wrapper is named after its mode.
 - The size argument of `RSA.Create(size)`, `DSA.Create(size)` and the constructors listed in `hardcoded-key-length-csharp` is reported by that rule, only when it is a literal or a same-file constant. It is on the algorithm's asset when it is an argument of the call that names the algorithm; a size set through `KeySize` stays on `unspecified`.
 - Known gaps: `RSA.Create("RSA")` (string form), `HMAC.Create`, `Rijndael`, `CipherMode.ECB`, `SecurityAlgorithms.None`, the RSA key-wrap and ECDH-ES token fields, `CertificateRequest` signing with SHA-1, `X509CertificateLoader.LoadPkcs12*` with a literal password (the replacement of the obsolete constructor), string literals in `TokenValidationParameters.ValidAlgorithms`, `ECCurve.CreateFromOid`, an exponent built from `Convert.FromBase64String`, a `KeySize` assignment on a type that is not a cryptographic one (reported as if it were), and a target-typed `new()`.
 - Type names written with a namespace or an alias are not found: see above. The same applies to every rule that reads a type name.

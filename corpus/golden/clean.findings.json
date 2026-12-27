@@ -10,7 +10,7 @@
         "files_analyzed": 1,
         "files_with_parse_errors": 0,
         "language": "java",
-        "rules": 67
+        "rules": 71
       },
       {
         "files_analyzed": 0,
@@ -114,5 +114,5 @@
       }
     }
   },
-  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-311"
+  "tool": "torvon 0.0.0 (REV) cyclonedx-1.6 rules-315"
 }
