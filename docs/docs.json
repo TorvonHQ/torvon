@@ -36,6 +36,11 @@
   "navbar": {
     "links": [
       {
+        "icon": "tag",
+        "label": "v0.2.0",
+        "href": "https://github.com/TorvonHQ/torvon/releases"
+      },
+      {
         "icon": "github",
         "label": "GitHub",
         "href": "https://github.com/TorvonHQ/torvon"
@@ -51,14 +56,11 @@
   "contextual": {
     "options": ["copy", "view", "claude", "chatgpt"]
   },
-  "icons": {
-    "library": "lucide"
-  },
   "styling": {
     "codeblocks": {
       "theme": {
         "light": "github-light",
-        "dark": "poimandres"
+        "dark": "one-dark-pro"
       }
     }
   },
@@ -66,13 +68,14 @@
     "tabs": [
       {
         "tab": "Documentation",
+        "icon": "book-open",
         "groups": [
           {
             "group": "Get started",
-            "pages": ["index", "quickstart", "installation"]
+            "pages": ["index", "installation", "quickstart"]
           },
           {
-            "group": "Guides",
+            "group": "Automate in CI",
             "pages": [
               "guides/github-action",
               "guides/ci",
@@ -80,23 +83,32 @@
             ]
           },
           {
+            "group": "Security and trust",
+            "pages": ["security", "reference/limits"]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "icon": "square-terminal",
+        "groups": [
+          {
             "group": "CLI",
-            "pages": ["cli/commands", "cli/flags-and-exit-codes"]
+            "pages": [
+              "cli/commands",
+              "cli/flags-and-exit-codes",
+              "reference/scan-endpoint"
+            ]
           },
           {
-            "group": "Reference",
-            "pages": [
-              "reference/scan-endpoint",
-              "reference/cbom-format",
-              "reference/detectors-and-rules",
-              "reference/limits",
-              "security"
-            ]
+            "group": "Rules and formats",
+            "pages": ["reference/detectors-and-rules", "reference/cbom-format"]
           }
         ]
       },
       {
         "tab": "Changelog",
+        "icon": "history",
         "pages": ["changelog"]
       }
     ]
