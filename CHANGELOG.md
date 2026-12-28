@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0](https://github.com/TorvonHQ/torvon/compare/v0.1.3...v0.2.0) - 2026-12-28
+
+### Bug fixes
+
+- [**breaking**] name and classify CBOM assets correctly ([#58](https://github.com/TorvonHQ/torvon/pull/58))
+- classify hybrid kem curves in javascript and typescript ([#44](https://github.com/TorvonHQ/torvon/pull/44))
+
+### Features
+
+- [**breaking**] print a text report for scan repo and explain results with -v ([#60](https://github.com/TorvonHQ/torvon/pull/60))
+- scan terraform declarations for aws and tls resources ([#56](https://github.com/TorvonHQ/torvon/pull/56))
+- *(rules)* detect java content signer algorithms ([#63](https://github.com/TorvonHQ/torvon/pull/63))
+- *(rules)* classify node tls group and signature option strings ([#61](https://github.com/TorvonHQ/torvon/pull/61))
+
 ## [0.1.3](https://github.com/TorvonHQ/torvon/compare/v0.1.2...v0.1.3) - 2026-12-20
 
 ### Features
