@@ -95,10 +95,10 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the scan needs no git credentials
-      - uses: TorvonHQ/scan-action@v1
+      - uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
 ```
 
 Findings do not fail the job until you set `fail-on`. See the [GitHub Action guide](https://docs.torvon.io/guides/github-action) or [GitLab CI](https://docs.torvon.io/guides/ci#gitlab-ci).

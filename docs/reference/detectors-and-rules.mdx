@@ -15,6 +15,18 @@ Source code in other languages, including Go and Python, is not analyzed. See [L
 
 `torvon rules list` shows the built-in rules, and `torvon rules list --lang java` limits them to one language.
 
+## What is found
+
+- **Keys, key exchange and signatures:** RSA, elliptic-curve and Diffie-Hellman use, with the key size when the code states it.
+- **Ciphers, hashes and MACs:** the algorithms the code names, with the weak and legacy ones marked, such as MD5, SHA-1 and 3DES.
+- **TLS settings:** protocol versions and cipher suites, in code and in .NET configuration.
+- **Tokens:** the algorithms that sign or encrypt JSON Web Tokens.
+- **Hardcoded secrets:** private keys, secret keys, certificate passwords and `machineKey` values. Other secrets, such as API tokens, are not searched for.
+- **Post-quantum and hybrid use:** ML-KEM, ML-DSA and SLH-DSA, for the APIs and values the rules name.
+- **AWS and TLS resources in Terraform:** see [Terraform](#terraform).
+
+The rules differ by language. `torvon rules list` shows which ones apply to each.
+
 ## Terraform
 
 The rules read what a file declares. They do not say what is deployed, and nothing is run: no `terraform init`, `plan` or state.

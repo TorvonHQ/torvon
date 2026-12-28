@@ -1,8 +1,10 @@
 ---
-title: "Scan in GitHub Actions and GitLab CI"
-sidebarTitle: "Use in CI"
-description: "Run Torvon Scan in GitHub Actions or GitLab CI, fail the build on a chosen severity and send SARIF results to code scanning."
+title: "Scan in GitLab CI and other pipelines"
+sidebarTitle: "GitLab and other CI"
+description: "Run the torvon command in GitLab CI or another pipeline, fail the build on a chosen severity and write SARIF results for code scanning."
 ---
+
+This page is about running the `torvon` command in a pipeline. On GitHub, start with the [Torvon/Scan Action](/guides/github-action).
 
 The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default findings do not change the exit code. Set `--fail-on` to the lowest severity that should fail the job, and add `--strict` if a file the scan could not fully read should fail it too.
 
@@ -12,45 +14,39 @@ The scan is gated by its [exit code](/cli/flags-and-exit-codes). By default find
 | `1` | A finding at or above `--fail-on`, or a limit reached with `--strict`: fail the build |
 | `2` | The tool could not run: fix the invocation |
 
+## Pin the version
+
+The examples on this page pin a release and the SHA-256 of its archive, so a job runs only the file you checked. To move to a new release, [verify its build provenance](/installation#build-provenance) once, then change the version and the hash together. The hash is in the `SHA256SUMS` file of the [release](https://github.com/TorvonHQ/torvon/releases).
+
+## GitLab CI
+
+```yaml
+torvon:
+  image: debian:stable-slim
+  variables:
+    TORVON_VERSION: v0.2.0
+    TORVON_SHA256: e8e60662ca05ea7bfb4173a88d2f6f409e9f6ee6bfa42bb265fe8198e0acb872
+  before_script:
+    - apt-get update && apt-get install -y curl ca-certificates
+  script:
+    - archive=torvon-x86_64-unknown-linux-musl.tar.gz
+    - tool=$(mktemp -d)
+    - curl -fsSL -o "$tool/$archive" "https://github.com/TorvonHQ/torvon/releases/download/$TORVON_VERSION/$archive"
+    - echo "$TORVON_SHA256  $tool/$archive" | sha256sum -c -
+    - tar -xzf "$tool/$archive" -C "$tool" torvon
+    - '"$tool/torvon" scan repo . --format cbom --out report --fail-on high'
+  artifacts:
+    when: always
+    paths: [report]
+```
+
+## Other CI systems
+
+On a Linux x86_64 runner, use the same steps as the GitLab job: download the pinned archive, check its SHA-256, extract `torvon` and run the scan. The exit code decides whether the job fails.
+
 ## GitHub Actions
 
-Use [Torvon/Scan Action](https://github.com/TorvonHQ/scan-action). Create `.github/workflows/torvon.yml`:
-
-```yaml
-name: torvon
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-  security-events: write # upload findings to code scanning
-  pull-requests: read # annotate changed files first
-
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false # the scan needs no git credentials
-      - uses: TorvonHQ/scan-action@v1
-```
-
-The [GitHub Action](/guides/github-action) page covers what the Action shows, its inputs and outputs, skipping paths and languages, monorepos, permissions and troubleshooting.
-
-### Fail the job
-
-By default findings do not fail the job. Set `fail-on` to the lowest severity that should:
-
-```yaml
-- uses: TorvonHQ/scan-action@v1
-  with:
-    fail-on: high
-```
-
-`fail-on` looks at every finding in the scanned folder, including old ones, so on an existing codebase it can fail from the first run. With `info`, the job can also fail on findings that the job summary does not show.
+To scan a repository on GitHub, use the [Torvon/Scan Action](/guides/github-action).
 
 ### Run the command yourself
 
@@ -58,13 +54,15 @@ To pass flags the action has no input for, such as `--strict` or `--sarif-invent
 
 ```yaml
 - name: Scan for cryptography
+  env:
+    TORVON_VERSION: v0.2.0
+    TORVON_SHA256: e8e60662ca05ea7bfb4173a88d2f6f409e9f6ee6bfa42bb265fe8198e0acb872
   run: |
-    base=https://github.com/TorvonHQ/torvon/releases/latest/download
+    archive=torvon-x86_64-unknown-linux-musl.tar.gz
     cd "$RUNNER_TEMP"
-    curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz"
-    curl -fsSLO "$base/SHA256SUMS"
-    sha256sum -c SHA256SUMS --ignore-missing
-    tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon
+    curl -fsSLO "https://github.com/TorvonHQ/torvon/releases/download/$TORVON_VERSION/$archive"
+    echo "$TORVON_SHA256  $archive" | sha256sum -c -
+    tar -xzf "$archive" torvon
     ./torvon scan repo "$GITHUB_WORKSPACE" --format cbom,sarif --out "$GITHUB_WORKSPACE/report" --fail-on high
 ```
 
@@ -79,23 +77,6 @@ torvon scan repo . --format sarif --out report --sarif-inventory
 ```
 
 Paths in the file are relative to the folder you scan. Scan the repository root, so that each alert points to the right file. The file holds at most 25,000 results and says how many were left out.
-
-## GitLab CI
-
-```yaml
-torvon:
-  image: debian:stable-slim
-  before_script:
-    - apt-get update && apt-get install -y curl ca-certificates
-  script:
-    - base=https://github.com/TorvonHQ/torvon/releases/latest/download
-    - tool=$(mktemp -d)
-    - (cd "$tool" && curl -fsSLO "$base/torvon-x86_64-unknown-linux-musl.tar.gz" && curl -fsSLO "$base/SHA256SUMS" && sha256sum -c SHA256SUMS --ignore-missing && tar -xzf torvon-x86_64-unknown-linux-musl.tar.gz torvon)
-    - '"$tool/torvon" scan repo . --format cbom --out report --fail-on high'
-  artifacts:
-    when: always
-    paths: [report]
-```
 
 ## Keep the reports private
 

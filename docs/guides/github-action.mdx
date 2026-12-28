@@ -1,10 +1,12 @@
 ---
 title: "GitHub Action setup and inputs"
-sidebarTitle: "GitHub Action"
+sidebarTitle: "Scan code on GitHub"
 description: "Run Torvon Scan on every push and pull request with the Torvon/Scan Action: inputs, examples, outputs and troubleshooting."
 ---
 
 [Torvon/Scan Action](https://github.com/TorvonHQ/scan-action) runs Torvon Scan on your GitHub runner. It writes the number of findings to the job summary, annotates the affected lines and, when the repository and run allow the upload, shows the findings in the Security tab. No Torvon account, API key or configuration file is needed.
+
+This page is about scanning a repository. To check TLS endpoints, see [Check TLS endpoints in CI](/guides/endpoints-in-ci).
 
 ## Quick start
 
@@ -26,11 +28,13 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the scan needs no git credentials
-      - uses: TorvonHQ/scan-action@v1
+      - uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
 ```
+
+The examples on this page pin each action to a full commit SHA, with its version in a comment. See [Versions and pinning](#versions-and-pinning).
 
 By default, findings do not fail the job. To change that, see [Fail the job on severe findings](#fail-the-job-on-severe-findings).
 
@@ -52,7 +56,7 @@ No findings does not mean that a repository is safe. The scan reports what its b
 ### Fail the job on severe findings
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   with:
     fail-on: high
 ```
@@ -62,7 +66,7 @@ No findings does not mean that a repository is safe. The scan reports what its b
 ### Skip paths
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   with:
     exclude: |
       **/test
@@ -92,7 +96,7 @@ The patterns are those of the command's `--exclude` option. See [Excluding paths
 ### Skip paths inside a scanned folder
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   with:
     path: services/api
     exclude: src/test
@@ -103,7 +107,7 @@ Write the patterns from the folder in `path`. Here `src/test` skips `services/ap
 ### Scan only some languages
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   with:
     lang: java,ts
 ```
@@ -118,7 +122,7 @@ The values are `java`, `csharp`, `ts`, `js` and `terraform`. `ts` does not inclu
 ### Keep the CBOM and SARIF
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   with:
     upload-artifacts: true
     artifact-name: crypto-reports
@@ -141,10 +145,10 @@ jobs:
       matrix:
         service: [api, billing]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the scan needs no git credentials
-      - uses: TorvonHQ/scan-action@v1
+      - uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
         with:
           path: services/${{ matrix.service }}
           category: torvon-${{ matrix.service }}
@@ -155,7 +159,7 @@ Give each folder its own `category`, so that its code scanning results are kept 
 ### Use the results in a later step
 
 ```yaml
-- uses: TorvonHQ/scan-action@v1
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
   id: torvon
 - run: echo "$TOTAL findings, $CRITICAL critical"
   env:
@@ -231,9 +235,36 @@ Download, checksum, configuration and scan errors fail the job whatever `fail-on
 
 ## Versions and pinning
 
-The Action has its own version numbers, separate from Torvon Scan's. `@v1` follows the latest `v1` release of the Action; a change that breaks inputs, outputs or default behavior ships as `v2`.
+Pin every action to a full commit SHA, and keep its version in a comment on the same line:
 
-To run only Action code you have reviewed, pin it to a full commit SHA: `TorvonHQ/scan-action@<commit-sha>`. This does not pin the Torvon Scan binary, which is downloaded from the release named by `version`. Its SHA-256 is compared with the `SHA256SUMS` file of the same release, so a damaged download is detected, not a compromised release.
+```yaml
+- uses: TorvonHQ/scan-action@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
+```
+
+A tag such as `v1` can be moved to other code. A commit SHA always runs the same Action code. To get the SHA of another version, open its [release](https://github.com/TorvonHQ/scan-action/releases) or run:
+
+```sh
+git ls-remote https://github.com/TorvonHQ/scan-action refs/tags/v1.2.0
+```
+
+A pinned action does not update by itself. To receive a pull request when a new version is released, add the workflows to Dependabot in `.github/dependabot.yml`. It updates the SHA and the version comment together:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+Dependabot sends no security alerts for actions pinned to a SHA, so keep these version updates on.
+
+The Action has its own version numbers, separate from Torvon Scan's. A change that breaks inputs, outputs or default behavior ships as a new major version, `v2`.
+
+Action v1.2.0 runs Torvon Scan 0.2.0 by default. Compared with earlier versions, it changes names and classes of assets in the CBOM, and its new rules and Terraform scanning can add findings that trip `fail-on`.
+
+The commit SHA does not cover the Torvon Scan binary, which is downloaded from the release named by `version`. Each Action release sets a default `version`. The binary's SHA-256 is compared with the `SHA256SUMS` file of the same release, so a damaged download is detected, not a compromised release.
 
 ## Keep the reports private
 

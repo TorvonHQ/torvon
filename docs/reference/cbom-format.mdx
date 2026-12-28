@@ -1,5 +1,5 @@
 ---
-title: "CycloneDX 1.6 CBOM format"
+title: "CBOM scanner output in CycloneDX 1.6"
 sidebarTitle: "CBOM format"
 description: "How Torvon Scan writes its CycloneDX 1.6 CBOM: document and finding properties, TLS endpoint components, quantum-vulnerable marks and a sample file."
 ---
@@ -35,7 +35,7 @@ Each finding is a group of properties named `torvon:finding:<n>:<field>`, on the
 |---|---|
 | `rule-id` | The rule that matched. Required |
 | `severity` | `critical`, `high`, `medium`, `low` or `informational`. Required |
-| `language` | Required | Language of the scanned file, or `tls` for an endpoint finding |
+| `language` | Language of the scanned file, or `tls` for an endpoint finding. Required |
 | `file` | Relative path of the file. Required. An endpoint finding has `endpoint` instead |
 | `line` | Line of the finding, a number. Optional |
 | `recommendation` | Recommendation text. Optional |
@@ -87,21 +87,31 @@ A CBOM from [`scan endpoint`](/reference/scan-endpoint) has one TLS `protocol` c
 
 ## Sample
 
-A finding from a small Java example, with the values the tool wrote:
+An asset from a small Java example, with the values the tool wrote. The key pair generation is on line 7 and its size on line 8, so both findings are on one asset. The properties of the second finding, `torvon:finding:3`, are left out here:
 
 ```json
 {
   "type": "cryptographic-asset",
+  "bom-ref": "torvon-asset-b3d9da2c63a6686f",
   "name": "RSA",
+  "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": { "nistQuantumSecurityLevel": 0, "parameterSetIdentifier": "1024", "primitive": "unknown" }
+  },
   "evidence": {
-    "occurrences": [{ "location": "src/main/java/app/Keys.java", "line": 7 }]
+    "occurrences": [
+      { "location": "src/main/java/app/Keys.java", "line": 7 },
+      { "location": "src/main/java/app/Keys.java", "line": 8 }
+    ]
   },
   "properties": [
+    { "name": "torvon:key-size", "value": "1024" },
     { "name": "torvon:finding:2:rule-id", "value": "key-pair-generator-java" },
     { "name": "torvon:finding:2:severity", "value": "high" },
     { "name": "torvon:finding:2:language", "value": "java" },
     { "name": "torvon:finding:2:file", "value": "src/main/java/app/Keys.java" },
     { "name": "torvon:finding:2:line", "value": "7" },
+    { "name": "torvon:finding:2:recommendation", "value": "An asymmetric algorithm that a sufficiently large quantum computer could break is in use. Plan a move to a post-quantum scheme." },
     { "name": "torvon:finding:2:context", "value": "main" },
     { "name": "torvon:finding:2:pqc", "value": "vulnerable" },
     { "name": "torvon:finding:2:family", "value": "rsa" }

@@ -1,6 +1,6 @@
 ---
 title: "Check TLS endpoints in CI"
-sidebarTitle: "Endpoints in CI"
+sidebarTitle: "Scan endpoints on a schedule"
 description: "Check the TLS endpoints you operate on a schedule with torvon scan endpoint, and fail the job on severe findings."
 ---
 
@@ -28,13 +28,14 @@ torvon scan endpoint --targets hosts.txt --format cbom,text --out ./report --fai
 
 ## GitHub Actions
 
-`scan endpoint` is in releases from v0.1.3. The job installs the latest release; see [Installation](/installation).
+Use the endpoint action, `TorvonHQ/scan-action/endpoint`. Put the targets file in your repository and create `.github/workflows/endpoints.yml`:
 
 ```yaml
 name: endpoints
 on:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,15 +44,52 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: |
-          curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: torvon scan endpoint --targets hosts.txt --format cbom,text --out report --fail-on high --strict
+      - uses: TorvonHQ/scan-action/endpoint@fa672b830aabd3eec266f60d5fcb921f04ccc39f # v1.2.0
+        with:
+          targets: hosts.txt
+          fail-on: high
+          strict: true
 ```
 
-Reports name your hosts, addresses and certificates. Decide who may read them before you store them.
+Each action is pinned to a full commit SHA. See [Versions and pinning](/guides/github-action#versions-and-pinning) for how to keep it up to date.
+
+The runner connects to every host in the targets file. Run the job on a schedule, by hand or on pushes to a protected branch. **Do not run it on untrusted pull requests** (`pull_request` or `pull_request_target`), above all on self-hosted runners: a pull request can change the targets or the workflow. Everyone who can read the repository sees the targets file, so do not put credentials in it.
+
+The job summary shows the number of targets, how many were measured, the findings per severity and per rule, and how many certificate chains did not validate. It holds no host name, address or certificate value. The action writes no annotations, uploads nothing to code scanning and does not print the scanner's output.
+
+The step fails when a finding is at or above `fail-on`, when no target was measured, or, with `strict: true`, when any target was not measured. Invalid input, download and scan errors fail it too.
+
+### Inputs
+
+| Input | Default | What it does |
+|---|---|---|
+| `targets` | required | Targets file inside the workspace |
+| `fail-on` | `none` | Fail on a finding at or above `critical`, `high`, `medium`, `low` or `info` |
+| `strict` | `false` | Fail when a target was not measured |
+| `ca-file` | empty | PEM file inside the workspace; replaces the system trust store |
+| `timeout` | empty (`5s`) | Time for each step of a connection, such as `500ms`, `5s` or `2m`, at most one day |
+| `concurrency` | empty (`4`) | Targets probed at the same time, at most 256 |
+| `version` | set by the Action release | Torvon Scan release to run, 0.1.3 or later |
+| `upload-artifacts` | `false` | Store the CBOM, JSON, text and HTML reports as one artifact |
+| `artifact-name` | empty | Artifact name. Empty generates a unique one |
+| `retention-days` | empty | Days to keep the artifact, 1 to 400 |
+
+### Outputs
+
+| Output | What it holds |
+|---|---|
+| `findings` | Total number of findings |
+| `critical`, `high`, `medium`, `low`, `info` | Number of findings per severity, informational ones included |
+| `targets-total`, `targets-measured` | Number of targets, and of targets measured |
+| `cbom-file`, `json-file`, `text-file`, `html-file` | Paths of the reports on the runner |
+
+The action runs on the same [runners](/guides/github-action#runners) as the repository scan.
+
+## Reports and network
+
+Reports name your hosts, addresses and certificates. Decide who may read them before you store them. On a public repository, other people can download workflow artifacts, which is why `upload-artifacts` is off by default.
 
 A scan from a CI runner sees what is reachable from there. An endpoint that answers differently by network or region is measured as the runner sees it.

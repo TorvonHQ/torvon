@@ -1,7 +1,39 @@
 /* Torvon docs · Mintlify overrides */
+
+/* Dark theme: the theme's neutral grays become the Torvon dark scale, so that cards, search,
+   buttons, menus, code and the terminal share one family. Page, surface, raised, line. The
+   selector is as specific as the theme's own, plus one. */
+html:root.dark {
+  --gray-1: #070a0f;
+  --gray-2: #0a0e14;
+  --gray-3: #121a24;
+  --gray-4: #1b2736;
+  --gray-5: #253343;
+  --gray-6: #2c3b4c;
+  --gray-7: #435566;
+  --gray-8: #60758b;
+  --gray-9: #6a7f95;
+  --gray-10: #879bb2;
+  --gray-11: #aab9c9;
+  --gray-12: #f1f5f9;
+  --text-main-weak: #879bb2;
+  --text-main-base: #aab9c9;
+  --text-main-strong: #f1f5f9;
+  --surface-special-gray: #121a24;
+  --surface-main-surface-sunken-1: #121a24;
+  --surface-main-surface-sunken-2: #0a0e14;
+  --icon-main-base: #6a7f95;
+  --icon-main-weak: #60758b;
+  --icon-main-weaker: #435566;
+  --surface-alert-info: #142445;
+  --stroke-alert-info: #253659;
+  --icon-alert-info: #5c86ee;
+  --text-alert-info: #8fb2ff;
+}
+
 .dark {
   --tv-frame: #121a24;
-  --tv-card: #1b2736;
+  --tv-well: #0a0e14;
   --tv-line: #253343;
   --tv-text: #f1f5f9;
   --tv-text-2: #aab9c9;
@@ -25,8 +57,8 @@
 }
 
 .dark [data-component-item="code-block-card"] {
-  --cb-bg: var(--tv-card);
-  background: var(--tv-card) !important;
+  --cb-bg: var(--tv-well);
+  background: var(--tv-well) !important;
   box-shadow: none !important;
 }
 
@@ -62,7 +94,8 @@
 }
 
 .dark :not(pre) > code {
-  background: var(--tv-card);
+  background: var(--tv-frame);
+  box-shadow: inset 0 0 0 1px var(--tv-line);
   color: var(--tv-text);
   font-weight: 400 !important;
   border: 0;
@@ -86,6 +119,7 @@ table td {
 
 table :not(pre) > code {
   background: transparent !important;
+  box-shadow: none !important;
   font-weight: 400 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -98,6 +132,232 @@ table :not(pre) > code {
 @media (prefers-reduced-motion: reduce) {
   .dark [data-component-item="code-block-copy"],
   .dark [data-component-item="code-block-copy"] svg {
+    transition: none;
+  }
+}
+
+/* Tabs and code group tabs. The theme reads the --tabs-* variables; only the hairline under
+   the list and the width of the indicator need a rule of their own. */
+:root {
+  --tv-tab-line: #d3dbe4;
+  --tv-tab-accent: #1f55d0;
+  --tv-tab-hover: #2c3b4c;
+}
+
+.dark {
+  --tv-tab-line: #253343;
+  --tv-tab-accent: #5c86ee;
+  --tv-tab-hover: #d6dfe9;
+}
+
+[data-component-item="tabs"][data-variant="underline"] {
+  --tabs-indicator-bg: var(--tv-tab-accent);
+  --tabs-indicator-height: 2px;
+  --tabs-list-gap: 12px;
+  --tabs-tab-height: 40px;
+}
+
+[data-component-item="tabs"][data-variant="underline"] > [data-component-item="tabs-scroll-area"] {
+  background: linear-gradient(var(--tv-tab-line), var(--tv-tab-line)) no-repeat
+    var(--tabs-list-bleed) 100% / calc(100% - var(--tabs-list-bleed)) 1px;
+}
+
+/* A tab has 6px on each side for the focus ring. The indicator is as wide as the label. */
+[data-component-item="tabs-list"] > [data-component-item="tabs-indicator"],
+[data-component-item="code-block-tabs"] > [data-component-item="tabs-indicator"] {
+  width: calc(var(--active-tab-width) - 12px);
+  margin-inline-start: 6px;
+}
+
+[data-component-item="code-block-tabs"] {
+  --tabs-indicator-bg: var(--tv-tab-accent);
+  --tabs-indicator-height: 2px;
+}
+
+[data-component-item="tabs-tab"]:not([data-active]):hover,
+[data-component-item="code-block-tab"]:not([data-active]):hover {
+  color: var(--tv-tab-hover) !important;
+}
+
+/* Terminal (snippets/terminal.jsx). The slot is in the page's HTML, so it holds the
+   height while the component loads. */
+.tv-term-slot {
+  height: 480px;
+  margin-block: 8px;
+}
+
+.tv-term {
+  --term-bar: #f5f7fa;
+  --term-screen: #ffffff;
+  --term-line: #d3dbe4;
+  --term-text: #2c3b4c;
+  --term-strong: #0a0e14;
+  --term-muted: #56697d;
+  --term-hover: #e4eaf1;
+  --term-focus: #1f55d0;
+  --term-critical: #b3362d;
+  --term-medium: #8a5a00;
+  --term-ok: #1b7047;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--term-line);
+  background: var(--term-screen);
+  color: var(--term-text);
+}
+
+.dark .tv-term {
+  --term-bar: #121a24;
+  --term-screen: #0a0e14;
+  --term-line: #253343;
+  --term-text: #d6dfe9;
+  --term-strong: #ffffff;
+  --term-muted: #879bb2;
+  --term-hover: #1b2736;
+  --term-focus: #8fb2ff;
+  --term-critical: #f0857c;
+  --term-medium: #e3b341;
+  --term-ok: #5cc08e;
+}
+
+.tv-term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 6px 0 16px;
+  border-bottom: 1px solid var(--term-line);
+  background: var(--term-bar);
+  color: var(--term-muted);
+  font-size: 13px;
+}
+
+.tv-term-title {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tv-term-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.tv-term-actions button {
+  padding: 5px 10px;
+  color: var(--term-muted);
+  font-size: 13px;
+  line-height: 18px;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+
+.tv-term-actions button:hover:not(:disabled) {
+  background: var(--term-hover);
+  color: var(--term-strong);
+}
+
+.tv-term-actions button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.tv-term-actions button:focus-visible,
+.tv-term-screen:focus-visible {
+  outline: 2px solid var(--term-focus);
+  outline-offset: -2px;
+}
+
+.tv-term-status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.tv-term-screen {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-color: var(--term-line) transparent;
+  scrollbar-width: thin;
+}
+
+.tv-term-content {
+  /* The report is laid out for 90 columns. A longer line wraps, as it does in a terminal. */
+  min-width: calc(90ch + 32px);
+  padding: 16px;
+  font-family: "Paper Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-variant-ligatures: none;
+  line-height: 20px;
+}
+
+.tv-term-line {
+  min-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tv-term-prompt {
+  color: var(--term-muted);
+  user-select: none;
+}
+
+.tv-term-command {
+  color: var(--term-strong);
+  font-weight: 500;
+}
+
+.tv-term [data-marker="critical"],
+.tv-term [data-marker="high"],
+.tv-term [data-marker="failed"] {
+  color: var(--term-critical);
+}
+
+.tv-term [data-marker="critical"] {
+  font-weight: 700;
+}
+
+.tv-term [data-marker="medium"] {
+  color: var(--term-medium);
+}
+
+.tv-term [data-marker="low"],
+.tv-term [data-marker="informational"] {
+  color: var(--term-focus);
+}
+
+.tv-term [data-marker="ok"] {
+  color: var(--term-ok);
+}
+
+.tv-term-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  background: var(--term-focus);
+  vertical-align: text-bottom;
+  animation: tv-term-blink 1.1s steps(1) infinite;
+}
+
+@keyframes tv-term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-term-cursor {
+    animation: none;
+  }
+
+  .tv-term-actions button {
     transition: none;
   }
 }

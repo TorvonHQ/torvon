@@ -1,22 +1,18 @@
 ---
 title: "Install on Linux and Windows"
 sidebarTitle: "Installation"
-description: "Install, update or uninstall Torvon Scan on Linux or Windows with the install script or a manual download, and check the release before you run it."
+description: "Install Torvon Scan with one command, verify the download and run a first scan. Also covers manual download, updates and uninstall."
 ---
 
-## Install script
-
-The scripts download the release for your platform, check it against `SHA256SUMS` from the same release and stop if it does not match. This catches a damaged download, not a compromised release. To read a script before you run it, open its link.
+## Install
 
 <Tabs>
   <Tab title="Linux">
-    In a terminal:
-
     ```sh
     curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | sh
     ```
 
-    The binary goes to `~/.local/bin`.
+    The binary goes to `~/.local/bin`. If the script says that this folder is not in your PATH, add it.
   </Tab>
   <Tab title="Windows">
     In PowerShell:
@@ -29,22 +25,57 @@ The scripts download the release for your platform, check it against `SHA256SUMS
   </Tab>
 </Tabs>
 
-| Variable | Effect |
-|---|---|
-| `TORVON_INSTALL_DIR` | Install into this folder instead of the default |
-| `TORVON_VERSION` | Install a release tag such as `v0.1.0` instead of the latest |
-| `TORVON_NO_PATH=1` | Windows only: do not change the user PATH |
+Every release since v0.1.3 carries signed proof that it was built from our public source code. [Verify the download](#verify-the-download) before you run it.
 
-## Manual download
+Scan a folder with code:
 
-Download the archive for your platform from [Releases](https://github.com/TorvonHQ/torvon/releases).
+```sh
+torvon --version
+torvon scan repo .
+```
+
+The [quickstart](/quickstart) explains the report.
+
+## Verify the download
+
+This tool reads your source code, so confirm where it came from. Start with build provenance: the install script already checks the checksum, and a checksum does not detect a compromised release.
+
+| Check | Who runs it | What it shows | What it does not show |
+|---|---|---|---|
+| [Build provenance](#build-provenance), recommended | You | A workflow of this repository built the file | That the code is free of flaws |
+| [SHA-256 checksum](#checksum) | The install script, always | The file is not damaged | Who published the release |
+| [Reading the script](#read-the-script) | You | What will run on your machine | |
+
+### Build provenance
+
+The archives of releases after v0.1.2 carry a build provenance attestation. The install scripts do not check it. Download the archive for your platform from the [latest release](https://github.com/TorvonHQ/torvon/releases/latest), then check it with the [GitHub CLI](https://cli.github.com/) before you unpack it:
+
+```sh
+gh attestation verify torvon-x86_64-unknown-linux-musl.tar.gz --repo TorvonHQ/torvon
+```
+
+On Windows, give the `.zip` file instead.
+
+### Checksum
+
+The install script compares the download with `SHA256SUMS` from the same release and installs nothing if they differ. This catches a damaged download, not a compromised release. For a manual download, [run the check yourself](#manual-download).
+
+### Read the script
+
+Open [`install.sh`](https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh) or [`install.ps1`](https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1) before you run it.
+
+## Other ways to install
+
+### Manual download
+
+Download [`SHA256SUMS`](https://github.com/TorvonHQ/torvon/releases/latest/download/SHA256SUMS) and the archive for your platform into an empty folder. The links give the latest release; older ones are on [Releases](https://github.com/TorvonHQ/torvon/releases).
 
 | Platform | File |
 |---|---|
-| Linux x86_64 | `torvon-x86_64-unknown-linux-musl.tar.gz` |
-| Windows x86_64 | `torvon-x86_64-pc-windows-msvc.zip` |
+| Linux x86_64 | [`torvon-x86_64-unknown-linux-musl.tar.gz`](https://github.com/TorvonHQ/torvon/releases/latest/download/torvon-x86_64-unknown-linux-musl.tar.gz) |
+| Windows x86_64 | [`torvon-x86_64-pc-windows-msvc.zip`](https://github.com/TorvonHQ/torvon/releases/latest/download/torvon-x86_64-pc-windows-msvc.zip) |
 
-In an empty folder, check the archive against `SHA256SUMS` from the same release, unpack it and run it.
+[Check the build provenance](#build-provenance), then check the checksum, unpack the archive and run it:
 
 <Tabs>
   <Tab title="Linux">
@@ -65,31 +96,9 @@ In an empty folder, check the archive against `SHA256SUMS` from the same release
   </Tab>
 </Tabs>
 
-## Check the build provenance
+### Build from source
 
-The archives of releases after v0.1.2 carry a build provenance attestation. With the [GitHub CLI](https://cli.github.com/), check that a downloaded archive was built by a workflow of this repository:
-
-```sh
-gh attestation verify torvon-x86_64-unknown-linux-musl.tar.gz --repo TorvonHQ/torvon
-```
-
-On Windows, give the `.zip` file instead. The attestation says where a file was built, not that its code is free of flaws. The install scripts do not check it.
-
-## Confirm the install
-
-```sh
-torvon --version
-```
-
-The output names the version, the CycloneDX version and the number of built-in rules.
-
-## Update
-
-Run the install script again. It replaces the installed binary with the latest release. If you set `TORVON_INSTALL_DIR` to install, set it again.
-
-## Build from source
-
-You need the Rust toolchain pinned in `rust-toolchain.toml` and a C compiler.
+In a clone of the [repository](https://github.com/TorvonHQ/torvon), with the Rust toolchain pinned in `rust-toolchain.toml` and a C compiler:
 
 ```sh
 cargo build --release -p torvon-scan
@@ -97,7 +106,37 @@ cargo build --release -p torvon-scan
 
 The binary is `target/release/torvon`.
 
-## Uninstall
+## Manage the install
+
+### Options
+
+Set these variables for the install script:
+
+| Variable | Effect |
+|---|---|
+| `TORVON_INSTALL_DIR` | Install into this folder instead of the default |
+| `TORVON_VERSION` | Install a release tag such as `v0.2.0` instead of the latest |
+| `TORVON_NO_PATH=1` | Windows only: do not change the user PATH |
+
+<Tabs>
+  <Tab title="Linux">
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.sh | TORVON_VERSION=v0.2.0 sh
+    ```
+  </Tab>
+  <Tab title="Windows">
+    ```powershell
+    $env:TORVON_VERSION = "v0.2.0"
+    irm https://raw.githubusercontent.com/TorvonHQ/torvon/main/install.ps1 | iex
+    ```
+  </Tab>
+</Tabs>
+
+### Update
+
+Run the install script again. It replaces the binary with the latest release. If you set `TORVON_INSTALL_DIR` to install, set it again.
+
+### Uninstall
 
 <Accordion title="Remove Torvon Scan">
   These steps undo what the install script did. Reports that you saved stay where they are.
