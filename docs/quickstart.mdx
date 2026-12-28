@@ -14,6 +14,40 @@ torvon scan repo ./my-service
 
 On a terminal this prints a text report: a summary by algorithm, then where each finding is and what to do about it. Nothing is written to disk.
 
+This is part of the report for a small example in Java and TypeScript:
+
+```text
+Torvon Scan 0.2.0 · repo · 4 source files (java 2, ts 2)
+
+── Summary ──
+  ALGORITHM            QUANTUM-VULNERABLE  CODE  TESTS  WORST
+  ECDH                 key exchange           1      0  HIGH
+  RS256                signature              1      0  HIGH
+  RSA/ECB/OAEPPadding  encryption             1      0  HIGH
+  MD5                  -                      1      0  MEDIUM
+
+── Findings in code ──
+
+  HIGH  Quantum-vulnerable RSA encryption  (cipher-rsa-java)
+    RSA/ECB/OAEPPadding  src/main/java/pay/PartnerChannel.java:10
+    fix: A key establishment that a sufficiently large quantum computer could break is in
+         use. Plan a move to a post-quantum key establishment.
+
+  HIGH  Quantum-vulnerable key agreement  (key-agreement-java)
+    ECDH  src/main/java/pay/SessionKeys.java:11
+    fix: A key establishment that a sufficiently large quantum computer could break is in
+         use. Plan a move to a post-quantum key establishment.
+...
+
+── Result ──
+  3 quantum-vulnerable: 3 in code, 0 in tests
+  3 high, 1 medium   exit 0 (--fail-on none)
+```
+
+The `QUANTUM-VULNERABLE` column says what is at stake: `key exchange` or `encryption` for secrecy, `signature` for authenticity. `undetermined` means that the algorithm is quantum-vulnerable but the code found does not show how it is used, as when a key pair is only generated. `-` means that no finding on that line is marked quantum-vulnerable.
+
+The report also lists what was not measured, and the last line shows the command that writes the full report. To see how the files were read, add `-v`. See [Explaining a result](/cli/flags-and-exit-codes#explaining-a-result).
+
 To write the full report and the CBOM to files:
 
 ```sh
@@ -27,7 +61,7 @@ With several formats, `--out` is required. The folder is created if it does not 
 When the result goes to files, a summary line goes to stderr:
 
 ```text
-scanned 4 files, skipped 1 (not-source 1); 6 findings: 2 critical, 3 high, 0 medium, 0 low, 1 info; pqc-vulnerable 1; 0.1s
+scanned 4 files, skipped 1 (not-source 1); 4 findings: 0 critical, 3 high, 1 medium, 0 low, 0 info; pqc-vulnerable 3; 2.2s
 ```
 
 It counts the files read and skipped, the findings by severity and the findings marked quantum-vulnerable. Check it for skipped and incomplete files: they are part of what the scan did not look at. See [Limits](/reference/limits).
@@ -48,13 +82,13 @@ A valid file prints `valid: CycloneDX 1.6` and the command exits with 0. See [ex
 
 ## Other formats
 
-| Format | File |
-|---|---|
-| `cbom` | `torvon.cbom.json` |
-| `json` | `torvon.findings.json` |
-| `html` | `torvon-report.html` |
-| `sarif` | `torvon.sarif` |
-| `text` | `torvon-report.txt` |
+| Format  | File                   |
+| ------- | ---------------------- |
+| `cbom`  | `torvon.cbom.json`     |
+| `json`  | `torvon.findings.json` |
+| `html`  | `torvon-report.html`   |
+| `sarif` | `torvon.sarif`         |
+| `text`  | `torvon-report.txt`    |
 
 With one format and no `--out`, the result goes to stdout, so you can pipe it:
 
