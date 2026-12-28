@@ -34,6 +34,12 @@ A key size is reported on an asset named `unspecified` when, for example:
 
 A size written as a name that the file also uses for a parameter, a destructured value or a loop variable is not read. A key length finding that needs that size is not reported.
 
+## Java signatures
+
+A signature algorithm name is read from `Signature.getInstance(…)` and `new JcaContentSignerBuilder(…)`. Other Bouncy Castle builders that take the name, such as `JcaSimpleSignerInfoGeneratorBuilder`, are not read, and `BcContentSignerBuilder` takes algorithm identifiers instead of a name.
+
+`JcaContentSignerBuilder` is read only in a file that names `org.bouncycastle.operator`. A name written there is never reported as hard-coded, and a name outside the signature rules' list is not reported at all.
+
 ## C# signatures
 
 A `SignData`, `SignHash`, `VerifyData` or `VerifyHash` call is reported as an RSA signature, such as `SHA256withRSA` or `SHA256withRSAandMGF1`, only when the call writes both `HashAlgorithmName.<hash>` and `RSASignaturePadding.Pkcs1` or `RSASignaturePadding.Pss`. With the padding in a variable, RSA is not inferred. In JavaScript and TypeScript, `createSign("SHA1")` does not name a key type, so RSA is not inferred there.

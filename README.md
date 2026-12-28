@@ -110,7 +110,7 @@ Findings do not fail the job until you set `fail-on`. See the [GitHub Action gui
 | Source code | Java, C#, TypeScript and JavaScript |
 | Dependencies | Maven, Gradle, NuGet and npm |
 | .NET configuration | `appsettings*.json`, `web.config` and `app.config` |
-| Terraform | AWS keys, certificates, load balancers and CloudFront, and `tls_private_key`. Added after v0.1.3; the [changelog](CHANGELOG.md) names the release |
+| Terraform | AWS keys, certificates, load balancers and CloudFront, and `tls_private_key`. From v0.2.0 |
 | TLS hosts | Key exchange groups, TLS versions, RSA key transport and certificates |
 
 **No findings does not mean safe.** The scan does not read Go, Python, server configuration such as nginx, or compiled binaries, and it can miss cryptography behind wrappers. Every report that reads source files lists what was not measured. [All limits](https://docs.torvon.io/reference/limits).
