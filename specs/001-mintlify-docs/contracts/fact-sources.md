@@ -8,9 +8,11 @@
 | Install steps, file names, checksum step, env vars | `README.md`, `install.sh`, `install.ps1`, `.github/workflows/build.yml` | `installation` |
 | GitLab CI example, manual download step | `README.md` Use in CI, `install.sh` | `guides/ci` |
 | GitHub Action examples, behavior, versioning, inputs, defaults, permissions, runners | `action.yml`, `scripts/` and `README.md` of `TorvonHQ/scan-action` | `guides/github-action`, `guides/ci`, `README.md` Use in CI |
+| Commit SHAs of the pinned actions in the examples | `git ls-remote --tags` of `TorvonHQ/scan-action` and `actions/checkout` | `guides/github-action`, `guides/endpoints-in-ci`, `README.md` Use in CI |
 | Action inputs and their defaults | `action.yml` of `TorvonHQ/scan-action` at the documented release | `guides/github-action` |
 | Action outputs and what they count | `action.yml`, `scripts/summary.sh`, `scripts/lib/findings.sh` of `TorvonHQ/scan-action` | `guides/github-action` |
 | Action permissions and messages | `scripts/*.sh` and `README.md` of `TorvonHQ/scan-action` | `guides/github-action` |
+| Endpoint action inputs, outputs, gates and job summary | `endpoint/action.yml`, `scripts/endpoint-*.sh`, `scripts/gate.sh` and `README.md` of `TorvonHQ/scan-action` | `guides/endpoints-in-ci` |
 | How `exclude` and `lang` reach the CLI, and what the patterns match | `scripts/scan.sh` of `TorvonHQ/scan-action`; runs of the built CLI (`specs/004-github-action-docs/research.md`) | `guides/github-action`, `cli/flags-and-exit-codes` |
 | What the SARIF file holds and leaves out | `crates/torvon-report/src/sarif/`, `corpus/golden/*.sarif` | `guides/ci` |
 | `torvon:` properties | a CBOM produced from `corpus/` by the built binary; `crates/torvon-cbom` | `reference/cbom-format` |
