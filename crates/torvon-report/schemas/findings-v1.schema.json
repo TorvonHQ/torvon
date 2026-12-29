@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.torvon.io/schemas/findings/v1.json",
   "title": "torvon.findings.json, schema 1",
   "type": "object",
-  "additionalProperties": false,
   "required": ["schema", "tool", "summary", "findings", "libraries", "groups", "coverage"],
   "properties": {
+    "$schema": { "type": "string" },
     "schema": { "const": 1 },
     "tool": { "type": "string" },
     "summary": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["findings", "by_severity", "by_language", "by_context", "pqc"],
       "properties": {
         "pqc": { "$ref": "#/$defs/pqc_summary" },
@@ -22,7 +22,6 @@
         },
         "by_context": {
           "type": "object",
-          "additionalProperties": false,
           "required": ["main", "test"],
           "properties": {
             "main": { "type": "integer", "minimum": 0 },
@@ -36,7 +35,6 @@
     "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
     "coverage": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "files_analyzed",
         "files_with_parse_errors",
@@ -51,7 +49,7 @@
       "properties": {
         "no_post_quantum_detection": {
           "type": "array",
-          "items": { "enum": ["java", "go", "csharp", "ts", "js", "python"] }
+          "items": { "type": "string", "examples": ["java", "go", "csharp", "ts", "js", "terraform", "python"] }
         },
         "files_analyzed": { "type": "integer", "minimum": 0 },
         "files_with_parse_errors": { "type": "integer", "minimum": 0 },
@@ -59,10 +57,9 @@
           "type": "array",
           "items": {
             "type": "object",
-            "additionalProperties": false,
             "required": ["language", "rules", "files_analyzed", "files_with_parse_errors"],
             "properties": {
-              "language": { "enum": ["java", "go", "csharp", "ts", "js", "python"] },
+              "language": { "type": "string", "examples": ["java", "go", "csharp", "ts", "js", "terraform", "python"] },
               "rules": { "type": "integer", "minimum": 0 },
               "files_analyzed": { "type": "integer", "minimum": 0 },
               "files_with_parse_errors": { "type": "integer", "minimum": 0 }
@@ -71,7 +68,6 @@
         },
         "skipped": {
           "type": "object",
-          "additionalProperties": false,
           "required": [
             "not-source",
             "declaration-file",
@@ -101,12 +97,11 @@
           "maxItems": 1000,
           "items": {
             "type": "object",
-            "additionalProperties": false,
             "required": ["file", "reason"],
             "properties": {
               "file": { "type": "string" },
               "reason": {
-                "enum": [
+                "type": "string", "examples": [
                   "time-limit",
                   "match-limit",
                   "parse-unfinished",
@@ -128,11 +123,10 @@
     }
   },
   "$defs": {
-    "severity": { "enum": ["critical", "high", "medium", "low", "informational"] },
-    "context": { "enum": ["main", "test"] },
+    "severity": { "type": "string", "examples": ["critical", "high", "medium", "low", "informational"] },
+    "context": { "type": "string", "examples": ["main", "test"] },
     "severity_counts": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["critical", "high", "medium", "low", "informational"],
       "properties": {
         "critical": { "type": "integer", "minimum": 0 },
@@ -144,13 +138,11 @@
     },
     "pqc_summary": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["limit", "vulnerable", "vulnerable_by_family", "post_quantum", "hybrid", "not_flagged", "libraries_not_classified"],
       "properties": {
         "limit": { "type": "string" },
         "vulnerable": {
           "type": "object",
-          "additionalProperties": false,
           "required": ["key_exchange", "signature", "undetermined"],
           "properties": {
             "key_exchange": { "type": "integer", "minimum": 0 },
@@ -160,7 +152,6 @@
         },
         "vulnerable_by_family": {
           "type": "object",
-          "additionalProperties": false,
           "required": ["rsa", "elliptic_curve", "diffie_hellman", "dsa", "elgamal", "unknown"],
           "properties": {
             "rsa": { "type": "integer", "minimum": 0 },
@@ -179,7 +170,6 @@
     },
     "finding": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "rule",
         "asset",
@@ -195,14 +185,14 @@
         "pqc"
       ],
       "properties": {
-        "pqc": { "enum": ["vulnerable", "post-quantum", "hybrid", "not-flagged"] },
-        "family": { "enum": ["rsa", "elliptic-curve", "diffie-hellman", "dsa", "elgamal", "unknown"] },
-        "track": { "enum": ["A", "B"] },
-        "status": { "enum": ["collectable-today", "long-lived-forgeable", "ephemeral-forgeable"] },
+        "pqc": { "type": "string", "examples": ["vulnerable", "post-quantum", "hybrid", "not-flagged"] },
+        "family": { "type": "string", "examples": ["rsa", "elliptic-curve", "diffie-hellman", "dsa", "elgamal", "unknown"] },
+        "track": { "type": "string", "examples": ["A", "B"] },
+        "status": { "type": "string", "examples": ["collectable-today", "long-lived-forgeable", "ephemeral-forgeable"] },
         "rule": { "type": "string" },
-        "asset": { "enum": ["algorithm", "key", "certificate", "protocol", "material"] },
+        "asset": { "type": "string", "examples": ["algorithm", "key", "certificate", "protocol", "material"] },
         "primitive": { "type": "string" },
-        "mode": { "enum": ["cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown"] },
+        "mode": { "type": "string", "examples": ["cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown"] },
         "algorithm": { "type": "string" },
         "name_as_written": { "type": "string" },
         "key_size": { "type": ["integer", "null"], "minimum": 0 },
@@ -216,7 +206,6 @@
     },
     "library": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "rule",
         "package_type",
@@ -232,12 +221,12 @@
       ],
       "properties": {
         "rule": { "type": "string" },
-        "package_type": { "enum": ["maven", "npm", "nuget"] },
+        "package_type": { "type": "string", "examples": ["maven", "npm", "nuget"] },
         "package": { "type": "string" },
         "version": { "type": ["string", "null"] },
         "version_spec": { "type": ["string", "null"] },
-        "relation": { "enum": ["direct", "transitive", "unknown"] },
-        "severity": { "const": "informational" },
+        "relation": { "type": "string", "examples": ["direct", "transitive", "unknown"] },
+        "severity": { "type": "string", "examples": ["informational"] },
         "context": { "$ref": "#/$defs/context" },
         "file": { "type": "string" },
         "line": { "type": ["integer", "null"], "minimum": 1 },
@@ -246,7 +235,6 @@
     },
     "group": {
       "type": "object",
-      "additionalProperties": false,
       "required": ["rule", "severity", "language", "recommendation", "count", "locations"],
       "properties": {
         "rule": { "type": "string" },
@@ -258,7 +246,6 @@
           "type": "array",
           "items": {
             "type": "object",
-            "additionalProperties": false,
             "required": ["file", "line", "context"],
             "properties": {
               "file": { "type": "string" },

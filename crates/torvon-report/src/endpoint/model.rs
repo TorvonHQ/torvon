@@ -63,8 +63,10 @@ pub struct GroupView {
 /// What a report says about the run itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunFacts {
-    /// The version of the tool.
+    /// The version of the tool: the short form of `tool`, for the text and HTML reports.
     pub tool_version: &'static str,
+    /// The tool line, as the repository report writes it; the JSON report states it.
+    pub tool: String,
     /// When the scan ran; absent when no requested format writes it.
     pub timestamp: Option<String>,
     /// The exit code of the run.

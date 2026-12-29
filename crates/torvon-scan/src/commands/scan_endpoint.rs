@@ -14,6 +14,7 @@ use crate::cli_error::CliError;
 use crate::duration_text::parse_duration;
 use crate::exit_status::ExitStatus;
 use crate::stream_writer::write_line;
+use crate::version_line;
 use torvon_endpoint::{
     builtin_groups, builtin_providers, builtin_taxonomy, GroupTable, Position, ProbeProgress,
     ProbeResult, Providers, Scanner, Target, TargetRunner,
@@ -26,8 +27,14 @@ const MAX_CA_BYTES: usize = 4 * 1024 * 1024;
 /// The most targets probed at once, whatever `--concurrency` asks for.
 const MAX_WORKERS: usize = 256;
 
-/// Runs `scan endpoint`. `color` says whether standard output may carry ANSI color.
-pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStatus, CliError> {
+/// Runs `scan endpoint`. `color` says whether standard output may carry ANSI color;
+/// `rule_count` is the number of rules the tool line states.
+pub fn run(
+    args: &ScanEndpointArgs,
+    quiet: bool,
+    color: bool,
+    rule_count: usize,
+) -> Result<ExitStatus, CliError> {
     check_targets(args)?;
     let formats = formats_of(args);
     check_formats(args, &formats)?;
@@ -54,7 +61,8 @@ pub fn run(args: &ScanEndpointArgs, quiet: bool, color: bool) -> Result<ExitStat
     // Decided before rendering: the reports state it.
     let status = exit_status(args, &results, &table, &taxonomy);
     let options = render_options(args, &formats, &results, status, color);
-    let rendered = scan_endpoint_render::render_all(&options, &results, &table, &taxonomy)?;
+    let tool = version_line::tool_line(rule_count);
+    let rendered = scan_endpoint_render::render_all(&options, &results, &table, &taxonomy, tool)?;
     report_destination::deliver(&rendered, args.out.as_deref(), &mut io::stdout())?;
     if !quiet {
         after_report(args, &formats, &results);
@@ -252,7 +260,7 @@ mod tests {
         };
         args.targets = vec!["a.example".to_string(); MAX_TARGETS + 1];
         let message =
-            run(&args, true, false).map_or_else(|error| error.to_string(), |_| String::new());
+            run(&args, true, false, 0).map_or_else(|error| error.to_string(), |_| String::new());
         assert_eq!(message, "error: too many targets: the limit is 10000");
     }
 }

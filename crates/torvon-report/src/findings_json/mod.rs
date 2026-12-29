@@ -19,6 +19,8 @@ use crate::reporter::Reporter;
 
 /// The `schema` number of the document. A removal or a change of meaning is a new number.
 const SCHEMA_NUMBER: u32 = 1;
+/// The address of the schema of this number. Nothing fetches it.
+const SCHEMA_ADDRESS: &str = "https://docs.torvon.io/schemas/findings/v1.json";
 
 /// Renders a report as `torvon.findings.json`: sorted keys, two-space indent, one trailing
 /// newline, no timestamp.
@@ -28,6 +30,7 @@ pub struct FindingsJsonReporter;
 impl Reporter for FindingsJsonReporter {
     fn render(&self, report: &Report) -> Result<String, ReportError> {
         let document = json!({
+            "$schema": SCHEMA_ADDRESS,
             "schema": SCHEMA_NUMBER,
             "tool": visible(&report.tool),
             "summary": summary_value::summary(&report.summary, &report.pqc),

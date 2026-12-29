@@ -5,3 +5,5 @@ crates/torvon-report/src/endpoint/html/style.css -text eol=lf
 crates/torvon-report/src/endpoint/html/mark.svg -text eol=lf
 crates/torvon-rules/rules/*.toml -text eol=lf
 *.sh text eol=lf
+crates/torvon-report/schemas/*-v1.schema.json text eol=lf
+docs/schemas/** text eol=lf

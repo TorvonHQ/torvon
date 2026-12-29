@@ -102,7 +102,7 @@
           },
           {
             "group": "Rules and formats",
-            "pages": ["reference/detectors-and-rules", "reference/cbom-format"]
+            "pages": ["reference/detectors-and-rules", "reference/cbom-format", "reference/json-reports"]
           }
         ]
       },

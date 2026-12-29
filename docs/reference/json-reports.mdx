@@ -1,0 +1,33 @@
+---
+title: "JSON reports"
+description: "The JSON reports of scan repo and scan endpoint, their schemas, and when the format number changes."
+---
+
+`scan repo` and `scan endpoint` each have a JSON report, asked for with `--format json`. Both are written as `torvon.findings.json`, and they have different shapes. Read `$schema` to tell them apart.
+
+## Fields both reports have
+
+| Field | What it is |
+|---|---|
+| `$schema` | The address of the schema of this report |
+| `schema` | The format number of this report |
+| `tool` | The version line of the tool that wrote it |
+
+Reports written by version 0.2.0 and earlier have no `$schema`, and their endpoint report has none of these three fields.
+
+`scan repo` also writes `summary`, `findings`, `libraries`, `groups` and `coverage`. `scan endpoint` also writes `targets`. The schemas describe each one.
+
+## Schemas
+
+| Report | Schema |
+|---|---|
+| `scan repo` | [`/schemas/findings/v1.json`](https://docs.torvon.io/schemas/findings/v1.json) |
+| `scan endpoint` | [`/schemas/endpoint/v1.json`](https://docs.torvon.io/schemas/endpoint/v1.json) |
+
+The tool never downloads a schema. Lists of known values are written in the schemas as `examples`, so a validator accepts a value that is not in them.
+
+## When the number changes
+
+The `schema` number changes when a field is removed or changes meaning. The two reports are numbered independently.
+
+New fields and new values keep the number. Ignore the fields and values you do not know.

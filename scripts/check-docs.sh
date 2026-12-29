@@ -101,5 +101,12 @@ case ${GITHUB_HEAD_REF:-} in
     ;;
 esac
 
+# The published schemas of the JSON reports are exact copies of the ones the tests use.
+for report in findings endpoint; do
+  source=crates/torvon-report/schemas/$report-v1.schema.json
+  copy=$docs/schemas/$report/v1.json
+  cmp -s "$source" "$copy" || bad "$copy differs from $source"
+done
+
 if [ "$fail" -eq 0 ]; then echo "docs checks passed"; fi
 exit "$fail"
