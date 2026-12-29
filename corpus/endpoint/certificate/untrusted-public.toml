@@ -1,0 +1,7 @@
+# A publicly trusted leaf that leads to no root.
+chain = ["rsa"]
+validation = "untrusted-issuer"
+public_trust = "indicated"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key", "cert-untrusted-issuer"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca"]

@@ -1,0 +1,7 @@
+# A public leaf whose CA keys could not be read gets no P-256 finding.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "not-measured"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-p256-issuer", "cert-p256-upper-ca", "cert-post-quantum-key"]

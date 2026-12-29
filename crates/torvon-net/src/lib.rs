@@ -9,6 +9,8 @@ mod resolve;
 mod rustls_probe;
 mod tcp_connect;
 #[cfg(feature = "test-server")]
+mod test_chain;
+#[cfg(feature = "test-server")]
 pub mod test_server;
 mod trust_store;
 mod verifier;

@@ -1,6 +1,8 @@
 # The classes of a finding, most severe first. A target takes every kx- class that applies,
-# at most one of them among kx-classical-only, kx-hybrid-mlkem and kx-pure-mlkem, and one
-# cert- class for its leaf key.
+# at most one of them among kx-classical-only, kx-hybrid-mlkem and kx-pure-mlkem. Of the cert-
+# classes it takes one for its leaf key, one for a P-256 CA key when the leaf indicates public
+# trust, one for a weak key and one for a weak signature in the chain, and one for a chain that
+# did not validate.
 
 unknown_terminator_note = "The provider was not identified. If a CDN or load balancer is in front, the origin may not have been measured. To measure it, run `torvon scan endpoint` against the origin IP or host, using `--sni` for the host name."
 origin_note = "Run `torvon scan endpoint` against the origin address from inside the network, using `--sni` for the host name."
@@ -18,6 +20,16 @@ references = [
 ]
 
 [[class]]
+id = "cert-weak-key"
+row = "Weak certificate key"
+severity = "critical"
+fix = "Replace the certificate that has this key with one of at least 2048 bits, and plan a move to a post-quantum signature key."
+note = ""
+title = "RSA key under 2048 bits in the chain"
+why = "A key of this size is weak today, apart from the quantum risk."
+references = []
+
+[[class]]
 id = "kx-classical-only"
 row = "Classical only"
 severity = "high"
@@ -27,6 +39,19 @@ title = "No probed ML-KEM group accepted"
 why = "Recorded traffic is exposed to harvest-now-decrypt-later."
 references = [
     { label = "FIPS 203", url = "https://csrc.nist.gov/pubs/fips/203/final" },
+]
+
+[[class]]
+id = "kx-mlkem-not-negotiated"
+row = "ML-KEM not negotiated"
+severity = "high"
+fix = "Enable X25519MLKEM768 on every server behind this name and put it before the classical groups in the TLS terminator configuration."
+note = ""
+title = "ML-KEM accepted but not negotiated"
+why = "With an offer modelled on a browser's, the connection used a classical group, so recorded traffic is exposed to harvest-now-decrypt-later."
+references = [
+    { label = "FIPS 203", url = "https://csrc.nist.gov/pubs/fips/203/final" },
+    { label = "draft-ietf-tls-ecdhe-mlkem", url = "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" },
 ]
 
 [[class]]
@@ -40,6 +65,65 @@ why = "Clients that offer a hybrid group send a large first message and may fail
 references = [
     { label = "draft-ietf-tls-ecdhe-mlkem", url = "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" },
 ]
+
+[[class]]
+id = "cert-p256-issuer"
+row = "P-256 issuer CA"
+severity = "high"
+fix = "Ask the CA or the provider that manages the certificate for a new one from a chain with no P-256 CA key, and install it with the intermediates that come with it."
+note = "P-384 and RSA CA keys keep these clients connecting but are not post-quantum."
+title = "Certificate issued by a P-256 CA"
+why = "Several browser vendors have announced the end of trust in public CAs with ECDSA P-256 keys, and a browser that applies it rejects this certificate."
+references = [
+    { label = "Chrome", url = "https://blog.google/security/keeping-https-connections-safe-in-chrome/" },
+    { label = "Chrome Root Program", url = "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" },
+    { label = "Microsoft Trusted Root Program", url = "https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" },
+    { label = "Microsoft Edge", url = "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" },
+    { label = "Apple Root Program", url = "https://github.com/apple/apple-root-program/blob/main/policy.md" },
+]
+
+[[class]]
+id = "cert-weak-signature"
+row = "Weak certificate signature"
+severity = "high"
+fix = "Replace the certificate with one signed with SHA-256 or stronger."
+note = ""
+title = "Certificate signed with MD5 or SHA-1"
+why = "Collisions are practical for these hashes, so a signature made with them is weak today, apart from the quantum risk."
+references = [
+    { label = "SHAttered", url = "https://shattered.io/" },
+    { label = "RFC 6151", url = "https://www.rfc-editor.org/rfc/rfc6151" },
+]
+
+[[class]]
+id = "cert-expired"
+row = "Certificate not in validity"
+severity = "high"
+fix = "Renew the certificate of the chain that is outside its validity period, and check the renewal process."
+note = ""
+title = "Certificate outside its validity period"
+why = "Clients reject a chain with a certificate that is expired or not yet valid."
+references = []
+
+[[class]]
+id = "cert-name-mismatch"
+row = "Certificate name mismatch"
+severity = "high"
+fix = "Install a certificate that has the server name, or correct the server that answers for it."
+note = ""
+title = "Certificate does not name the host"
+why = "Clients reject a certificate that does not have the name they asked for."
+references = []
+
+[[class]]
+id = "cert-bad-signature"
+row = "Bad chain signature"
+severity = "high"
+fix = "Install the certificate again with the intermediates its CA issued it with."
+note = ""
+title = "Signature in the chain does not verify"
+why = "Clients reject a chain with a signature that does not verify."
+references = []
 
 [[class]]
 id = "kx-legacy-protocol"
@@ -66,13 +150,39 @@ references = [
 ]
 
 [[class]]
+id = "cert-p256-upper-ca"
+row = "P-256 upper CA"
+severity = "medium"
+fix = "Ask the CA or the provider that manages the certificate for a chain with no P-256 CA key, and install it."
+note = "P-384 and RSA CA keys keep these clients connecting but are not post-quantum."
+title = "P-256 CA above the issuer"
+why = "Browser and operating system vendors have announced the end of trust in public CAs with ECDSA P-256 keys, and a client that applies it needs another path to a trusted root."
+references = [
+    { label = "Chrome", url = "https://blog.google/security/keeping-https-connections-safe-in-chrome/" },
+    { label = "Chrome Root Program", url = "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" },
+    { label = "Microsoft Trusted Root Program", url = "https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" },
+    { label = "Microsoft Edge", url = "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" },
+    { label = "Apple Root Program", url = "https://github.com/apple/apple-root-program/blob/main/policy.md" },
+]
+
+[[class]]
+id = "cert-untrusted-issuer"
+row = "Untrusted chain"
+severity = "medium"
+fix = "Install the intermediates that the CA supplied, and check that the trust store in use has the root."
+note = ""
+title = "Chain does not lead to a trusted root"
+why = "No path was found from the certificates sent to a root of the trust store in use."
+references = []
+
+[[class]]
 id = "kx-hybrid-mlkem"
 row = "Hybrid ML-KEM"
 severity = "informational"
 fix = "Keep a hybrid ML-KEM key exchange group enabled in the TLS terminator configuration."
 note = ""
 title = "Hybrid ML-KEM accepted"
-why = "The key exchange of a connection that uses it is protected against harvest-now-decrypt-later."
+why = "The key exchange of a connection that uses it is designed to resist harvest-now-decrypt-later."
 references = [
     { label = "FIPS 203", url = "https://csrc.nist.gov/pubs/fips/203/final" },
     { label = "draft-ietf-tls-ecdhe-mlkem", url = "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" },
@@ -85,7 +195,7 @@ severity = "informational"
 fix = "Enable a hybrid ML-KEM key exchange group such as X25519MLKEM768 alongside the pure ML-KEM group in the TLS terminator configuration."
 note = ""
 title = "Pure ML-KEM accepted"
-why = "The key exchange of a connection that uses it is protected against harvest-now-decrypt-later."
+why = "The key exchange of a connection that uses it is designed to resist harvest-now-decrypt-later."
 references = [
     { label = "FIPS 203", url = "https://csrc.nist.gov/pubs/fips/203/final" },
 ]

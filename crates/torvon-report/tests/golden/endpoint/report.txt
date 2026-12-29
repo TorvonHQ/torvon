@@ -22,13 +22,14 @@ Torvon Scan 0.0.0 · endpoint · 5 targets
     issuer         Example CA
     valid          2026-01-02T00:00:00Z to 2027-03-04T00:00:00Z
     sha256         abababababababababababababababababababababababababababababababab
-    chain          invalid (untrusted-issuer), 2 certificates
+    chain          invalid (untrusted-issuer), 2 certificates                  MEDIUM
+    ca key         no P-256 key seen in the chain that was sent
     client         the server asked for a client certificate
   Terminator
     provider       matches Vercel (cdn), evidence: vercel-san
     note           Run `torvon scan endpoint` against the origin address from inside the network, using `--sni` for the host name.
   findings         kx-rsa-key-transport, kx-classical-only, kx-legacy-protocol,
-                   cert-classical-key
+                   cert-classical-key, cert-untrusted-issuer
 
 ── c.example:443 ── HIGH · partial
   Key exchange
@@ -95,10 +96,14 @@ Torvon Scan 0.0.0 · endpoint · 5 targets
     hosts: b.example:443
     why: In a handshake with ephemeral key exchange, the key only authenticates the server.
     fix: Plan to replace the certificate with one that has a post-quantum signature key once the clients and the issuer of this endpoint support it.
+  MEDIUM  cert-untrusted-issuer  Chain does not lead to a trusted root
+    hosts: b.example:443
+    why: No path was found from the certificates sent to a root of the trust store in use.
+    fix: Install the intermediates that the CA supplied, and check that the trust store in use has the root.
   INFORMATIONAL  kx-hybrid-mlkem  Hybrid ML-KEM accepted
     hosts: a-very-long-host-name-used-to-check-wrapping.service.internal.example:443,
            a.example:443
-    why: The key exchange of a connection that uses it is protected against harvest-now-decrypt-later.
+    why: The key exchange of a connection that uses it is designed to resist harvest-now-decrypt-later.
     fix: Keep a hybrid ML-KEM key exchange group enabled in the TLS terminator configuration.
 
 ── Not measured ──
@@ -109,8 +114,9 @@ Torvon Scan 0.0.0 · endpoint · 5 targets
   - Cipher suites, session resumption and client certificate authentication paths.
   - STARTTLS and protocols other than TLS.
   - Certificate revocation.
-  - Certificates other than the leaf, and leaf keys such as DSA, get no finding.
+  - Certificates of the chain are judged only for P-256 CA keys, weak RSA keys, RSA PKCS#1 v1.5 signatures with MD5 or SHA-1, ECDSA signatures with SHA-1 and the validation verdict, and leaf keys such as DSA get no key finding.
+  - Paths a client may build with certificates the server did not send, and certificates the server may hold for other clients.
   - secp384r1: no answer (reset) (c.example:443)
 
 ── Result ──
-  4 reached · 1 failed · 1 critical, 2 high, 2 medium, 2 informational   exit 1 (--fail-on high)
+  4 reached · 1 failed · 1 critical, 2 high, 3 medium, 2 informational   exit 1 (--fail-on high)

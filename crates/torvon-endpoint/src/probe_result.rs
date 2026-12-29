@@ -3,8 +3,12 @@
 use std::net::IpAddr;
 
 use crate::certificate_info::CertificateInfo;
+use crate::chain_path::ChainPath;
+use crate::p256_ca::P256Ca;
+use crate::public_trust::PublicTrust;
 use crate::target::Target;
 use crate::terminator::Terminator;
+use crate::trust::TrustSource;
 
 /// How the scan of one target ended (FR-019).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -177,6 +181,12 @@ pub struct ProbeResult {
     pub rsa_key_transport: Acceptance,
     /// The certificates the server sent, leaf first.
     pub chain: Vec<CertificateInfo>,
+    /// The certificates reached from the leaf.
+    pub chain_path: ChainPath,
+    /// What the policies of the leaf indicate.
+    pub public_trust: PublicTrust,
+    /// Whether a CA key of the chain is on P-256.
+    pub p256_ca: P256Ca,
     /// The response headers read as terminator evidence; never written to an output.
     pub response_headers: Vec<(String, String)>,
     /// What terminated the connection.
@@ -185,6 +195,8 @@ pub struct ProbeResult {
     pub validation: ChainValidation,
     /// Whether the server asked for a client certificate.
     pub client_auth_requested: bool,
+    /// Where the roots the chain was checked against come from. No output records it.
+    pub trust_source: TrustSource,
     /// The checks this version of the tool does not perform, by fixed name.
     pub not_measured: Vec<String>,
 }
@@ -203,10 +215,14 @@ impl ProbeResult {
             versions: Vec::new(),
             rsa_key_transport: Acceptance::NotMeasured("not tested"),
             chain: Vec::new(),
+            chain_path: ChainPath::default(),
+            public_trust: PublicTrust::NotIndicated,
+            p256_ca: P256Ca::default(),
             response_headers: Vec::new(),
             terminator: Terminator::Unknown,
             validation: ChainValidation::NotRun,
             client_auth_requested: false,
+            trust_source: TrustSource::System,
             not_measured: Vec::new(),
         }
     }

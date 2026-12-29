@@ -133,7 +133,7 @@ A team keeps a list of endpoints in a file and runs the scan after each deploy, 
 **Certificates**
 
 - **FR-011**: The command MUST report, for the leaf and each chain certificate the server sends: subject, issuer, key algorithm and size or curve, signature algorithm, validity dates, and SHA-256 fingerprint.
-- **FR-012**: An RSA, ECDSA or EdDSA leaf key MUST produce a medium finding. An ML-DSA or SLH-DSA key MUST be reported as post-quantum with informational severity.
+- **FR-012**: An RSA, ECDSA or EdDSA leaf key MUST produce a medium finding. An ML-DSA or SLH-DSA key MUST be reported as post-quantum with informational severity. A publicly trusted leaf whose chain has a P-256 CA key MUST also get `cert-p256-issuer` (high) or `cert-p256-upper-ca` (medium), as FR-006 of spec 013 says. Weak keys and signatures in the chain and a chain that does not validate get the findings of FR-018 and FR-020 of spec 013.
 - **FR-013**: Chain validation MUST use the system trust store, or `--ca-file` when given, and its result MUST be recorded without stopping the scan.
 - **FR-014**: No output MAY contain certificate bytes, private or public key bytes, or any secret.
 

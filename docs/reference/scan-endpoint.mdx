@@ -52,17 +52,56 @@ After the browser offer, one `HEAD /` is sent to read the response headers, unle
 | Rule id | Severity | When |
 |---|---|---|
 | `kx-rsa-key-transport` | critical | RSA key transport is accepted |
+| `cert-weak-key` | critical | A certificate of the chain has an RSA key under 2048 bits |
 | `kx-classical-only` | high | Every probed hybrid and pure ML-KEM offer was refused |
+| `kx-mlkem-not-negotiated` | high | An ML-KEM group was accepted and the offer modelled on a browser's completed with a classical group |
 | `kx-large-client-hello` | high | No hybrid group was accepted, a hybrid offer was reset or timed out, no large offer got an alert, and the X25519 offer completed |
+| `cert-p256-issuer` | high | The leaf indicates public trust and the CA that issued it has a P-256 key |
+| `cert-weak-signature` | high | A certificate of the chain that is not self-issued is signed with MD5 or SHA-1 |
+| `cert-expired` | high | The chain did not validate because a certificate is expired or not yet valid |
+| `cert-name-mismatch` | high | A server name was sent and the certificate does not have it |
+| `cert-bad-signature` | high | A signature in the chain does not verify |
 | `kx-legacy-protocol` | medium | TLS 1.0 or TLS 1.1 is accepted |
 | `cert-classical-key` | medium | The leaf certificate has an RSA, ECDSA or EdDSA key |
+| `cert-p256-upper-ca` | medium | The leaf indicates public trust and only a CA above the issuer has a P-256 key |
+| `cert-untrusted-issuer` | medium | No path leads to a trusted root, and the leaf indicates public trust or `--ca-file` was given |
 | `kx-hybrid-mlkem` | informational | A hybrid ML-KEM group was accepted |
 | `kx-pure-mlkem` | informational | A pure ML-KEM group was accepted and no hybrid group was |
 | `cert-post-quantum-key` | informational | The leaf certificate has an ML-DSA or SLH-DSA key |
 
 A target gets a `kx-` finding for every condition above that holds, so one problem does not hide another: a server that accepts RSA key transport and TLS 1.0 gets both. At most one of `kx-classical-only`, `kx-hybrid-mlkem` and `kx-pure-mlkem` applies. A condition that was not measured gives no finding. The `json`, `text` and `html` reports list the findings of a target from the most severe to the least, certificate findings included. The accepted versions are listed either way.
 
-Each finding carries one sentence on what to do. Only the leaf key gets a certificate finding; another key algorithm, such as DSA, gets none, and the rest of the chain is listed, not judged.
+Each finding carries one sentence on what to do. Only the leaf key gets a `cert-classical-key` or `cert-post-quantum-key` finding; another key algorithm, such as DSA, gets none.
+
+The weak key and weak signature findings look at the leaf and the CA certificates that link to it. Each is reported once per target, on the first certificate that has the problem, leaf first. The verifier gives one reason when a chain does not validate, so there is at most one finding for it. A wrong clock on the machine that scans may read as expired.
+
+Limits of these findings:
+
+- Signatures made with RSA-PSS, DSA or the older SHA-1 identifier are not judged.
+- An old SHA-1 cross-signed copy of a root that the server still sends is reported, even when clients end at the self-signed root.
+- There is no `cert-bad-signature` when a certificate on the chain has an RSA key under 2048 or over 8192 bits: the verifier rejects correct signatures made with such keys. The same verdict from a root of such a size that was not sent is still reported.
+- A CA with the same name as a trusted root and another key reads as `cert-bad-signature`, not as an untrusted issuer.
+- `--ca-file` replaces the system store, so a public target scanned with it reads as untrusted. A system that downloads roots on demand, such as Windows, may not have the root of a public site yet.
+
+## P-256 CA keys
+
+Several browser and operating system vendors have announced the end of trust in public CAs with ECDSA P-256 keys. The finding links to what each of them published. What the finding asks for is a certificate from a chain without P-256 CA keys; changing only the key of your own certificate does not do that. P-384 and RSA CA keys keep these clients connecting but are not post-quantum.
+
+A leaf indicates public trust when its certificate policies name one of the CA/Browser Forum reserved TLS identifiers: `2.23.140.1.2.1`, `2.23.140.1.2.2`, `2.23.140.1.2.3` or `2.23.140.1.1`. Without one there is no P-256 finding, and the report says the CA was not identified as public.
+
+The CA keys looked at are those of the CA certificates the server sends that link to the leaf, by name and key identifier, and those of the signers it does not send. For a signer that was not sent, the signature algorithm is the evidence: with public trust, ECDSA with SHA-256 reads as P-256. The report then adds `seen in a signature`. That is evidence and not proof, and no signature is checked.
+
+The `ca key` line under `chain` says what was found:
+
+| Line | Meaning |
+|---|---|
+| `P-256, the issuer of the certificate` | `cert-p256-issuer` |
+| `P-256 above the issuer` | `cert-p256-upper-ca` |
+| `no P-256 key seen in the chain that was sent` | No CA key seen is on P-256 |
+| `not measured` | The keys that would decide could not be read |
+| `..., CA not identified as public` | No reserved identifier: the CA key seen is shown, with no finding |
+
+A private CA that copies a reserved identifier is taken as public and gets a false alarm. A client may also build a path with certificates the server did not send.
 
 ## Text report
 
@@ -95,7 +134,7 @@ A block has the same groups for every measured target:
   findings         kx-classical-only, cert-classical-key
 ```
 
-A severity at the right of a line marks a fact that supports a finding. `OK` appears only on the accepted groups, RSA transport, versions and key lines, and only when everything on the line was measured. A target is marked `partial` when a check did not finish; the check reads `no answer` or `not measured`.
+The `ca key` line follows `chain` when a certificate was sent. The `signature`, `chain` and `ca key` lines never read `OK`. A severity at the right of a line marks a fact that supports a finding. `OK` appears only on the accepted groups, RSA transport, versions and key lines, and only when everything on the line was measured. A target is marked `partial` when a check did not finish; the check reads `no answer` or `not measured`.
 
 Only the leaf certificate is listed; `json`, `cbom` and `html` list the whole chain. With `--summary` the target blocks are left out. Color is used only when standard output and standard error are terminals, without `--out`, and neither `--no-color` nor `NO_COLOR` is set.
 
@@ -109,7 +148,7 @@ The page names your hosts, addresses and certificates. Decide who may read it be
 
 For each certificate the server sends, the output gives subject, issuer, key algorithm and size or curve, signature algorithm, validity dates and SHA-256 fingerprint. It never holds the certificate or its key. At most 16 certificates of a chain are reported.
 
-The chain is checked against the system trust store, or against `--ca-file`. The result is recorded and does not stop the scan or change the exit code. Revocation is not checked. On systems where `SSL_CERT_FILE` or `SSL_CERT_DIR` is set, those replace the system store.
+The chain is checked against the system trust store, or against `--ca-file`. The result is recorded and does not stop the scan. It changes the exit code only through a finding at or above `--fail-on`. Revocation is not checked. On systems where `SSL_CERT_FILE` or `SSL_CERT_DIR` is set, those replace the system store.
 
 ## Who ends the connection
 
@@ -138,7 +177,9 @@ Every output lists, for each target, the version and RSA key transport checks th
 - key exchange groups outside the probed set, such as `MLKEM512`, `secp521r1` and `x448`;
 - cipher suites, session resumption and client certificate authentication paths;
 - STARTTLS and protocols other than TLS;
-- certificate revocation.
+- certificate revocation;
+- anything about a certificate of the chain except a P-256 CA key, a weak RSA key, an RSA PKCS#1 v1.5 signature with MD5 or SHA-1, an ECDSA signature with SHA-1 and the validation verdict;
+- paths a client may build with certificates the server did not send, and certificates the server may hold for other clients.
 
 The version checks offer common ECDHE, DHE and RSA cipher suites. A server that accepts a version only with other suites reads as not accepting it. The same holds for RSA key transport, which is offered with AES and 3DES suites only.
 

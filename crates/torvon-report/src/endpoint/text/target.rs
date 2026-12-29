@@ -1,7 +1,7 @@
 //! The block of one target: the same groups with the same labels for every measured one.
 
 use torvon_cbom::Severity;
-use torvon_endpoint::{Acceptance, CertificateInfo, GroupAnswer};
+use torvon_endpoint::{About, Acceptance, CertificateInfo, GroupAnswer};
 
 use crate::display_text::visible;
 use crate::endpoint::model::{EndpointFinding, EndpointView};
@@ -74,7 +74,9 @@ fn transport_and_versions(view: &EndpointView, paint: Paint) -> Vec<String> {
 
 fn key_exchange(view: &EndpointView, paint: Paint) -> Vec<String> {
     let negotiated = view.negotiated.as_deref().unwrap_or("none observed");
-    let mut lines = vec!["  Key exchange".to_string(), row("negotiated", negotiated)];
+    let marker = finding_marker(view, &[overview::MLKEM_NOT_NEGOTIATED]);
+    let negotiated = paint.marked(row("negotiated", negotiated), marker);
+    let mut lines = vec!["  Key exchange".to_string(), negotiated];
     lines.extend(accepted_groups(view, paint));
     lines.extend(transport_and_versions(view, paint));
     let gaps: Vec<String> = overview::gaps(view).iter().map(|g| visible(g)).collect();
@@ -86,12 +88,18 @@ fn key_exchange(view: &EndpointView, paint: Paint) -> Vec<String> {
 
 /// The severity of the leaf key; `OK` for a key whose finding is only informational.
 fn key_marker(findings: &[EndpointFinding]) -> Option<Marker> {
-    let found = findings.iter().find(|finding| finding.about_certificate)?;
+    let found = findings.iter().find(|f| f.about == Some(About::LeafKey))?;
     Some(if found.severity == Severity::Informational {
         Marker::Ok
     } else {
         Marker::Severity(found.severity)
     })
+}
+
+/// The severity of the most severe finding about `about`; never `OK`.
+fn about_marker(findings: &[EndpointFinding], about: About) -> Option<Marker> {
+    let found = findings.iter().find(|f| f.about == Some(about))?;
+    Some(Marker::Severity(found.severity))
 }
 
 fn chain_words(view: &EndpointView) -> String {
@@ -102,18 +110,32 @@ fn chain_words(view: &EndpointView) -> String {
     format!("{result}{reason}, {count} certificate{plural}")
 }
 
+/// The `ca key` line. It carries the severity of the P-256 finding and never reads `OK`.
+fn ca_key(view: &EndpointView, paint: Paint) -> Option<String> {
+    let words = overview::ca_key_words(view.ca.as_ref()?);
+    let marker = about_marker(&view.findings, About::CaKey);
+    Some(paint.marked(row("ca key", &words), marker))
+}
+
 fn leaf_lines(view: &EndpointView, leaf: &CertificateInfo, paint: Paint) -> Vec<String> {
     let key = row("key", &overview::key_words(leaf));
     let valid = format!("{} to {}", leaf.not_before, leaf.not_after);
-    vec![
+    let signature = row("signature", &leaf.signature_algorithm);
+    let chain = row("chain", &chain_words(view));
+    let mut lines = vec![
         paint.marked(key, key_marker(&view.findings)),
-        row("signature", &leaf.signature_algorithm),
+        paint.marked(
+            signature,
+            about_marker(&view.findings, About::LeafSignature),
+        ),
         row("subject", &leaf.subject),
         row("issuer", &leaf.issuer_name),
         row("valid", &valid),
         row("sha256", &leaf.sha256),
-        row("chain", &chain_words(view)),
-    ]
+        paint.marked(chain, about_marker(&view.findings, About::Chain)),
+    ];
+    lines.extend(ca_key(view, paint));
+    lines
 }
 
 fn certificate(view: &EndpointView, paint: Paint) -> Vec<String> {

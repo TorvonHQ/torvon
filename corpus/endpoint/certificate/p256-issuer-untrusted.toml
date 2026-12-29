@@ -1,0 +1,9 @@
+# An untrusted chain changes nothing in the P-256 finding.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "issuer"
+p256_evidence = "certificate"
+validation = "untrusted-issuer"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-p256-issuer", "cert-classical-key", "cert-untrusted-issuer"]
+absent_classes = ["cert-p256-upper-ca", "cert-post-quantum-key"]

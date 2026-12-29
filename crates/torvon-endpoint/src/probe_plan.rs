@@ -12,6 +12,7 @@ use crate::probe_result::{Acceptance, ProbeResult, TargetStatus};
 use crate::probe_tally::Tally;
 use crate::progress::{ProbeProgress, ProbeStep};
 use crate::target::Target;
+use crate::trust::TrustSource;
 
 /// The name the progress line shows for the offer of a current browser.
 const BROWSER_OFFER: &str = "browser default";
@@ -49,6 +50,8 @@ pub struct Scanner<'a> {
     pub timeout: Duration,
     /// Whether the browser offer is followed by one `HEAD /` (FR-006).
     pub http_probe: bool,
+    /// Where the roots the probe checks chains against come from.
+    pub trust: TrustSource,
 }
 
 impl Scanner<'_> {
@@ -92,6 +95,7 @@ impl Scanner<'_> {
         }
         let mut result = tally.into_result(self.table, target);
         result.address = Some(address);
+        result.trust_source = self.trust;
         result.other_addresses = others.to_vec();
         result.not_measured = not_measured(self.table, &result);
         result

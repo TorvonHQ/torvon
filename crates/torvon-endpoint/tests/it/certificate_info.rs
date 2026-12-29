@@ -2,7 +2,7 @@
 
 use crate::der;
 
-use der::{named, signed, with_oid};
+use der::{named, rsa_of, signed, with_oid};
 use torvon_endpoint::certificate_info;
 
 #[test]
@@ -72,4 +72,24 @@ fn the_issuer_name_is_the_organization_and_common_name() {
     let der = named(&rcgen::PKCS_ECDSA_P256_SHA256, "only.example");
     assert_eq!(certificate_info(0, &der).issuer_name, "only.example");
     assert_eq!(certificate_info(0, b"junk").issuer_name, "unreadable");
+}
+
+#[test]
+fn an_rsa_size_that_cannot_be_read_is_no_size() {
+    let info = certificate_info(0, &rsa_of(0, "1.2.840.113549.1.1.11"));
+    assert_eq!(info.key_algorithm, "rsa");
+    assert_eq!(info.key_bits, None);
+}
+
+#[test]
+fn a_small_rsa_key_and_weak_signature_hashes_are_read() {
+    for (oid, name) in [
+        ("1.2.840.113549.1.1.4", "rsa-pkcs1-md5"),
+        ("1.2.840.113549.1.1.5", "rsa-pkcs1-sha1"),
+    ] {
+        let info = certificate_info(0, &rsa_of(128, oid));
+        assert_eq!(info.key_algorithm, "rsa");
+        assert_eq!(info.key_bits, Some(1024));
+        assert_eq!(info.signature_algorithm, name);
+    }
 }

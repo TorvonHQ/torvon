@@ -3,6 +3,7 @@
 use std::fmt::Write;
 
 use sha2::{Digest, Sha256};
+use x509_parser::der_parser::asn1_rs::Tag;
 use x509_parser::prelude::{ASN1Time, FromDer, GeneralName, X509Certificate, X509Name};
 use x509_parser::public_key::PublicKey;
 
@@ -50,11 +51,17 @@ pub fn certificate_info(position: usize, der: &[u8]) -> CertificateInfo {
     let key = certificate.public_key();
     let key_algorithm = oid_table::key_algorithm(&key.algorithm.algorithm.to_id_string());
     let key_bits = match key.parsed() {
-        Ok(PublicKey::RSA(rsa)) => u32::try_from(rsa.key_size()).ok(),
+        Ok(PublicKey::RSA(rsa)) => u32::try_from(rsa.key_size()).ok().filter(|bits| *bits > 0),
         _ => None,
     };
+    // A curve that is spelled out has a sequence here, not an identifier.
+    let named = key
+        .algorithm
+        .parameters
+        .as_ref()
+        .filter(|p| p.tag() == Tag::Oid);
     let curve = (key_algorithm == "ecdsa")
-        .then(|| key.algorithm.parameters.clone()?.oid().ok())
+        .then(|| named?.as_oid().ok())
         .flatten()
         .map(|oid| oid_table::curve(&oid.to_id_string()));
     let signature = certificate.signature_algorithm.algorithm.to_id_string();

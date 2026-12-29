@@ -1,0 +1,6 @@
+# A certificate without the server name asked for.
+chain = ["rsa"]
+validation = "name-mismatch"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-name-mismatch", "cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

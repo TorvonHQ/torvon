@@ -4,10 +4,13 @@
 
 mod certificate_findings;
 mod certificate_info;
+mod chain_path;
 mod der;
 mod groups_load;
 mod not_measured;
+mod p256_ca;
 mod probe_plan;
+mod public_trust;
 mod sanitise;
 mod scripted;
 mod target_file;

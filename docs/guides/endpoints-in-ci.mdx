@@ -23,7 +23,7 @@ The last line measures an origin directly, when a CDN or load balancer is in fro
 torvon scan endpoint --targets hosts.txt --format cbom,text --out ./report --fail-on high --strict
 ```
 
-- `--fail-on high` fails the job when an endpoint accepts none of the probed ML-KEM groups, when a hybrid offer is reset or times out while an X25519 offer completes, or on any other finding of that severity.
+- `--fail-on high` fails the job when an endpoint accepts none of the probed ML-KEM groups, when a hybrid offer is reset or times out while an X25519 offer completes, when an ML-KEM group is accepted but the offer modelled on a browser's uses a classical one, when a certificate that indicates public trust was issued by a CA with a P-256 key, when a chain has a weak RSA key or an MD5 or SHA-1 signature, is outside its validity period, does not name the host or has a signature that does not verify, or on any other finding of that severity.
 - `--strict` also fails it when a target was not measured, including a line that cannot be read or a name that does not resolve. It does not fail on a measured target with no finding. Without it, such a target does not change the exit code.
 
 ## GitHub Actions

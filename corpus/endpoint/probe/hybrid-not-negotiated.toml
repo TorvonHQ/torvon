@@ -1,0 +1,16 @@
+# A hybrid group is accepted and the browser offer completes with X25519.
+expect_class = "kx-mlkem-not-negotiated"
+expect_also = ["kx-hybrid-mlkem"]
+absent_classes = ["kx-classical-only", "kx-large-client-hello", "kx-legacy-protocol"]
+# The group an offer of more than one group completes with.
+negotiates = "X25519"
+
+[answers]
+X25519MLKEM768 = "accepted"
+SecP256r1MLKEM768 = "alert"
+SecP384r1MLKEM1024 = "alert"
+MLKEM768 = "alert"
+MLKEM1024 = "alert"
+X25519 = "accepted"
+secp256r1 = "alert"
+secp384r1 = "alert"

@@ -18,6 +18,9 @@ All names are public contract (constitution VII). All are additive; `torvon:cont
 | `torvon:chain-position` | certificate component | `0` = leaf |
 | `torvon:cert:<field>` | certificate component | `subject`, `issuer`, `key-algorithm`, `curve` (ECDSA only), `signature-algorithm`, `not-before`, `not-after`, `sha256`; subject, issuer and dates are also written as CycloneDX `certificateProperties` |
 | `torvon:validation` | certificate component (leaf) | `valid`, `invalid`, `not-verifiable`, `not-run`, with `torvon:validation-reason` |
+| `torvon:public-trust` | certificate component (leaf) | `indicated`, `not-indicated` |
+| `torvon:p256-ca` | same | `issuer`, `upper-ca`, `not-found`, `not-measured` |
+| `torvon:p256-ca-evidence` | same, with `issuer` or `upper-ca` | `certificate`, `signature-algorithm` |
 | `torvon:terminator` | key exchange component | provider name or `unknown` |
 | `torvon:terminator-kind` | same | `cdn`, `reverse-proxy`, `cloud-load-balancer`, absent when unknown |
 | `torvon:terminator-evidence:<n>` | same | evidence rule id |
@@ -43,4 +46,4 @@ Certificate DER or PEM, public or private key bytes, signature bytes, raw server
 
 ## Findings
 
-`rule-id` values (stable, listed in `taxonomy.toml`): `kx-rsa-key-transport`, `kx-classical-only`, `kx-legacy-protocol`, `kx-hybrid-mlkem`, `kx-pure-mlkem`, `kx-large-client-hello`, `cert-classical-key`, `cert-post-quantum-key`. The finding place is `endpoint`, written as `torvon:finding:<n>:endpoint` instead of `file`/`line`. `torvon validate` accepts either place and rejects a finding with both or neither.
+`rule-id` values (stable, listed in `taxonomy.toml`): `kx-rsa-key-transport`, `kx-classical-only`, `kx-legacy-protocol`, `kx-hybrid-mlkem`, `kx-pure-mlkem`, `kx-large-client-hello`, `cert-classical-key`, `cert-post-quantum-key`, `cert-p256-issuer`, `cert-p256-upper-ca`, `kx-mlkem-not-negotiated`, `cert-weak-key`, `cert-weak-signature`, `cert-expired`, `cert-name-mismatch`, `cert-bad-signature`, `cert-untrusted-issuer`. The finding place is `endpoint`, written as `torvon:finding:<n>:endpoint` instead of `file`/`line`. `torvon validate` accepts either place and rejects a finding with both or neither.

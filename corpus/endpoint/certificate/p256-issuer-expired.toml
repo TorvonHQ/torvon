@@ -1,0 +1,10 @@
+# The dates of the certificate change nothing in the P-256 finding.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "issuer"
+p256_evidence = "certificate"
+validation = "expired"
+not_after = "2026-01-03T00:00:00Z"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-p256-issuer", "cert-expired", "cert-classical-key"]
+absent_classes = ["cert-p256-upper-ca", "cert-post-quantum-key"]

@@ -1,21 +1,20 @@
-//! The certificate components of a target and the finding of its leaf.
+//! The certificate components of a target and their findings.
 
 use torvon_cbom::{
     endpoint_properties as names, AssetKind, CbomContent, ContractError, CryptoAsset,
-    EndpointAsset, Family, Place, Primitive,
+    EndpointAsset, Place, Primitive,
 };
 
-use crate::certificate_findings::CLASSICAL_KEY;
+use crate::certificate_finding::CertificateFinding;
 use crate::certificate_info::CertificateInfo;
 use crate::probe_result::{ChainValidation, ProbeResult};
-use crate::taxonomy_load::TaxonomyClass;
 use crate::to_cbom::finding;
 
 /// Adds one component per certificate, leaf first. `reference` is the target's prefix.
 pub(crate) fn add_certificates(
     content: &mut CbomContent,
     result: &ProbeResult,
-    leaf_class: Option<&TaxonomyClass>,
+    findings: &[CertificateFinding<'_>],
     reference: &str,
     place: &Place,
 ) -> Result<(), ContractError> {
@@ -33,21 +32,15 @@ pub(crate) fn add_certificates(
         });
         let index = content.assets.len();
         content.assets.push(asset);
-        if let Some(class) = leaf_class.filter(|_| certificate.position == 0) {
-            let family = (class.id == CLASSICAL_KEY).then(|| family_of(certificate));
-            content
-                .findings
-                .push(finding(index, class, place.clone(), family));
+        let own = findings
+            .iter()
+            .filter(|f| f.position == certificate.position);
+        for found in own {
+            let added = finding(index, found.class, place.clone(), found.family);
+            content.findings.push(added);
         }
     }
     Ok(())
-}
-
-fn family_of(leaf: &CertificateInfo) -> Family {
-    match leaf.key_algorithm.as_str() {
-        "rsa" => Family::Rsa,
-        _ => Family::EllipticCurve,
-    }
 }
 
 fn properties(result: &ProbeResult, certificate: &CertificateInfo) -> Vec<(String, String)> {
@@ -75,10 +68,22 @@ fn properties(result: &ProbeResult, certificate: &CertificateInfo) -> Vec<(Strin
     list.extend(certificate.curve.as_deref().map(|c| (names::CERT_CURVE, c)));
     if certificate.position == 0 {
         list.extend(validation(result.validation));
+        list.extend(ca_key(result));
     }
     list.into_iter()
         .map(|(name, value)| (name.to_string(), value.to_string()))
         .collect()
+}
+
+/// Public trust, the P-256 result and, when a key was found, its evidence.
+fn ca_key(result: &ProbeResult) -> Vec<(&'static str, &'static str)> {
+    let mut list = vec![
+        (names::PUBLIC_TRUST, result.public_trust.as_str()),
+        (names::P256_CA, result.p256_ca.result.as_str()),
+    ];
+    let evidence = result.p256_ca.evidence;
+    list.extend(evidence.map(|e| (names::P256_CA_EVIDENCE, e.as_str())));
+    list
 }
 
 /// The verdict and, when it is not simply valid or not run, why.

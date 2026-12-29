@@ -2,8 +2,9 @@
 
 use torvon_endpoint::{
     builtin_groups, builtin_taxonomy, not_probed, parse_target, Acceptance, Behaviour,
-    CertificateInfo, ChainValidation, GroupAnswer, ProbeKind, ProbeResult, TargetOrigin,
-    TargetStatus, Terminator, TerminatorKind, ValidationFailure,
+    CertificateInfo, ChainPath, ChainStep, ChainValidation, GroupAnswer, P256Ca, P256Result,
+    ProbeKind, ProbeResult, PublicTrust, TargetOrigin, TargetStatus, Terminator, TerminatorKind,
+    ValidationFailure,
 };
 use torvon_report::{EndpointReport, RunFacts};
 
@@ -72,9 +73,27 @@ pub fn certificate(position: usize, subject: &str, issuer: &str) -> CertificateI
     }
 }
 
+/// One certificate of a path.
+pub fn step(position: usize, signs_leaf: bool, signer_sent: bool) -> ChainStep {
+    ChainStep {
+        position,
+        signs_leaf,
+        self_issued: false,
+        signer_sent,
+    }
+}
+
 pub fn with_chain(mut result: ProbeResult) -> ProbeResult {
     result.chain = vec![certificate(0, "b.example", "Example CA")];
     result.validation = ChainValidation::Invalid(ValidationFailure::UntrustedIssuer);
+    result.chain_path = ChainPath {
+        steps: vec![step(0, false, false)],
+    };
+    result.public_trust = PublicTrust::Indicated;
+    result.p256_ca = P256Ca {
+        result: P256Result::NotFound,
+        evidence: None,
+    };
     result.terminator = Terminator::Recognized {
         provider: "Vercel".to_string(),
         kind: TerminatorKind::Cdn,
@@ -93,6 +112,9 @@ pub fn rich_results() -> Vec<ProbeResult> {
     worst
         .chain
         .push(certificate(1, "Example CA", "Example Root"));
+    worst.chain_path = ChainPath {
+        steps: vec![step(0, false, true), step(1, true, false)],
+    };
     worst.client_auth_requested = true;
 
     let mut partial = answered("c.example", &["X25519"]);

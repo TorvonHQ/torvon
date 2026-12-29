@@ -1,13 +1,16 @@
 //! What the outcomes of one target's probes say about it.
 
 use crate::certificate_info::{certificate_info, CertificateInfo};
+use crate::chain_path::{chain_path, MAX_CHAIN};
 use crate::first_reply::LegacyOffer;
 use crate::groups_load::GroupTable;
 use crate::not_measured::NOT_TESTED;
+use crate::p256_ca::p256_ca;
 use crate::probe::{CertificateBytes, ConnectFailure, Outcome, TlsVersion};
 use crate::probe_result::{
     Acceptance, Behaviour, ChainValidation, GroupAnswer, ProbeResult, TargetStatus,
 };
+use crate::public_trust::public_trust;
 use crate::target::Target;
 
 const NOT_CONNECTED: &str = "the connection could not be made";
@@ -119,7 +122,7 @@ impl Tally {
         result.versions = self.versions();
         result.rsa_key_transport = self.legacy_answer(LegacyOffer::RsaKeyTransport);
         result.client_auth_requested = self.client_auth_requested;
-        result.chain = read_chain(&self.chain);
+        read_certificates(&mut result, &self.chain);
         result.response_headers = self.headers;
         let browser = self.browser;
         result.validation = browser
@@ -132,10 +135,15 @@ impl Tally {
     }
 }
 
-/// The most certificates of a chain that are reported.
-const MAX_CHAIN: usize = 16;
+/// Everything that needs the certificate bytes, which are dropped with the tally.
+fn read_certificates(result: &mut ProbeResult, chain: &[CertificateBytes]) {
+    result.chain = read_chain(chain);
+    result.chain_path = chain_path(chain);
+    result.public_trust = public_trust(chain);
+    result.p256_ca = p256_ca(&result.chain_path, &result.chain, result.public_trust);
+}
 
-/// The metadata of each certificate; the bytes are dropped with the tally.
+/// The metadata of each certificate.
 fn read_chain(chain: &[CertificateBytes]) -> Vec<CertificateInfo> {
     chain
         .iter()

@@ -158,6 +158,7 @@ fn probe_all(targets: Vec<Target>, probing: &Probing<'_>, concurrency: usize) ->
             progress: probing.progress,
             timeout: probing.timeout,
             http_probe: probing.http_probe,
+            trust: probing.anchors.source(),
         },
         resolver: &resolver,
         providers: probing.providers,

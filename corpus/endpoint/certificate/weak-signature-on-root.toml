@@ -1,0 +1,7 @@
+# The signature of a self-issued root is not judged.
+chain = ["rsa", "rsa"]
+signatures = ["rsa-pkcs1-sha256", "rsa-pkcs1-sha1"]
+self_issued = [1]
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]
