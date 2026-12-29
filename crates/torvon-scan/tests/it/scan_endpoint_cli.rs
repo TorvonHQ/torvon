@@ -83,6 +83,16 @@ fn several_formats_are_written_to_the_directory() {
 }
 
 #[test]
+fn the_json_report_states_the_tool_line_of_the_version_option() {
+    let server = start(Options::default());
+    let (_, json) = run(server.port, &["--format", "json"]);
+    let version = torvon().arg("--version").output().expect("run torvon");
+    let line = String::from_utf8(version.stdout).expect("UTF-8");
+    let tool = format!("\"tool\":\"{}\"", line.trim());
+    assert!(json.contains(&tool), "{json}");
+}
+
+#[test]
 fn a_closed_port_is_not_measured_and_fails_only_with_strict() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
     let port = listener.local_addr().expect("address").port();

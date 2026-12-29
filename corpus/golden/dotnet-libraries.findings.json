@@ -1,4 +1,5 @@
 {
+  "$schema": "https://docs.torvon.io/schemas/findings/v1.json",
   "coverage": {
     "files_analyzed": 0,
     "files_with_parse_errors": 0,

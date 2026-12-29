@@ -74,6 +74,8 @@ torvon scan endpoint example.com --format text
 
 The report has, in order: a header with the tool version and the number of targets; a summary with one line per target, the worst first and failed targets last; one block per target; each rule that applies, once, with the targets, why it matters and its fix; what was not measured; and a result line with the reached and failed targets, the findings by severity, the exit code and `--fail-on`. It carries no date, so two runs against servers in the same state give the same text.
 
+The fields and the schema of the `json` report are on [JSON reports](/reference/json-reports).
+
 A block has the same groups for every measured target:
 
 ```text

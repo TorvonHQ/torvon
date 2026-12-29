@@ -125,6 +125,7 @@ pub fn rich_results() -> Vec<ProbeResult> {
 pub fn run_facts() -> RunFacts {
     RunFacts {
         tool_version: "0.0.0",
+        tool: "torvon 0.0.0 (REV) cyclonedx-1.6 rules-0".to_string(),
         timestamp: Some("2023-11-14T22:13:20Z".to_string()),
         exit_code: 1,
         fail_on: "high",

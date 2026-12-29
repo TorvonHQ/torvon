@@ -59,6 +59,7 @@ pub fn render_all(
     results: &[ProbeResult],
     table: &GroupTable,
     taxonomy: &Taxonomy,
+    tool: String,
 ) -> Result<Vec<RenderedFile>, CliError> {
     let stamp = stamp_of(options.formats)?;
     let mut rendered = Vec::new();
@@ -74,6 +75,7 @@ pub fn render_all(
     }
     let run = RunFacts {
         tool_version: env!("CARGO_PKG_VERSION"),
+        tool,
         timestamp: stamp.map(|stamp| stamp.timestamp().to_string()),
         exit_code: options.exit_code,
         fail_on: options.fail_on,

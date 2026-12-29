@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.torvon.io/schemas/endpoint/v1.json",
+  "title": "torvon.findings.json of scan endpoint, schema 1",
+  "type": "object",
+  "required": ["$schema", "schema", "tool", "targets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "tool": { "type": "string" },
+    "targets": { "type": "array", "items": { "$ref": "#/$defs/target" } }
+  },
+  "$defs": {
+    "text_or_null": { "type": ["string", "null"] },
+    "texts": { "type": "array", "items": { "type": "string" } },
+    "acceptance": { "type": "string", "examples": ["accepted", "not-accepted", "not-measured"] },
+    "target": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "sni",
+        "address",
+        "otherAddresses",
+        "status",
+        "reason",
+        "groups",
+        "versions",
+        "rsaKeyTransport",
+        "negotiatedGroup",
+        "clientAuthRequested",
+        "terminator",
+        "certificates",
+        "validation",
+        "findings",
+        "notMeasured"
+      ],
+      "properties": {
+        "endpoint": { "type": "string" },
+        "sni": { "$ref": "#/$defs/text_or_null" },
+        "address": { "$ref": "#/$defs/text_or_null" },
+        "otherAddresses": { "$ref": "#/$defs/texts" },
+        "status": {
+          "type": "string",
+          "examples": ["ok", "unreachable", "refused", "timeout", "tls-error", "invalid"]
+        },
+        "reason": { "type": "string" },
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "examples": [
+              "accepted",
+              "not-accepted:alert",
+              "not-accepted:closed",
+              "not-accepted:reset",
+              "not-accepted:timeout",
+              "not-accepted:older-version",
+              "not-measured"
+            ]
+          }
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/acceptance" }
+        },
+        "rsaKeyTransport": { "$ref": "#/$defs/acceptance" },
+        "negotiatedGroup": { "$ref": "#/$defs/text_or_null" },
+        "clientAuthRequested": { "type": "boolean" },
+        "terminator": { "$ref": "#/$defs/terminator" },
+        "certificates": { "type": "array", "items": { "$ref": "#/$defs/certificate" } },
+        "validation": {
+          "type": "object",
+          "required": ["result", "reason"],
+          "properties": {
+            "result": {
+              "type": "string",
+              "examples": ["valid", "invalid", "not-verifiable", "not-run"]
+            },
+            "reason": { "$ref": "#/$defs/text_or_null" }
+          }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "notMeasured": { "$ref": "#/$defs/texts" }
+      }
+    },
+    "terminator": {
+      "type": "object",
+      "required": ["provider", "note"],
+      "properties": {
+        "provider": { "type": "string" },
+        "note": { "$ref": "#/$defs/text_or_null" },
+        "kind": {
+          "type": "string",
+          "examples": ["cdn", "reverse-proxy", "cloud-load-balancer"]
+        },
+        "evidence": { "$ref": "#/$defs/texts" },
+        "originNotMeasured": { "type": "boolean" }
+      }
+    },
+    "certificate": {
+      "type": "object",
+      "required": [
+        "position",
+        "subject",
+        "issuer",
+        "keyAlgorithm",
+        "keyBits",
+        "curve",
+        "signatureAlgorithm",
+        "notBefore",
+        "notAfter",
+        "sha256"
+      ],
+      "properties": {
+        "position": { "type": "integer", "minimum": 0 },
+        "subject": { "type": "string" },
+        "issuer": { "type": "string" },
+        "keyAlgorithm": { "type": "string" },
+        "keyBits": { "type": ["integer", "null"], "minimum": 0 },
+        "curve": { "$ref": "#/$defs/text_or_null" },
+        "signatureAlgorithm": { "type": "string" },
+        "notBefore": { "type": "string" },
+        "notAfter": { "type": "string" },
+        "sha256": { "type": "string" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["ruleId", "class", "severity", "fix", "note"],
+      "properties": {
+        "ruleId": { "type": "string" },
+        "class": { "type": "string" },
+        "severity": {
+          "type": "string",
+          "examples": ["critical", "high", "medium", "low", "informational"]
+        },
+        "fix": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

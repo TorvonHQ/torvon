@@ -38,7 +38,7 @@ pub fn dispatch(
             source: ScanSource::Endpoint(args),
         } => {
             let color = colored(presentation);
-            scan_endpoint::run(&args, quiet, color)
+            scan_endpoint::run(&args, quiet, color, rules.catalogue_len())
         }
         Command::Validate(args) => validate::run(&args, quiet),
         Command::Rules {

@@ -1,4 +1,5 @@
-//! The JSON report of an endpoint scan: compact and one final newline.
+//! The JSON report of an endpoint scan: compact and one final newline. The shape is in
+//! `schemas/endpoint-v1.schema.json`.
 
 use serde_json::{json, Map, Value};
 use torvon_endpoint::{acceptance_text, answer_text};
@@ -6,7 +7,14 @@ use torvon_endpoint::{acceptance_text, answer_text};
 use super::certificate_json::certificates;
 use super::model::{EndpointFinding, EndpointReport, EndpointView};
 use super::EndpointReporter;
+use crate::display_text::visible;
 use crate::error::ReportError;
+
+/// The `schema` number of the document, independent of the findings number. A removal or a
+/// change of meaning is a new number.
+const SCHEMA_NUMBER: u32 = 1;
+/// The address of the schema of this number. Nothing fetches it.
+const SCHEMA_ADDRESS: &str = "https://docs.torvon.io/schemas/endpoint/v1.json";
 
 /// The JSON report.
 #[derive(Debug, Clone, Copy)]
@@ -15,7 +23,13 @@ pub struct EndpointJsonReporter;
 impl EndpointReporter for EndpointJsonReporter {
     fn render(&self, report: &EndpointReport) -> Result<String, ReportError> {
         let targets: Vec<Value> = report.targets.iter().map(target).collect();
-        Ok(format!("{}\n", json!({"targets": targets})))
+        let document = json!({
+            "$schema": SCHEMA_ADDRESS,
+            "schema": SCHEMA_NUMBER,
+            "targets": targets,
+            "tool": visible(&report.run.tool),
+        });
+        Ok(format!("{document}\n"))
     }
 }
 

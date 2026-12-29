@@ -20,12 +20,7 @@ fn parse(text: &str) -> Value {
 }
 
 fn schema_errors(document: &Value) -> Vec<String> {
-    let schema: Value = serde_json::from_str(SCHEMA).expect("schema is JSON");
-    let validator = jsonschema::validator_for(&schema).expect("schema compiles");
-    validator
-        .iter_errors(document)
-        .map(|error| error.to_string())
-        .collect()
+    crate::schema_check::strict_errors(SCHEMA, document)
 }
 
 fn sample() -> Report {
@@ -45,9 +40,9 @@ fn sample() -> Report {
 fn the_document_is_json_with_sorted_keys_two_space_indent_and_one_trailing_newline() {
     let text = render(&sample());
     assert!(text.ends_with("}\n") && !text.ends_with("\n\n"));
-    assert!(text.starts_with("{\n  \"coverage\": {"), "{}", &text[..40]);
+    assert!(text.starts_with("{\n  \"$schema\": "), "{}", &text[..40]);
     let tops: Vec<usize> = [
-        "coverage", "findings", "groups", "schema", "summary", "tool",
+        "$schema", "coverage", "findings", "groups", "schema", "summary", "tool",
     ]
     .iter()
     .map(|key| text.find(&format!("\n  \"{key}\":")).expect("key present"))
