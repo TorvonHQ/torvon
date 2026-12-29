@@ -9,6 +9,8 @@ use crate::transport_failure::large_client_hello_failed;
 pub(crate) const CLASSICAL_ONLY: &str = "kx-classical-only";
 /// The id of the row for a server that accepts RSA key transport.
 pub(crate) const RSA_KEY_TRANSPORT: &str = "kx-rsa-key-transport";
+/// The id of the row for a server that accepts an ML-KEM group and negotiates a classical one.
+pub const MLKEM_NOT_NEGOTIATED: &str = "kx-mlkem-not-negotiated";
 
 /// The findings of one target's key exchange.
 #[derive(Debug, Clone)]
@@ -69,12 +71,23 @@ fn row_ids(result: &ProbeResult, table: &GroupTable) -> Vec<&'static str> {
     [
         rsa.then_some(RSA_KEY_TRANSPORT),
         group_row(result, table),
+        mlkem_not_negotiated(result, table).then_some(MLKEM_NOT_NEGOTIATED),
         accepts_legacy_version(result).then_some("kx-legacy-protocol"),
         large_client_hello_failed(result, table).then_some("kx-large-client-hello"),
     ]
     .into_iter()
     .flatten()
     .collect()
+}
+
+/// Whether an ML-KEM group is accepted and the browser offer completed with a classical one.
+fn mlkem_not_negotiated(result: &ProbeResult, table: &GroupTable) -> bool {
+    let negotiated = result.default_negotiated.as_deref();
+    let classical = negotiated
+        .and_then(|name| table.group(name))
+        .is_some_and(|group| group.class == GroupClass::Classical);
+    let accepted = |class| support(result, table, class) == Support::Accepted;
+    classical && (accepted(GroupClass::HybridMlkem) || accepted(GroupClass::PureMlkem))
 }
 
 /// The row the group answers support. A group that was not measured supports nothing.

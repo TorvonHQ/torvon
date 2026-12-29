@@ -27,6 +27,7 @@ fn scan(server: &Server) -> ProbeResult {
         progress: &NoProbeProgress,
         timeout: Duration::from_secs(3),
         http_probe: false,
+        trust: torvon_endpoint::TrustSource::System,
     };
     scanner.scan(
         target(server.port),

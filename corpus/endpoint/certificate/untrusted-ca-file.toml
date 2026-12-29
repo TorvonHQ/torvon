@@ -1,0 +1,7 @@
+# No path to the roots of --ca-file.
+chain = ["rsa"]
+validation = "untrusted-issuer"
+trust_source = "file"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key", "cert-untrusted-issuer"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca"]

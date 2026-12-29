@@ -1,5 +1,7 @@
-# Only pure ML-KEM and a classical group are accepted.
-expect_class = "kx-pure-mlkem"
+# Only pure ML-KEM and a classical group are accepted. The browser offer has no pure group,
+# so it completes with the classical one.
+expect_class = "kx-mlkem-not-negotiated"
+expect_also = ["kx-pure-mlkem"]
 absent_classes = ["kx-classical-only", "kx-hybrid-mlkem"]
 
 [answers]

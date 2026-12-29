@@ -2,7 +2,7 @@
 
 use torvon_report::{EndpointHtmlReporter, EndpointReport, EndpointReporter};
 
-use crate::endpoint_fixture::{report_of, rich_results};
+use crate::endpoint_fixture::{answered, report_of, rich_results};
 
 fn page_of(report: &EndpointReport) -> String {
     EndpointHtmlReporter.render(report).expect("render")
@@ -122,4 +122,13 @@ fn two_instants_differ_only_in_the_date() {
         page_of(&first),
         page_of(&second).replace("2024-01-01T00:00:00Z", "2023-11-14T22:13:20Z")
     );
+}
+
+#[test]
+fn the_summary_says_ml_kem_is_accepted_and_not_negotiated() {
+    let mut target = answered("a.example", &["X25519MLKEM768", "X25519"]);
+    target.default_negotiated = Some("X25519".to_string());
+    let page = page_of(&report_of(&[target]));
+    let cell = "<td>X25519, ML-KEM accepted and not negotiated</td>";
+    assert!(page.contains(cell), "{page}");
 }

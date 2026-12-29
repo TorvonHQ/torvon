@@ -1,0 +1,8 @@
+# A P-256 CA above the issuer whose certificate was sent.
+chain = ["ecdsa", "ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "upper-ca"
+p256_evidence = "certificate"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key", "cert-p256-upper-ca"]
+absent_classes = ["cert-p256-issuer", "cert-post-quantum-key"]

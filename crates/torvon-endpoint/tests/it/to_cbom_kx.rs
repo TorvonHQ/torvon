@@ -86,3 +86,17 @@ fn every_condition_of_a_target_is_a_finding_on_its_component() {
         ]
     );
 }
+
+#[test]
+fn ml_kem_accepted_and_not_negotiated_marks_the_tls_component() {
+    let text = text_of(scan(&Scripted::new(fixture("hybrid-not-negotiated"))));
+    assert_eq!(validate_cbom(text.as_bytes()), Verdict::Valid, "{text}");
+    let document: Value = serde_json::from_str(&text).expect("JSON");
+    let component = &document["components"][0];
+    let field = |n: usize, name: &str| property(component, &format!("torvon:finding:{n}:{name}"));
+    let index = |id: &str| (0..2).find(|n| field(*n, "rule-id") == Some(id));
+    let found = index("kx-mlkem-not-negotiated").expect("the finding");
+    assert_eq!(field(found, "pqc"), Some("vulnerable"));
+    assert_eq!(field(found, "family"), Some("elliptic-curve"));
+    assert!(index("kx-hybrid-mlkem").is_some());
+}

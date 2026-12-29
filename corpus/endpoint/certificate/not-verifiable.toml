@@ -1,0 +1,6 @@
+# A chain that could not be checked is not a finding.
+chain = ["rsa"]
+validation = "not-verifiable"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

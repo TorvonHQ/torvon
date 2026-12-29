@@ -230,3 +230,101 @@ fn the_html_page_takes_the_run_date_from_source_date_epoch() {
     assert!(page.contains("1970-01-01T00:00:01Z"), "{page}");
     assert!(page.contains("Exit code 1 (--fail-on high)"), "{page}");
 }
+
+/// A server that negotiates a hybrid group, so no key exchange finding is high.
+fn serving(identity: Identity) -> torvon_net::test_server::Server {
+    start(Options {
+        groups: vec![kx_group::X25519MLKEM768, kx_group::X25519],
+        identity,
+        ..Options::default()
+    })
+}
+
+#[test]
+fn a_public_certificate_from_a_p256_issuer_fails_the_gate() {
+    let server = serving(Identity::P256Issuer { public: true });
+    let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
+    assert_eq!(code, Some(1), "{text}");
+    assert!(text.contains("cert-p256-issuer"), "{text}");
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("ca key "))
+        .unwrap_or_default();
+    assert!(
+        line.contains("ca key         P-256, the issuer of the certificate"),
+        "{text}"
+    );
+    assert!(line.ends_with("HIGH"), "{text}");
+    let (_, cbom) = run(server.port, &[]);
+    assert_eq!(
+        torvon_cbom::validate_cbom(cbom.as_bytes()),
+        torvon_cbom::Verdict::Valid
+    );
+    assert!(
+        cbom.contains("{\"name\":\"torvon:p256-ca\",\"value\":\"issuer\"}"),
+        "{cbom}"
+    );
+}
+
+/// Scans a serving chain as text with `--fail-on high`, with and without its root trusted.
+fn gated(server: &torvon_net::test_server::Server) -> [(Option<i32>, String); 2] {
+    let folder = tempfile::tempdir().expect("a directory");
+    let ca = folder.path().join("ca.pem");
+    std::fs::write(&ca, server.ca_pem.as_deref().expect("a test CA")).expect("write");
+    let args = ["--format", "text", "--fail-on", "high"];
+    let trusted = [&args[..], &["--ca-file", ca.to_str().expect("UTF-8 path")]].concat();
+    [run(server.port, &args), run(server.port, &trusted)]
+}
+
+#[test]
+fn a_ca_not_identified_as_public_raises_no_alarm() {
+    let server = serving(Identity::P256Issuer { public: false });
+    for (code, text) in gated(&server) {
+        assert_eq!(code, Some(0), "{text}");
+        assert!(!text.contains("cert-p256-"), "{text}");
+        assert!(
+            text.contains("ecdsa P-256 (issuer), CA not identified as public"),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_p256_ca_above_the_issuer_is_reported_without_failing_the_gate() {
+    let server = serving(Identity::P256Root { public: true });
+    let (code, text) = run(server.port, &["--format", "text", "--fail-on", "high"]);
+    assert_eq!(code, Some(0), "{text}");
+    assert!(text.contains("cert-p256-upper-ca"), "{text}");
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("ca key "))
+        .unwrap_or_default();
+    assert!(
+        line.contains("P-256 above the issuer, seen in a signature"),
+        "{text}"
+    );
+    assert!(line.ends_with("MEDIUM"), "{text}");
+}
+
+#[test]
+fn an_expired_leaf_is_a_finding_under_its_own_root() {
+    let server = serving(Identity::ExpiredLeaf);
+    let [_, (code, text)] = gated(&server);
+    assert_eq!(code, Some(1), "{text}");
+    assert!(text.contains("cert-expired"), "{text}");
+}
+
+#[test]
+fn an_internal_ca_is_untrusted_only_against_a_given_ca_file() {
+    let server = serving(Identity::P256Issuer { public: false });
+    // A root with another name; one with the same name and another key reads as a bad signature.
+    let other = serving(Identity::SignedByTestCa);
+    let folder = tempfile::tempdir().expect("a directory");
+    let ca = folder.path().join("other.pem");
+    std::fs::write(&ca, other.ca_pem.as_deref().expect("a test CA")).expect("write");
+    let (_, system) = run(server.port, &["--format", "text"]);
+    assert!(!system.contains("cert-untrusted-issuer"), "{system}");
+    let ca = ca.to_str().expect("UTF-8 path");
+    let (_, given) = run(server.port, &["--format", "text", "--ca-file", ca]);
+    assert!(given.contains("cert-untrusted-issuer"), "{given}");
+}

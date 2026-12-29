@@ -69,6 +69,12 @@ pub mod endpoint {
     pub const CERT_NOT_AFTER: &str = "torvon:cert:not-after";
     /// SHA-256 of the certificate.
     pub const CERT_SHA256: &str = "torvon:cert:sha256";
+    /// Whether the policies of the leaf indicate public trust, on the leaf.
+    pub const PUBLIC_TRUST: &str = "torvon:public-trust";
+    /// Where a P-256 CA key was found in the chain, on the leaf.
+    pub const P256_CA: &str = "torvon:p256-ca";
+    /// What the P-256 result rests on; only when a key was found.
+    pub const P256_CA_EVIDENCE: &str = "torvon:p256-ca-evidence";
     /// Verdict of the chain validation, on the leaf.
     pub const VALIDATION: &str = "torvon:validation";
     /// The reason of the validation verdict.

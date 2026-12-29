@@ -26,6 +26,8 @@ fn every_fixture_gets_the_classes_it_expects_and_none_it_forbids() {
         "rsa-key-transport",
         "legacy-protocol",
         "legacy-classical",
+        "hybrid-not-negotiated",
+        "secp256r1mlkem768-not-negotiated",
     ] {
         let server = fixture(name);
         let expected: Vec<String> = std::iter::once(server.expect_class.clone())
@@ -115,16 +117,21 @@ fn a_dropped_large_client_hello_keeps_the_taxonomy_order() {
 }
 
 #[test]
-fn the_most_severe_finding_of_each_fixture_is_unchanged() {
+fn each_fixture_has_the_most_severe_finding_it_should() {
     for (name, most_severe) in [
         ("hybrid", "kx-hybrid-mlkem"),
-        ("pure-mlkem", "kx-pure-mlkem"),
+        ("pure-mlkem", "kx-mlkem-not-negotiated"),
         ("classical-only", "kx-classical-only"),
         ("tls12-only", "kx-classical-only"),
         ("hybrid-offer-reset", "kx-large-client-hello"),
         ("rsa-key-transport", "kx-rsa-key-transport"),
         ("legacy-protocol", "kx-legacy-protocol"),
         ("legacy-classical", "kx-classical-only"),
+        ("hybrid-not-negotiated", "kx-mlkem-not-negotiated"),
+        (
+            "secp256r1mlkem768-not-negotiated",
+            "kx-mlkem-not-negotiated",
+        ),
     ] {
         let found = classes_of(&scan(&Scripted::new(fixture(name))));
         assert_eq!(
@@ -133,4 +140,11 @@ fn the_most_severe_finding_of_each_fixture_is_unchanged() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn a_browser_offer_that_did_not_complete_says_nothing_about_negotiation() {
+    let mut result = scan(&Scripted::new(fixture("hybrid-not-negotiated")));
+    result.default_negotiated = None;
+    assert_eq!(classes_of(&result), ["kx-hybrid-mlkem"]);
 }

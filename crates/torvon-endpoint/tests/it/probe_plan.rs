@@ -86,6 +86,7 @@ fn every_probe_reports_how_it_was_answered() {
         progress: &events,
         timeout: Duration::from_secs(1),
         http_probe: false,
+        trust: torvon_endpoint::TrustSource::System,
     };
     let address = ["192.0.2.1".parse().expect("an address")];
     scanner.scan(target, &address, Position { index: 1, count: 1 });

@@ -1,0 +1,6 @@
+# RSA-PSS is not judged as weak.
+chain = ["rsa", "rsa"]
+signatures = ["rsa-pss", "rsa-pss"]
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

@@ -1,0 +1,7 @@
+# A key of 8192 bits is the largest the verifier accepts, so its verdict stands.
+chain = ["rsa", "rsa"]
+key_bits = [2048, 8192]
+validation = "bad-signature"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-bad-signature", "cert-classical-key"]
+absent_classes = ["cert-p256-issuer", "cert-weak-key", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-p256-upper-ca", "cert-untrusted-issuer"]

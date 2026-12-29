@@ -27,6 +27,7 @@ fn scan_within(port: u16, timeout: Duration) -> ProbeResult {
         progress: &NoProbeProgress,
         timeout,
         http_probe: false,
+        trust: torvon_endpoint::TrustSource::System,
     };
     let target =
         parse_target(&format!("127.0.0.1:{port}"), TargetOrigin::Argument(0)).expect("a target");

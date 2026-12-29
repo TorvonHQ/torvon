@@ -9,14 +9,15 @@ use crate::target::Target;
 pub(crate) const NOT_TESTED: &str = "not tested";
 
 /// What no endpoint scan looks at, whatever it answers.
-const LIMITS: [&str; 7] = [
+const LIMITS: [&str; 8] = [
     "The origin server behind a CDN or proxy that ends the TLS connection.",
     "Addresses of a name other than the one probed.",
     "Key exchange groups outside the probed set, such as MLKEM512, secp521r1 and x448.",
     "Cipher suites, session resumption and client certificate authentication paths.",
     "STARTTLS and protocols other than TLS.",
     "Certificate revocation.",
-    "Certificates other than the leaf, and leaf keys such as DSA, get no finding.",
+    "Certificates of the chain are judged only for P-256 CA keys, weak RSA keys, RSA PKCS#1 v1.5 signatures with MD5 or SHA-1, ECDSA signatures with SHA-1 and the validation verdict, and leaf keys such as DSA get no key finding.",
+    "Paths a client may build with certificates the server did not send, and certificates the server may hold for other clients.",
 ];
 
 /// The checks not performed for `result`, in a fixed order: the legacy checks without an

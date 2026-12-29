@@ -70,6 +70,8 @@ A CBOM from [`scan endpoint`](/reference/scan-endpoint) has one TLS `protocol` c
 | `torvon:group:<name>`, `torvon:negotiated-group`, `torvon:version:<version>`, `torvon:rsa-key-transport` | Key exchange and protocol answers |
 | `torvon:terminator`, `torvon:terminator-kind`, `torvon:terminator-evidence:<n>`, `torvon:origin-not-measured` | Provider in front |
 | `torvon:chain-position`, `torvon:validation`, `torvon:validation-reason`, `torvon:cert:<field>` | Certificate metadata |
+| `torvon:public-trust`, `torvon:p256-ca`, `torvon:p256-ca-evidence` | On the leaf certificate: `indicated` or `not-indicated`; `issuer`, `upper-ca`, `not-found` or `not-measured`; and, when a P-256 key was found, `certificate` or `signature-algorithm` |
+| `torvon:finding:<n>:*` | On the TLS component, the `kx-` findings; on a certificate component, the `cert-` findings. Weak keys and weak signatures are on the certificate that has them; chain verdicts are on the leaf, not marked as quantum-vulnerable |
 | `torvon:client-auth-requested`, `torvon:other-address:<n>`, `torvon:not-measured:<n>` | Other facts and what was not tested |
 
 ## Quantum-vulnerable marks

@@ -23,6 +23,9 @@ pub struct Fixture {
     #[serde(default)]
     pub tls_version: Option<String>,
     pub answers: BTreeMap<String, String>,
+    /// The group an offer of more than one group completes with.
+    #[serde(default)]
+    pub negotiates: Option<String>,
     /// What the legacy checks answer; a check that is not listed is refused.
     #[serde(default)]
     pub legacy: BTreeMap<String, String>,
@@ -101,6 +104,10 @@ impl HandshakeProbe for Scripted {
         {
             return Outcome::Refused(behaviour(word));
         }
+        let preferred = self.fixture.negotiates.as_deref();
+        if let Some(group) = preferred.filter(|_| request.groups.len() > 1) {
+            return completed(group, version);
+        }
         match request
             .groups
             .iter()
@@ -139,6 +146,7 @@ pub fn scan(probe: &Scripted) -> ProbeResult {
         progress: &NoProbeProgress,
         timeout: Duration::from_secs(1),
         http_probe: false,
+        trust: torvon_endpoint::TrustSource::System,
     };
     let addresses = ["192.0.2.1".parse().expect("an address")];
     scanner.scan(target, &addresses, Position { index: 1, count: 1 })

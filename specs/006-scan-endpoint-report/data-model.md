@@ -10,8 +10,8 @@ New fields: `title`, `why` (one sentence), `references` (list of `{label, url}`,
 | kx-large-client-hello | Large ClientHello dropped | Clients that offer a hybrid group send a large first message and may fail to connect. | draft-ietf-tls-ecdhe-mlkem |
 | kx-legacy-protocol | TLS 1.0 or 1.1 accepted | Old protocol versions stay available to any client that asks for them. | RFC 8996 |
 | cert-classical-key | Classical certificate key | In a handshake with ephemeral key exchange, the key only authenticates the server. | FIPS 204 |
-| kx-hybrid-mlkem | Hybrid ML-KEM accepted | The key exchange of a connection that uses it is protected against harvest-now-decrypt-later. | FIPS 203, draft-ietf-tls-ecdhe-mlkem |
-| kx-pure-mlkem | Pure ML-KEM accepted | The key exchange of a connection that uses it is protected against harvest-now-decrypt-later. | FIPS 203 |
+| kx-hybrid-mlkem | Hybrid ML-KEM accepted | The key exchange of a connection that uses it is designed to resist harvest-now-decrypt-later. | FIPS 203, draft-ietf-tls-ecdhe-mlkem |
+| kx-pure-mlkem | Pure ML-KEM accepted | The key exchange of a connection that uses it is designed to resist harvest-now-decrypt-later. | FIPS 203 |
 | cert-post-quantum-key | Post-quantum certificate key | The certificate key uses a post-quantum signature algorithm. | FIPS 204, FIPS 205 |
 
 ## Report model (`torvon-report`)

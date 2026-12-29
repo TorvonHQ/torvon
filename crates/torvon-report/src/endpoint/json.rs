@@ -1,7 +1,7 @@
 //! The JSON report of an endpoint scan: compact and one final newline.
 
 use serde_json::{json, Map, Value};
-use torvon_endpoint::{acceptance_text, answer_text};
+use torvon_endpoint::{acceptance_text, answer_text, P256Evidence};
 
 use super::certificate_json::certificates;
 use super::model::{EndpointFinding, EndpointReport, EndpointView};
@@ -57,6 +57,9 @@ fn target(view: &EndpointView) -> Value {
         "clientAuthRequested": view.client_auth_requested,
         "terminator": terminator(view),
         "certificates": certificates(view),
+        "publicTrust": view.ca.as_ref().map(|ca| ca.public_trust.as_str()),
+        "p256Ca": view.ca.as_ref().map(|ca| ca.result.as_str()),
+        "p256CaEvidence": view.ca.as_ref().and_then(|ca| ca.evidence).map(P256Evidence::as_str),
         "validation": {"result": view.validation.0, "reason": view.validation.1},
         "findings": findings,
         "notMeasured": view.not_measured,

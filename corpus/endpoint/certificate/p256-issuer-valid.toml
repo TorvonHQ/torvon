@@ -1,0 +1,9 @@
+# A valid chain has the same finding.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "issuer"
+p256_evidence = "certificate"
+validation = "valid"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-p256-issuer", "cert-classical-key"]
+absent_classes = ["cert-p256-upper-ca", "cert-post-quantum-key"]

@@ -4,8 +4,9 @@ use std::collections::HashMap;
 
 use torvon_cbom::Severity;
 use torvon_endpoint::{
-    findings_of, Acceptance, CertificateInfo, GroupAnswer, GroupClass, GroupTable, ProbeKind,
-    ProbeResult, Reference, Taxonomy, TaxonomyClass, Terminator,
+    findings_of, issuer_position, About, Acceptance, CertificateInfo, GroupAnswer, GroupClass,
+    GroupTable, P256Evidence, P256Result, ProbeKind, ProbeResult, PublicTrust, Reference, Taxonomy,
+    TaxonomyClass, Terminator,
 };
 
 /// One finding of one target.
@@ -29,8 +30,8 @@ pub struct EndpointFinding {
     pub references: Vec<Reference>,
     /// The position of the class in the taxonomy.
     pub rank: usize,
-    /// Whether it is about the leaf certificate and not the key exchange.
-    pub about_certificate: bool,
+    /// What a certificate finding is about; `None` for one about the key exchange.
+    pub about: Option<About>,
 }
 
 /// A recognized terminator and what it left unmeasured.
@@ -74,6 +75,23 @@ pub struct RunFacts {
     pub strict_failed: bool,
 }
 
+/// What is known about the CA keys of a chain.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaView {
+    /// What the policies of the leaf indicate.
+    pub public_trust: PublicTrust,
+    /// Where a P-256 key was found.
+    pub result: P256Result,
+    /// What the result rests on.
+    pub evidence: Option<P256Evidence>,
+    /// Whether the leaf could be read.
+    pub leaf_readable: bool,
+    /// Whether the leaf is its own issuer.
+    pub self_issued_leaf: bool,
+    /// The sent certificate that signs the leaf, when one was sent.
+    pub issuer: Option<CertificateInfo>,
+}
+
 /// One target.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EndpointView {
@@ -109,6 +127,8 @@ pub struct EndpointView {
     pub unidentified_note: Option<String>,
     /// The certificates the server sent, leaf first.
     pub certificates: Vec<CertificateInfo>,
+    /// The CA keys of the chain; `None` without a certificate.
+    pub ca: Option<CaView>,
     /// The verdict of the chain validation and, when there is one, its reason.
     pub validation: (&'static str, Option<&'static str>),
     /// Every finding, about the key exchange and the leaf key, the most severe first.
@@ -156,7 +176,7 @@ fn name_shared_addresses(views: &mut [EndpointView]) {
     }
 }
 
-fn finding(class: &TaxonomyClass, taxonomy: &Taxonomy, about_certificate: bool) -> EndpointFinding {
+fn finding(class: &TaxonomyClass, taxonomy: &Taxonomy, about: Option<About>) -> EndpointFinding {
     let rank = taxonomy.classes().iter().position(|c| c.id == class.id);
     EndpointFinding {
         id: class.id.clone(),
@@ -168,7 +188,7 @@ fn finding(class: &TaxonomyClass, taxonomy: &Taxonomy, about_certificate: bool) 
         why: class.why.clone(),
         references: class.references.clone(),
         rank: rank.unwrap_or(usize::MAX),
-        about_certificate,
+        about,
     }
 }
 
@@ -178,8 +198,8 @@ fn findings(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Ve
         .by_severity()
         .into_iter()
         .map(|class| {
-            let about_certificate = found.certificate.is_some_and(|c| c.id == class.id);
-            finding(class, taxonomy, about_certificate)
+            let own = found.certificate.iter().find(|c| c.class.id == class.id);
+            finding(class, taxonomy, own.map(|c| c.about))
         })
         .collect()
 }
@@ -219,6 +239,21 @@ fn groups(result: &ProbeResult, table: &GroupTable) -> Vec<GroupView> {
         .collect()
 }
 
+fn ca(result: &ProbeResult) -> Option<CaView> {
+    result.chain.first()?;
+    let steps = &result.chain_path.steps;
+    let issuer = issuer_position(&result.chain_path, &result.chain)
+        .and_then(|position| result.chain.get(position));
+    Some(CaView {
+        public_trust: result.public_trust,
+        result: result.p256_ca.result,
+        evidence: result.p256_ca.evidence,
+        leaf_readable: !steps.is_empty(),
+        self_issued_leaf: steps.first().is_some_and(|step| step.self_issued),
+        issuer: issuer.cloned(),
+    })
+}
+
 fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> EndpointView {
     EndpointView {
         endpoint: result.target.host_port(),
@@ -243,6 +278,7 @@ fn view(result: &ProbeResult, table: &GroupTable, taxonomy: &Taxonomy) -> Endpoi
             && result.terminator == Terminator::Unknown)
             .then(|| taxonomy.unknown_terminator_note().to_string()),
         certificates: result.chain.clone(),
+        ca: ca(result),
         validation: (result.validation.as_str(), result.validation.reason()),
         findings: findings(result, table, taxonomy),
         not_measured: result.not_measured.clone(),
