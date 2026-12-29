@@ -6,8 +6,9 @@ use std::iter::successors;
 use serde_json::Value;
 use torvon_cbom::Severity;
 use torvon_endpoint::{
-    acceptance_text, answer_text, Acceptance, Behaviour, ChainValidation, GroupAnswer, ProbeResult,
-    TargetStatus, TerminatorKind, ValidationFailure,
+    acceptance_text, answer_text, Acceptance, Behaviour, ChainValidation, GroupAnswer,
+    P256Evidence, P256Result, ProbeResult, PublicTrust, TargetStatus, TerminatorKind,
+    ValidationFailure,
 };
 use torvon_report::{EndpointJsonReporter, EndpointReporter};
 
@@ -123,6 +124,49 @@ fn next_kind(kind: TerminatorKind) -> Option<TerminatorKind> {
         ReverseProxy => Some(CloudLoadBalancer),
         CloudLoadBalancer => None,
     }
+}
+
+fn next_trust(trust: PublicTrust) -> Option<PublicTrust> {
+    use PublicTrust::{Indicated, NotIndicated};
+    match trust {
+        Indicated => Some(NotIndicated),
+        NotIndicated => None,
+    }
+}
+
+fn next_p256(result: P256Result) -> Option<P256Result> {
+    use P256Result::{Issuer, NotFound, NotMeasured, UpperCa};
+    match result {
+        Issuer => Some(UpperCa),
+        UpperCa => Some(NotFound),
+        NotFound => Some(NotMeasured),
+        NotMeasured => None,
+    }
+}
+
+fn next_evidence(evidence: P256Evidence) -> Option<P256Evidence> {
+    use P256Evidence::{Certificate, SignatureAlgorithm};
+    match evidence {
+        Certificate => Some(SignatureAlgorithm),
+        SignatureAlgorithm => None,
+    }
+}
+
+#[test]
+fn every_ca_key_value_the_code_can_write_is_listed() {
+    let target = "/$defs/target/properties";
+    let trusts: Vec<&str> = successors(Some(PublicTrust::Indicated), |t| next_trust(*t))
+        .map(PublicTrust::as_str)
+        .collect();
+    assert_listed(&format!("{target}/publicTrust"), &trusts);
+    let results: Vec<&str> = successors(Some(P256Result::Issuer), |r| next_p256(*r))
+        .map(P256Result::as_str)
+        .collect();
+    assert_listed(&format!("{target}/p256Ca"), &results);
+    let evidences: Vec<&str> = successors(Some(P256Evidence::Certificate), |e| next_evidence(*e))
+        .map(P256Evidence::as_str)
+        .collect();
+    assert_listed(&format!("{target}/p256CaEvidence"), &evidences);
 }
 
 #[test]

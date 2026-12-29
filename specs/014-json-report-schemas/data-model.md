@@ -12,12 +12,13 @@ Findings keeps `summary`, `findings`, `libraries`, `groups`, `coverage`. Endpoin
 
 ## Endpoint target (unchanged, now described)
 
-Required: `endpoint`, `sni`, `address`, `otherAddresses`, `status`, `reason`, `groups`, `versions`, `rsaKeyTransport`, `negotiatedGroup`, `clientAuthRequested`, `terminator`, `certificates`, `validation`, `findings`, `notMeasured`.
+Required: `endpoint`, `sni`, `address`, `otherAddresses`, `status`, `reason`, `groups`, `versions`, `rsaKeyTransport`, `negotiatedGroup`, `clientAuthRequested`, `terminator`, `certificates`, `publicTrust`, `p256Ca`, `p256CaEvidence`, `validation`, `findings`, `notMeasured`.
 
 - `sni`, `address`, `negotiatedGroup`: string or null.
 - `groups`, `versions`: object with any key and string values.
 - `terminator`: `provider` and `note` required (`note` may be null); `kind`, `evidence`, `originNotMeasured` present when identified.
 - `certificates[]`: `position`, `subject`, `issuer`, `keyAlgorithm`, `keyBits`, `curve`, `signatureAlgorithm`, `notBefore`, `notAfter`, `sha256`; nullability follows `CertificateInfo`.
+- `publicTrust`, `p256Ca`, `p256CaEvidence`: string or null; null without a certificate, and `p256CaEvidence` also without a P-256 key.
 - `validation`: `result`, `reason` (null allowed).
 - `findings[]`: `ruleId`, `class`, `severity`, `fix`, `note`.
 

@@ -30,6 +30,9 @@
         "clientAuthRequested",
         "terminator",
         "certificates",
+        "publicTrust",
+        "p256Ca",
+        "p256CaEvidence",
         "validation",
         "findings",
         "notMeasured"
@@ -68,6 +71,18 @@
         "clientAuthRequested": { "type": "boolean" },
         "terminator": { "$ref": "#/$defs/terminator" },
         "certificates": { "type": "array", "items": { "$ref": "#/$defs/certificate" } },
+        "publicTrust": {
+          "type": ["string", "null"],
+          "examples": ["indicated", "not-indicated", null]
+        },
+        "p256Ca": {
+          "type": ["string", "null"],
+          "examples": ["issuer", "upper-ca", "not-found", "not-measured", null]
+        },
+        "p256CaEvidence": {
+          "type": ["string", "null"],
+          "examples": ["certificate", "signature-algorithm", null]
+        },
         "validation": {
           "type": "object",
           "required": ["result", "reason"],
