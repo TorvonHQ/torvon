@@ -66,6 +66,7 @@ fn each_rule_appears_once_with_its_targets_and_each_gap_once() {
             "kx-classical-only",
             "kx-legacy-protocol",
             "cert-classical-key",
+            "cert-untrusted-issuer",
             "kx-hybrid-mlkem"
         ]
     );

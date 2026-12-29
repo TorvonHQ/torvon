@@ -10,7 +10,7 @@ use crate::groups_load::GroupTable;
 use crate::probe_result::{Acceptance, GroupAnswer, ProbeResult};
 use crate::target::{SniChoice, Target};
 use crate::target_findings::findings_of;
-use crate::taxonomy::{CLASSICAL_ONLY, RSA_KEY_TRANSPORT};
+use crate::taxonomy::{CLASSICAL_ONLY, MLKEM_NOT_NEGOTIATED, RSA_KEY_TRANSPORT};
 use crate::taxonomy_load::{Taxonomy, TaxonomyClass};
 use crate::terminator::Terminator;
 use crate::to_cbom_cert::add_certificates;
@@ -42,7 +42,7 @@ pub fn to_cbom(
         let found = findings_of(result, table, taxonomy);
         for class in found.key_exchange {
             let family = match class.id.as_str() {
-                CLASSICAL_ONLY => Some(Family::EllipticCurve),
+                CLASSICAL_ONLY | MLKEM_NOT_NEGOTIATED => Some(Family::EllipticCurve),
                 RSA_KEY_TRANSPORT => Some(Family::Rsa),
                 _ => None,
             };
@@ -51,7 +51,7 @@ pub fn to_cbom(
                 .push(finding(index, class, place.clone(), family));
         }
         let prefix = reference(&result.target);
-        add_certificates(&mut content, result, found.certificate, &prefix, &place)?;
+        add_certificates(&mut content, result, &found.certificate, &prefix, &place)?;
     }
     content.check()?;
     Ok(content)

@@ -81,8 +81,14 @@ fn measures(view: &EndpointView) -> [String; 5] {
         .terminator
         .as_ref()
         .map_or("not identified", |t| t.provider.as_str());
+    let unused = if overview::mlkem_not_negotiated(view) {
+        ", ML-KEM accepted and not negotiated"
+    } else {
+        ""
+    };
+    let negotiated = shown(view.negotiated.as_deref().unwrap_or("none observed"));
     [
-        shown(view.negotiated.as_deref().unwrap_or("none observed")),
+        format!("{negotiated}{unused}"),
         rsa,
         legacy(view),
         key,

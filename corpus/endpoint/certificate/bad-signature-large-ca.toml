@@ -1,0 +1,7 @@
+# The verifier rejects a correct signature made with an RSA key over 8192 bits.
+chain = ["rsa", "rsa"]
+key_bits = [2048, 16384]
+validation = "bad-signature"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-p256-issuer", "cert-weak-key", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

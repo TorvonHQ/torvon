@@ -19,10 +19,19 @@ fn every_row_is_listed_most_severe_first_with_its_severity() {
         classes().into_iter().map(|c| (c.id, c.severity)).collect();
     let expected = [
         ("kx-rsa-key-transport", Severity::Critical),
+        ("cert-weak-key", Severity::Critical),
         ("kx-classical-only", Severity::High),
+        ("kx-mlkem-not-negotiated", Severity::High),
         ("kx-large-client-hello", Severity::High),
+        ("cert-p256-issuer", Severity::High),
+        ("cert-weak-signature", Severity::High),
+        ("cert-expired", Severity::High),
+        ("cert-name-mismatch", Severity::High),
+        ("cert-bad-signature", Severity::High),
         ("kx-legacy-protocol", Severity::Medium),
         ("cert-classical-key", Severity::Medium),
+        ("cert-p256-upper-ca", Severity::Medium),
+        ("cert-untrusted-issuer", Severity::Medium),
         ("kx-hybrid-mlkem", Severity::Informational),
         ("kx-pure-mlkem", Severity::Informational),
         ("cert-post-quantum-key", Severity::Informational),
@@ -40,10 +49,13 @@ fn every_fix_is_one_sentence_without_dates_products_or_claims() {
         assert!(!fix.trim_end_matches('.').contains(". "), "{}", class.id);
         let words: Vec<&str> = fix.split(|c: char| !c.is_ascii_alphanumeric()).collect();
         let is_year = |w: &&str| w.len() == 4 && w.starts_with("20") && w.parse::<u16>().is_ok();
+        // 2048 is a key size, not a year.
+        let is_year = |w: &&str| *w != "2048" && is_year(w);
         assert!(!words.iter().any(is_year), "{}", class.id);
         assert!(!words.contains(&"fine"), "{}", class.id);
         assert!(!PRODUCTS.iter().any(|p| words.contains(p)), "{}", class.id);
-        let text = format!("{fix} {}", class.note.to_ascii_lowercase());
+        let text = format!("{fix} {} {} {}", class.note, class.title, class.why);
+        let text = text.to_ascii_lowercase();
         assert!(!CLAIMS.iter().any(|c| text.contains(c)), "{}", class.id);
     }
 }
@@ -113,10 +125,19 @@ fn a_malformed_taxonomy_is_refused() {
 
 #[test]
 fn every_class_says_why_it_matters_and_links_over_https() {
+    // These say something a client does today, so there is no document to point at.
+    const UNSOURCED: [&str; 5] = [
+        "cert-weak-key",
+        "cert-expired",
+        "cert-name-mismatch",
+        "cert-bad-signature",
+        "cert-untrusted-issuer",
+    ];
     for class in classes() {
         assert!(!class.title.is_empty(), "{}", class.id);
         assert!(class.why.ends_with('.'), "{}", class.id);
-        assert!(!class.references.is_empty(), "{}", class.id);
+        let unsourced = UNSOURCED.contains(&class.id.as_str());
+        assert_eq!(class.references.is_empty(), unsourced, "{}", class.id);
         for reference in &class.references {
             assert!(!reference.label.is_empty(), "{}", class.id);
             assert!(reference.url.starts_with("https://"), "{}", class.id);

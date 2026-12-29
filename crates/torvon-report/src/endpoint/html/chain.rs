@@ -34,8 +34,15 @@ fn chain_table(view: &EndpointView) -> String {
     let (result, reason) = view.validation;
     let reason = reason.map_or_else(String::new, |r| format!(" ({r})"));
     let verdict = shown(&format!("{result}{reason}"));
+    let ca_key = view
+        .ca
+        .as_ref()
+        .map(overview::ca_key_words)
+        .map_or_else(String::new, |words| {
+            format!("<p>CA key: {}</p>\n", shown(&words))
+        });
     format!(
-        "{}<p>Chain validation: {verdict}</p>\n",
+        "{}<p>Chain validation: {verdict}</p>\n{ca_key}",
         table(&headings, &rows)
     )
 }

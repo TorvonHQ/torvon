@@ -24,6 +24,8 @@
 | Track, status and primitive per algorithm name; `track` on post-quantum findings | `crates/torvon-rules/rules/README.md` (`by_algorithm`), `corpus/golden/ts-coverage.findings.json` | `reference/detectors-and-rules`, `reference/cbom-format` |
 | `scan endpoint` options, defaults and exit codes | `crates/torvon-scan/tests/snapshots/help__scan_endpoint.snap` | `reference/scan-endpoint`, `cli/commands`, `guides/endpoints-in-ci` |
 | Endpoint findings, recognized providers and what is not measured | `crates/torvon-endpoint/data/`, `corpus/endpoint/README.md` | `reference/scan-endpoint` |
+| P-256 CA findings, public trust and what each browser vendor published | `specs/013-p256-ca-chain/spec.md` (FR-001 to FR-012, Sources), `crates/torvon-endpoint/data/taxonomy.toml` | `reference/scan-endpoint`, `guides/endpoints-in-ci` |
+| Weak certificate, chain verdict and ML-KEM negotiation findings | `specs/013-p256-ca-chain/spec.md` (FR-016 to FR-021), `crates/torvon-endpoint/data/taxonomy.toml` | `reference/scan-endpoint`, `reference/cbom-format`, `guides/endpoints-in-ci` |
 | Endpoint CBOM properties | `specs/005-scan-endpoint/contracts/cbom-properties.md`, `crates/torvon-cbom/src/property_names.rs` | `reference/cbom-format` |
 | Release notes | `CHANGELOG.md`, through `scripts/changelog-page.sh` | `changelog` |
 | Network, data handling, release checks, vulnerability reports | `SECURITY.md`, `CLAUDE.md` Fixed decisions | `security` |

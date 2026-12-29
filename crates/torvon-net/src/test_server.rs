@@ -19,6 +19,8 @@ use rustls::{
     RootCertStore, ServerConfig, ServerConnection, SignatureScheme, SupportedProtocolVersion,
 };
 
+use crate::test_chain::{self, Shape};
+
 /// The provider's groups, so a test can pick them without depending on rustls.
 pub use rustls::crypto::aws_lc_rs::kx_group as groups;
 
@@ -34,6 +36,13 @@ pub enum Identity {
     SignedByTestCa,
     /// An ML-DSA-44 leaf when the client offers its scheme, an ECDSA leaf otherwise.
     MlDsaWhenOffered,
+    /// A P-256 leaf and intermediate under a P-384 root; `public` puts a reserved policy
+    /// identifier on the leaf.
+    P256Issuer { public: bool },
+    /// A P-384 leaf and intermediate under a P-256 root.
+    P256Root { public: bool },
+    /// The chain of `P256Issuer`, not public, with a leaf that is no longer valid.
+    ExpiredLeaf,
 }
 
 /// Whether the server asks for a client certificate.
@@ -151,6 +160,20 @@ impl ResolvesServerCert for Presents {
 
 /// What the server presents, and the authority to trust for it.
 fn presented(identity: Identity) -> (Arc<Presents>, Option<String>) {
+    let shaped = match identity {
+        Identity::P256Issuer { public } => Some((Shape::A, public, false)),
+        Identity::P256Root { public } => Some((Shape::B, public, false)),
+        Identity::ExpiredLeaf => Some((Shape::A, false, true)),
+        _ => None,
+    };
+    if let Some((shape, public, expired)) = shaped {
+        let (classical, root) = test_chain::chain(shape, public, expired);
+        let presents = Presents {
+            post_quantum: None,
+            classical,
+        };
+        return (Arc::new(presents), Some(root));
+    }
     let ecdsa = &rcgen::PKCS_ECDSA_P256_SHA256;
     let (signer, ca) = authority(ecdsa);
     let classical = chain_under(&signer, &ca, ecdsa);

@@ -1,0 +1,9 @@
+# The P-256 finding is the same with either trust source.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "indicated"
+p256_ca = "issuer"
+p256_evidence = "certificate"
+trust_source = "file"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-p256-issuer", "cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

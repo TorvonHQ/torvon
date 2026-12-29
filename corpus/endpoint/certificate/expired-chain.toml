@@ -1,0 +1,6 @@
+# A certificate outside its dates.
+chain = ["rsa"]
+validation = "expired"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-expired", "cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

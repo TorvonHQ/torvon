@@ -10,7 +10,7 @@ use torvon_endpoint::{
 };
 
 /// What no scan looks at, after the group that is never probed.
-const ALWAYS: [&str; 8] = [
+const ALWAYS: [&str; 9] = [
     "X25519Kyber768Draft00",
     "The origin server behind a CDN or proxy that ends the TLS connection.",
     "Addresses of a name other than the one probed.",
@@ -18,7 +18,8 @@ const ALWAYS: [&str; 8] = [
     "Cipher suites, session resumption and client certificate authentication paths.",
     "STARTTLS and protocols other than TLS.",
     "Certificate revocation.",
-    "Certificates other than the leaf, and leaf keys such as DSA, get no finding.",
+    "Certificates of the chain are judged only for P-256 CA keys, weak RSA keys, RSA PKCS#1 v1.5 signatures with MD5 or SHA-1, ECDSA signatures with SHA-1 and the validation verdict, and leaf keys such as DSA get no key finding.",
+    "Paths a client may build with certificates the server did not send, and certificates the server may hold for other clients.",
 ];
 const LEGACY: [&str; 4] = ["TLS 1.0", "TLS 1.1", "TLS 1.2", "TLS 1.2 RSA key transport"];
 

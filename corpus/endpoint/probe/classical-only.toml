@@ -1,6 +1,6 @@
 # Every ML-KEM group is refused with an alert.
 expect_class = "kx-classical-only"
-absent_classes = ["kx-hybrid-mlkem", "kx-pure-mlkem", "kx-large-client-hello"]
+absent_classes = ["kx-mlkem-not-negotiated", "kx-hybrid-mlkem", "kx-pure-mlkem", "kx-large-client-hello"]
 
 [answers]
 X25519MLKEM768 = "alert"

@@ -1,30 +1,27 @@
-//! The finding of a chain: it is about the leaf key only (FR-012).
+//! The findings of a chain.
 
-use crate::certificate_info::CertificateInfo;
+use crate::certificate_finding::CertificateFinding;
+use crate::chain_verdict::verdict_finding;
+use crate::leaf_key_finding::leaf_key_finding;
+use crate::p256_finding::p256_finding;
 use crate::probe_result::ProbeResult;
-use crate::taxonomy_load::{Taxonomy, TaxonomyClass};
+use crate::taxonomy_load::Taxonomy;
+use crate::weak_certificate::weak_findings;
 
-/// Rule id of a leaf key that a quantum computer could break.
-pub(crate) const CLASSICAL_KEY: &str = "cert-classical-key";
-/// Rule id of a post-quantum leaf key.
-const POST_QUANTUM_KEY: &str = "cert-post-quantum-key";
-
-fn class_id(leaf: &CertificateInfo) -> Option<&'static str> {
-    let key = leaf.key_algorithm.as_str();
-    if matches!(key, "rsa" | "ecdsa" | "ed25519" | "ed448") {
-        Some(CLASSICAL_KEY)
-    } else if key.starts_with("ml-dsa-") || key.starts_with("slh-dsa-") {
-        Some(POST_QUANTUM_KEY)
-    } else {
-        None
-    }
-}
-
-/// The class of the leaf key; `None` without a chain or for an algorithm not known.
-pub fn certificate_class<'a>(
+/// Every finding about the certificates, in the order of the taxonomy.
+pub fn certificate_findings<'a>(
     result: &ProbeResult,
     taxonomy: &'a Taxonomy,
-) -> Option<&'a TaxonomyClass> {
-    let leaf = result.chain.first()?;
-    class_id(leaf).and_then(|id| taxonomy.class(id))
+) -> Vec<CertificateFinding<'a>> {
+    let mut found: Vec<CertificateFinding<'a>> = leaf_key_finding(result, taxonomy)
+        .into_iter()
+        .chain(p256_finding(result, taxonomy))
+        .chain(weak_findings(result, taxonomy))
+        .chain(verdict_finding(result, taxonomy))
+        .collect();
+    found.sort_by_key(|finding| {
+        let listed = taxonomy.classes().iter();
+        listed.into_iter().position(|c| c.id == finding.class.id)
+    });
+    found
 }

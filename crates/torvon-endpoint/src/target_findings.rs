@@ -1,6 +1,7 @@
 //! Which findings a target has. Reports, the CBOM and `--fail-on` all ask here.
 
-use crate::certificate_findings::certificate_class;
+use crate::certificate_finding::CertificateFinding;
+use crate::certificate_findings::certificate_findings;
 use crate::groups_load::GroupTable;
 use crate::probe_result::ProbeResult;
 use crate::taxonomy::classify;
@@ -11,8 +12,8 @@ use crate::taxonomy_load::{Taxonomy, TaxonomyClass};
 pub struct TargetFindings<'a> {
     /// About the key exchange, the most severe first.
     pub key_exchange: Vec<&'a TaxonomyClass>,
-    /// About the key of the leaf certificate.
-    pub certificate: Option<&'a TaxonomyClass>,
+    /// About the certificates, in the order of the taxonomy.
+    pub certificate: Vec<CertificateFinding<'a>>,
 }
 
 /// The findings of `result`.
@@ -24,7 +25,7 @@ pub fn findings_of<'a>(
     let found = classify(result, table, taxonomy);
     TargetFindings {
         key_exchange: found.rows,
-        certificate: certificate_class(result, taxonomy),
+        certificate: certificate_findings(result, taxonomy),
     }
 }
 
@@ -36,7 +37,7 @@ impl<'a> TargetFindings<'a> {
             .key_exchange
             .iter()
             .copied()
-            .chain(self.certificate)
+            .chain(self.certificate.iter().map(|finding| finding.class))
             .collect();
         // Stable, and the taxonomy lists `kx-` before `cert-` within a severity.
         all.sort_by_key(|class| class.severity);

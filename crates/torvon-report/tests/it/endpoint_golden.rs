@@ -131,6 +131,7 @@ fn every_format_lists_the_same_findings() {
         "kx-classical-only",
         "kx-legacy-protocol",
         "cert-classical-key",
+        "cert-untrusted-issuer",
     ];
     assert_eq!(json_rule_ids(&report), ids);
     let text = PLAIN.render(&report).expect("render");
@@ -146,7 +147,11 @@ fn a_more_severe_certificate_finding_comes_before_the_key_exchange_one() {
     let report = report_of(&[with_chain(measured(LONG_HOST, &["X25519MLKEM768"]))]);
     assert_eq!(
         json_rule_ids(&report),
-        ["cert-classical-key", "kx-hybrid-mlkem"]
+        [
+            "cert-classical-key",
+            "cert-untrusted-issuer",
+            "kx-hybrid-mlkem"
+        ]
     );
     let page = EndpointHtmlReporter.render(&report).expect("render");
     let at = |text: &str| page.find(text).expect("listed");

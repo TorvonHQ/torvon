@@ -1,0 +1,6 @@
+# A CA signed with SHA-1 and ECDSA.
+chain = ["ecdsa", "ecdsa"]
+signatures = ["ecdsa-with-sha384", "ecdsa-with-sha1"]
+expect_class = "cert-classical-key"
+expect_findings = ["cert-weak-signature", "cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-expired", "cert-name-mismatch", "cert-bad-signature", "cert-p256-upper-ca", "cert-untrusted-issuer"]

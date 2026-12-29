@@ -1,0 +1,6 @@
+# A signature that does not verify.
+chain = ["rsa"]
+validation = "bad-signature"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-bad-signature", "cert-classical-key"]
+absent_classes = ["cert-weak-key", "cert-p256-issuer", "cert-weak-signature", "cert-expired", "cert-name-mismatch", "cert-p256-upper-ca", "cert-untrusted-issuer"]

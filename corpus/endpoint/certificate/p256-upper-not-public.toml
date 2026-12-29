@@ -1,0 +1,8 @@
+# Without a reserved policy identifier an upper P-256 CA is not a finding.
+chain = ["ecdsa", "ecdsa"]
+public_trust = "not-indicated"
+p256_ca = "upper-ca"
+p256_evidence = "certificate"
+expect_class = "cert-classical-key"
+expect_findings = ["cert-classical-key"]
+absent_classes = ["cert-p256-issuer", "cert-p256-upper-ca", "cert-post-quantum-key"]
