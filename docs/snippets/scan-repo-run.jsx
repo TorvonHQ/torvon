@@ -1,4 +1,4 @@
-// A real run of torvon 0.2.0 on specs/001-mintlify-docs/example/my-service.
+// A real run of torvon 0.2.1 on specs/001-mintlify-docs/example/my-service.
 // To update it after a release, run the command below in that example folder and paste what it prints.
 export const scanRepoRun = {
   command: "torvon scan repo ./my-service",
@@ -13,7 +13,7 @@ export const scanRepoRun = {
     "[2/3] Preparing rules · ts, 2 of 2 · 1.7s",
     "[2/3] Preparing rules · ts, 2 of 2 · 2.2s",
   ],
-  output: `Torvon Scan 0.2.0 · repo · 4 source files (java 2, ts 2)
+  output: `Torvon Scan 0.2.1 · repo · 4 source files (java 2, ts 2)
 
 ── Summary ──
   ALGORITHM            QUANTUM-VULNERABLE  CODE  TESTS  WORST
