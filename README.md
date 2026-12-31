@@ -63,7 +63,7 @@ In code, each finding has a file, a line and what is at stake:
 On a host, you see what the server accepts. This is part of the report for our own site:
 
 ```text
-── torvon.io:443 ── MEDIUM
+── torvon.io:443 ── HIGH
   Key exchange
     negotiated     X25519MLKEM768
     accepted       X25519MLKEM768, X25519, secp256r1, secp384r1                OK
@@ -72,6 +72,13 @@ On a host, you see what the server accepts. This is part of the report for our o
                    TLS 1.2 accepted, TLS 1.3 accepted
   Certificate
     key            ecdsa P-256                                                 MEDIUM
+    signature      ecdsa-with-sha256
+    subject        CN=torvon.io
+    issuer         Google Trust Services WE1
+    valid          2026-12-06T18:14:07Z to 2027-03-06T19:14:04Z
+    sha256         6927689aa328ac1e2503079a2f6bbf6f77d4a1e20edf1f300437548dbcf3cd9a
+    chain          valid, 3 certificates
+    ca key         P-256, the issuer of the certificate                        HIGH
 ```
 
 The inventory is a CycloneDX 1.6 CBOM, an open format that other tools can read. Repository scans also write SARIF, for GitHub code scanning, and both write JSON.
