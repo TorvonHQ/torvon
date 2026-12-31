@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/TorvonHQ/torvon/compare/v0.2.0...v0.2.1) - 2026-12-29
+
+### Bug fixes
+
+- version the JSON reports and publish their schemas ([#71](https://github.com/TorvonHQ/torvon/pull/71))
+
+### Features
+
+- judge p-256 ca keys and weak or invalid endpoint chains ([#67](https://github.com/TorvonHQ/torvon/pull/67))
+
 ## [0.2.0](https://github.com/TorvonHQ/torvon/compare/v0.1.3...v0.2.0) - 2026-12-28
 
 ### Bug fixes
